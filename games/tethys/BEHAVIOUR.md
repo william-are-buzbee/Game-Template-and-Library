@@ -53,6 +53,7 @@ following its food (the filter feeders, the ram on the sifters, the sifters and 
 | great | 0.8 | 0.3 | 0.6 | hover | |
 | plumb | 0.4 | 1 | 1 | its post | the layer it eats comes up to it at night (the nautilus's commute) |
 | quill | 1 | 0.3 | 0.6 | its post | the shrimpfish feeds by day among the spines |
+| gleaner | 0.15 | 1 | 0.8 | cover | the reef's night shift (v11.511): among the rock by day, out at dusk up the scent of whatever has died (90 m); near a hunter it stops and draws in, and goes only when it is close |
 | lurker | 0.3 | 1 | 0.8 | its post | the octopus |
 | watcher | 1 | 0.15 | 0.6 | cover | |
 | rasp | 0.3 | 1 | 0.7 | cover | the limpet, the chiton: grazes the rock at night, clamped to it by day |
@@ -110,6 +111,11 @@ gets up at `LIE.rise` (0.6 m/s). A body in the water, a hanger, a carcass, and o
 down, and then no velocity at all: it stayed as it was, on its nose. Since v11.228 every kind that rests on the floor stood so for the whole of its rest, 40
 to 90° down, up to 2.7 m of a crusher under the sand. Two smaller ones beside it: a sleeper with a rock between it and its cover leant on the rock, off the
 ground, all its rest (it lies down where it is after `LIE.stuck`, 4 s), and a scavenger ate up to a metre over its meal.
+
+**On its own ground** (v11.511, `lieOver`). How high it lies is read where the body comes to rest. To v11.497 it was read at its resting place, which it is at from `REST.arrive`, 1.5 m: on a
+slope one in three slept over the ground, most by a few centimetres and some by more than half a metre. Across a hollow it lies as much higher as keeps its nose and its tail `LIE.ends` (6 cm) out of the ground. A body
+wedged under a rock is the exception: the rock holds it down (`coverSpot` looks for a gap by half its size, and a lash is longer).
+A sleeper that is pushed along is laid again once it is `LIE.moved` (1 cm) from where it was laid (`layX`, `layZ`): a rock shifts a body without giving it any speed, so its speed alone did not say so.
 
 **How deep** (`lieAt`). *bury* goes by the body's own height: `REST.bury` (0.48) of it, back to belly on its trunk's capsule, is out of the sand, so its back,
 its head and its eyes show whatever its legs or its clearance are. (It was a share of the clearance, which is how high a body stands: it left a scuttle in the open.) The
@@ -240,14 +246,14 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
   - *Where* (`bandHour`, `bandLeg`): from sunset to first light over floors of 46 to 68 m, the reefs' edge; by day over 112 m and more, where they rest
     as they did, in a hover, unless hungry. Their legs never go over a floor above 40 m, and a school is worked over 26 m of floor at the least
     (`OUT.school`), so never in a bay's middle. They go in legs of 55 to 115 m, stop a little, and now and then go round a big rock.
-  - *The look* (`LOOK`, `lookStep`). A pack that is fed, or not sure, sends one. It comes on in pulses with its spear on you: seen end-on, 8 m of shell
-    is a disc 0.8 m across that does not cross the view but grows. It stands 1.8 of its lengths off, 15 m at the most for a big one (`standAt`; they
-    grow to 11 m; in the dark your own light catches its shell there, up to a fifth brighter than the water; at 21 m it is as bright as the water and
+  - *The look* (`LOOK`, `lookStep`). A pack that is fed, or not sure, sends one. It comes on in pulses with its spear on you: seen end-on, 8.5 m of shell
+    is a disc 1.3 m across that does not cross the view but grows. It stands 1.8 of its lengths off, 15 m at the most for a big one (`standAt`; in
+    the dark your own light catches its shell there, up to a fifth brighter than the water; at 21 m it is as bright as the water and
     gone, past 28 a dark disc again), shifts to another side of you, comes nearer behind your back, backs off shell first when you rush it, and the
     second time goes for good. It lasts half a minute or so. The others hang back. They look at a carcass, a big harmless animal or a big school in the
     same way.
-  - *The arms are the sign* (arms.js `armAim`): shut together before it for as long as its spear is on what it weighs up, 0.4 m to a side, where they
-    stand 1.1 to 1.8 m out as it swims. They open in the last body's length of a strike that is meant.
+  - *The arms are the sign* (arms.js `armAim`): shut together before it for as long as its spear is on what it weighs up, a twentieth of its length to a
+    side, where they stand an eighth of it out as it swims. They open in the last body's length of a strike that is meant.
   - *The hunt* (`RING`, `ringStep`, `bandHunt`). One stays before you, end-on. The others go round out of reach to your side and below. The first run at
     you is a feint, across before your face at full speed with its arms shut. Then one strikes at a time, always one you are not looking at; the next
     goes as you turn to the last. A miss goes on past you and round, it does not stop beside you.
@@ -263,6 +269,8 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
     (`MEAL.run`). **Coming at them** still scatters all three: pointed at one, at 2.5 m/s or more, for 0.6 s. But they go no farther than out of its sight, keep level with it there (`MEAL.shadow`), and come back at their full speed, which is more than an arrow's: a rush buys the time to get to cover, no more. The second time they are back sooner than the
     first; each time it takes more to move them, and past the third they stand. They have learnt that nothing comes of it, for as long as this meeting lasts. The light, the shallows and the weed save it as before. The first use of
     `MINDS.md`'s read, and of a ringmouth that learns.
+  - *Distances are in its own lengths* (v11.511): how far off it stands, comes round and runs a feint from, and how fast it goes round you, since it is 8.5 m long and not 11 (the wound shell). Only the light's reach stays in metres.
+    And a meal asks for no courage: a pack hunts at a hunger of 0.3 whatever weighs under about a fifth of one of them (`MEAL.risk`), by share and not by kind, so an arrow is food to them at any size it is given.
   - *Below the ridge* (`bandBigger`): a hunter of three times its mass that they notice within 75 m ends any look or hunt, and they go the other way.
   - *What fears them.* A school opens to both sides of a spear and closes behind it (`spearFlash`), and a pack works one for up to two minutes, a fish
     at a time, `RING.catch` 6 at the most. A needle that sees one goes for cover in the rock (`spearScare`).
@@ -349,6 +357,10 @@ The person (25 Nov 2026), on v11.231: *"go ahead with the hingeshells pass. test
 hingeshells: *"an exoskeleton that must be shed … shed carapaces on the floor, dens in the rock, and a soft state after each moult"*; *"they cannot
 undulate … burst and coast, poor turning, explosive grabs. None of them wins a chase; the terror is the strike"*; the hinge *"raised when swimming or
 walking, clamped shut when threatened and through the moult"*.
+
+**Since v11.511 they are in closed plates** (CLADES.md, "the hinge"): what is said of valves below is the scuttle's leaves only; the others hold still at a threat and lie low in the moult. And `HINGE.chase`'s
+8 s are counted from when it last came a metre nearer (`gain`), a hunter that gains nothing leaves out its glide (`press`), the hook lies on a face of rock (`perchSpot`) and the trap comes up out of its sand at
+what passes over it and sinks back (`LEAP`).
 
 - **The strike as the only hunt** (creatures_ai.js `HINGE`; `DEFS.hinge`: a hingeshell hunter that strikes — the hose, the sickle, the hood, the lash,
   the ram, the relict): no sprint (`CHASE.hingeshells` 0; it was 0.25 in v11.231), and a hunt with no strike begun for `HINGE.chase` 8 s, or whose

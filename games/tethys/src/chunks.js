@@ -19,9 +19,9 @@ function cellOf(v){return Math.floor((v+HALF)/CELL);}
 // lookup — every creature, every chain point outside its own cell, the player five times, the audio rays, the snow — and it
 // allocated a string on each call. The range check is not optional: i=1,j=-1 would alias onto cell (0,15) in a flat array.
 function chunkAt(x,z){return chunks.get(ckey(cellOf(x),cellOf(z)));} // the loaded cell under (x, z), or undefined (only loaded cells are in the table: no bounds to test)
-function groundAt(x,z){const ch=chunkAt(x,z),h=ch?ch.h(x,z):sampleH(x,z);return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]?Math.max(h,ccFloor(x,z)):h;} // v11.501: a column's top is ground (region.js ccFloor)
+function groundAt(x,z){const ch=chunkAt(x,z),h=(ch?ch.h(x,z):sampleH(x,z))+ogUp(x,z);return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]?Math.max(h,ccFloor(x,z)):h;} // v11.501: a column's top is ground (region.js ccFloor), and so is a rust garden's crust (garden.js ogUp)
 // the ground under a body at height y: a column's top only when it is no more than a step over its middle. Over that the column is a wall, which solidPush keeps it out of (columns.js ccBody), and a body that brushed one would else be set on the cliff's top
-function floorAt(x,z,y){const ch=chunkAt(x,z);return ccStand(x,z,y,ch?ch.h(x,z):sampleH(x,z));}
+function floorAt(x,z,y){const ch=chunkAt(x,z);return ccStand(x,z,y,(ch?ch.h(x,z):sampleH(x,z))+ogUp(x,z));}
 function ccStand(x,z,y,h){if(!CC.on||x<CC_B[0]||x>CC_B[2]||z<CC_B[1]||z>CC_B[3])return h;const t=ccFloor(x,z,y);return t>h&&t<=y+CC_STEP?t:h;}
 // hOut(ch,x,z): the ground for *placing* a thing from a cell being built — the cell's own grid inside it, sample() beyond its
 // edge. ch.h clamps at the grid edge, so a probe that reaches past a cell line reads the edge vertex again and every settleOn
@@ -33,7 +33,7 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 
 function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hf=new Float32Array(FG1*FG1),hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],slim:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:reefNear(x0,z0,x0+CELL,z0+CELL)||osNear(x0,z0,x0+CELL,z0+CELL),os:osNear(x0,z0,x0+CELL,z0+CELL),reef:null, // rf, reef (v11.404): whether any reef can be here, and its pieces (coral.js)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],solids:[],slim:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:reefNear(x0,z0,x0+CELL,z0+CELL)||osNear(x0,z0,x0+CELL,z0+CELL),os:osNear(x0,z0,x0+CELL,z0+CELL),reef:null, // rf, reef (v11.404): whether any reef can be here, and its pieces (coral.js)
     // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){const fx=clamp((x-x0)/FSTP,0,FN-0.001),fz=clamp((z-z0)/FSTP,0,FN-0.001),ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz,n=iz*FG1+ix,a=hf[n],b=hf[n+1],c=hf[n+FG1],d=hf[n+FG1+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
@@ -54,7 +54,7 @@ const FF_=new Float32Array(NF);
 function* fineGrid(ch){const hf=ch.hf,S=new Float32Array(FG1*FG1),FQ_=new Uint8Array(CH_RES*CH_RES),FH_=new Uint8Array(CH_RES*GR),FV_=new Uint8Array(GR*CH_RES),W=FG1,N=CH_RES,x0=ch.i*FN,z0=ch.j*FN,
     ask=(a,b)=>{const n=b*W+a;hf[n]=sample((x0+a)*FSTP-HALF,(z0+b)*FSTP-HALF,FF_).h;S[n]=FF_[FI.sub];},mid=(n,p,q)=>{hf[n]=(hf[p]+hf[q])/2;S[n]=(S[p]+S[q])/2;},bent=(n,p,q)=>Math.abs(hf[n]-(hf[p]+hf[q])/2)>FINE.bend?1:0,
     turn=(n,e,k)=>k<1||k>N-1?0:Math.abs(hf[n-e]-2*hf[n]+hf[n+e]), // how far the ground turns at a point of the 4.5 m grid along a line of it (none is known at the line's ends: its own points alone say, so the cell across says the same)
-    near=ch.rf?(a,b)=>rbNear((x0+a)*FSTP-HALF,(z0+b)*FSTP-HALF)||rlNear((x0+a)*FSTP-HALF,(z0+b)*FSTP-HALF):()=>false, // v11.438: round a block the ground is asked finely, for its foot, the sand's edge and the shade
+    warm=vtIn(ch),near=ch.rf||warm?(a,b)=>{const x=(x0+a)*FSTP-HALF,z=(z0+b)*FSTP-HALF;return ch.rf&&(rbNear(x,z)||rlNear(x,z))||warm&&(vtHeat(x,z)>VTG.fine||ogFine(x,z));}:()=>false, // v11.438: round a block the ground is asked finely, for its foot, the sand's edge and the shade; v11.511: and where a hot spring has its crust, for the line of it
     straight=(n,e,k)=>turn(n,e,k)<FINE.turn&&turn(n+e,e,k+1)<FINE.turn&&Math.abs(S[n+e]-S[n])<FINE.even; // a side whose line is straight before it and after it is not asked: most of the open floor
   for(let j=0;j<GR;j++)for(let i=0;i<GR;i++){const n=j*FM*W+i*FM;hf[n]=ch.hg[j*GR+i];S[n]=ch.fg[(j*GR+i)*NF+FI.sub];}
   for(let j=0;j<GR;j++){for(let i=0;i<N;i++){const n=j*4*W+i*4;const w=near(i*4+2,j*4);if(!w&&straight(n,4,i)){mid(n+2,n,n+4);FH_[j*N+i]=2;}else{ask(i*4+2,j*4);FH_[j*N+i]=(w?1:0)|bent(n+2,n,n+4)|(turn(n,4,i)>FINE.sharp||turn(n+4,4,i+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
@@ -102,6 +102,9 @@ function meadowCover(x,z,h,sl,f){if(h>3||h<-60||f[FI.sub]>0.55)return 0; // past
 const TC_G=new Float64Array(6),TC_L=new Float64Array(LZN),TC_T=[0,0,0],TURF_C={wet:WOOD_C.grass,dry:WOOD_C.hay,bog:null,hy:0}; // LZ's keys (grow.js); the turf's colour (zoneTint's out); the turf's colours: no young term (its young ground is the paint's as v11.294 set it)
 let RUST_K=0; // v11.509: how far the ground at terrainColor's last vertex would rust, were it a hollow (world.js RUST)
 const CINDER={c:[0.195,0.112,0.092],y:[0.5,0.68],f:0.004,n:[0.44,0.68],k:0.85}; // v11.396 (ROCKS.md): along a rift's vents, on land, the fountains' cinder, its iron burnt red by the air it fell through (Haleakala's and Mauna Kea's cones): c, over y of FI.young (an arm's crest), in patches of the noise f over n
+// A hot spring's ground (v11.511; world.js VTR, region.js VT): bare black lava, where nothing that lives by light can stand the water. What lies on it as a skin, the sheets and the sulphur, is the ground's too, a pixel at a time (vents.js vtGround); all of it in these colours, low and red, for 15 m of green water
+// lays its own green on them: on paper they look dirty, down there they are chalk, dull yellow and rust
+const VTC={bare:[0.115,0.112,0.108],sheet:[0.43,0.335,0.305],ochre:[0.47,0.325,0.165],rust:[0.27,0.135,0.085]};
 function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for this vertex, four floats at n·4 (world.js woodAt; scene.js woodGLSL), when the caller draws one
     TC_L.fill(0);TC_L[0]=f[FI.age];RUST_K=0;let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
     const m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h),L0=Math.max(0,f[FI.lime]),lv=f[FI.lime]<0?smooth(-0.05,-0.35,f[FI.lime]):0,bare=sub>1/3||sl>0.9||h>-4||f[FI.young]>0.3,rock=bare?rockAt(h,f):RK_C,B0=SHORE_SAND.black,A0=SHORE_SAND.age,U=SUB_COL,
@@ -119,7 +122,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     if(sub>0.6&&light>0.7&&f[FI.nut]<0.5&&m>0.6&&lv===0){const q=(m-0.6)*4*light;r=lerp(r,0.85,q);g=lerp(g,0.42,q);bl=lerp(bl,0.5,q);a2*=1-q;} // lime on clear bright rock
     if(lv>0&&h<-3){const D=NL.dust,q=lv*D[3]*smooth(0.45,0.15,sl)*smooth(-3,-7,h);r=lerp(r,D[0]*k,q);g=lerp(g,D[1]*k,q);bl=lerp(bl,D[2]*k,q);} // v11.492: a tongue's level back is dusted, so it parts from its faces
     const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,rock[0]*0.8*k,q*0.5);g=lerp(g,rock[1]*0.8*k,q*0.5);bl=lerp(bl,rock[2]*0.8*k,q*0.5);a2*=1-q*0.5;if(m>0.62&&lv<1){const rq=(m-0.62)*3*q*(1-lv);r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);a2*=1-rq;}} // young basalt, rust where the mat is
-    const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);a2*=1-q;}} // sulfur round the fissure
+    const ht=f[FI.heat];if(ht>0){const c=VTC.bare,q=0.92*smooth(VTR.bare[0],VTR.bare[1],ht);r=lerp(r,c[0]*k,q);g=lerp(g,c[1]*k,q);bl=lerp(bl,c[2]*k,q);a2*=1-q;} // v11.511: a hot spring's bare ring (VTC, above); to v11.511 a bright yellow in patches, from when there was a fissure
     if(h<RF.top&&h>-RF.red[3]){const o=reefAt(x,z,h,f);if(o.old>0){const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k,T=reefHue(x,z,true),kc=RH.crust,kg=RH.ground,D=RH.dim;r=lerp(r,lerp(RF.crust[0],T[0]*D,kc)*k,cq);g=lerp(g,lerp(RF.crust[1],T[1]*D,kc)*k,cq);bl=lerp(bl,lerp(RF.crust[2],T[2]*D,kc)*k,cq);a2*=1-cq; // v11.404: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
       if(q>0){let cr=0,cg=0,cb=0;for(let i=0;i<5;i++){cr+=w[i]*K[i][0];cg+=w[i]*K[i][1];cb+=w[i]*K[i][2];}r=lerp(r,lerp(cr,T[0]*D,kg)*k,q);g=lerp(g,lerp(cg,T[1]*D,kg)*k,q);bl=lerp(bl,lerp(cb,T[2]*D,kg)*k,q);a2*=1-q;}}} // v11.443: in the colour of the stand that holds it (world.js reefHue)
     let mc=meadowCover(x,z,h,sl,f);if(mc>0&&GZ.paint&&f[FI.shel]>0)mc*=1-f[FI.shel]*gzCrop(x,z);if(mc>0){const pg=reefWeed(pigment(h,'green'),x,z,h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);a2*=1-q;} // the seagrass beds (v11.156, meadowCover below)
@@ -219,7 +222,7 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
     for(let v=1;v<3;v++)for(let u=1;u<3;u++){const p=n+v*W+u;if(u===v){tri(p,p+W,p+W+1);tri(p,p+W+1,p+1);}else{tri(p,p+W,p+1);tri(p+1,p+W,p+W+1);}} // the inner four, their diagonals to the middle
     const rim=(o,e,q,s)=>{const i1=o+e+q,i2=i1+e,i3=i2+e,o2=o+2*e,o4=o+4*e;if(s===2){tri(o,i1,o+e);tri(o+e,i1,o2);tri(o2,i3,o+3*e);tri(o+3*e,i3,o4);}else{tri(o,i1,o2);tri(o2,i3,o4);}tri(o2,i1,i2);tri(o2,i2,i3);}; // from o along e, the inside at q: wound for a side whose inside is to the left
     rim(n,1,W,s0);rim(B,W,-1,s1);rim(D,-1,-W,s2);rim(C,-W,1,s3);}if(j%8===7)yield;}
-  const nv=VL.length,pos=new Float32Array(nv*3),nor=new Int16Array(nv*4),fh=new Float32Array(nv),fc=new Uint8Array(nv*4),fnn=new Int16Array(nv*4),FT=new Float32Array(4),FTN=new Float32Array(3),wv=tw?new Float32Array(nv*4):null,gs=new Uint8Array(nv*4),gr=new Uint8Array(nv*4),
+  const nv=VL.length,pos=new Float32Array(nv*3),nor=new Int16Array(nv*4),fh=new Float32Array(nv),fc=new Uint8Array(nv*4),warm=vtIn(ch),fnn=new Int16Array(nv*4),FT=new Float32Array(4),FTN=new Float32Array(3),wv=tw?new Float32Array(nv*4):null,gs=new Uint8Array(nv*4),gr=new Uint8Array(nv*4),
     wH=(a,b)=>sampleH((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF),GD=new Float32Array(W*W*2).fill(NaN),GR2=[0,0],grad=(a,b)=>{const n=b*W+a;if(GD[n*2]===GD[n*2]){GR2[0]=GD[n*2];GR2[1]=GD[n*2+1];return;} // the ground's rise at a point, along x and z, by the points 1.1 m either way at the finest and 2.2 at the rest. Across the cell's own edge the world is asked and not the grid, whose unasked points the cell on the other side does not have: the two agree
       const d=(a|b)&1?1:2,k=1/(2*d*FSTP);GR2[0]=GD[n*2]=(a===0||a===FN?wH(a+d,b)-wH(a-d,b):hf[n+d]-hf[n-d])*k;GR2[1]=GD[n*2+1]=(b===0||b===FN?wH(a,b+d)-wH(a,b-d):hf[n+d*W]-hf[n-d*W])*k;},
     soft=(a,b)=>{const n=b*W+a,x=a>0&&a<FN,z=b>0&&b<FN,S=FS_,u=W*2,c=S[n];return x&&z?(4*c+2*(S[n-2]+S[n+2]+S[n-u]+S[n+u])+S[n-u-2]+S[n-u+2]+S[n+u-2]+S[n+u+2])/16:x?(2*c+S[n-2]+S[n+2])/4:z?(2*c+S[n-u]+S[n+u])/4:c;}, // the substrate eased over the points 2.2 m round it: one that turned from sand to rock between two points gave a line that went by the grid, a saw's teeth. On the cell's edge by the edge's own points, which the cell across has too
@@ -234,7 +237,7 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
     const i=Math.min(a>>2,CH_RES-1),j=Math.min(b>>2,CH_RES-1),u=a/4-i,v=b/4-j,p=j*GR+i,w0=(1-u)*(1-v),w1=u*(1-v),w2=(1-u)*v,w3=u*v,mix=(T,s,c)=>T[p*s+c]*w0+T[(p+1)*s+c]*w1+T[(p+GR)*s+c]*w2+T[(p+GR+1)*s+c]*w3; // the colours between the 4.5 m points, as a triangle would have them
     const sh=ch.rf?255*Math.min(rbAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,rlAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,cbAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,nlShade((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF)):255;for(let c=0;c<3;c++){gs[k*4+c]=clamp(mix(g2,6,c)*sh/SRL.max,0,255);gr[k*4+c]=clamp(mix(g2,6,c+3)*sh/SRL.max,0,255);} // sh (v11.438): the light left under a block's ledges
     gs[k*4+3]=255*rk(a,b);gr[k*4+3]=128+127*mix(GE,1,0);if(ru&&hf[n]>0.5){const w=clamp(gs[k*4+3]/85-1,0,1);for(let c=0;c<3;c++)gs[k*4+c]+=(gr[k*4+c]-gs[k*4+c])*w;gs[k*4+3]=255*clamp(mix(ru,1,0),0,1);gr[k*4+3]=90;} /* v11.509: on land there is no line between sand and rock to draw (GE), so the mix is made here, and the fourth number is how far the ground is rusted (scene.js RUST_GLSL; world.js RUST) */if(wv){const q=w0>=w1&&w0>=w2&&w0>=w3?p:w1>=w2&&w1>=w3?p+1:w2>=w3?p+GR:p+GR+1;for(let c=0;c<3;c++)wv[k*4+c]=mix(tw,4,c);wv[k*4+3]=tw[q*4+3];} // the canopy's colour is three bytes in a number (world.js woodAt): the nearest point's
-    far(a,b,FT,FTN,0);fh[k]=FT[0];for(let c=0;c<3;c++){fc[k*4+c]=clamp(FT[c+1]*255/SRL.max,0,255);fnn[k*4+c]=32767*FTN[c];}if(k%1500===1499)yield;}
+    if(warm)fc[k*4+3]=255*vtSkin((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF)*smooth(2,-1,hf[n]);far(a,b,FT,FTN,0);fh[k]=FT[0];for(let c=0;c<3;c++){fc[k*4+c]=clamp(FT[c+1]*255/SRL.max,0,255);fnn[k*4+c]=32767*FTN[c];}if(k%1500===1499)yield;}
   const tg=new THREE.BufferGeometry(),set=(n,a,s)=>tg.setAttribute(n,new THREE.BufferAttribute(a,s,!(a instanceof Float32Array)));
   tg.setIndex(new THREE.BufferAttribute(nv>65535?new Uint32Array(idx):new Uint16Array(idx),1));set('position',pos,3);set('normal',nor,4);set('aFarH',fh,1);set('aFarC',fc,4);set('aFarN',fnn,4);set('aSand',gs,4);set('aRock',gr,4);if(wv)set('aWood',wv,4);tg.computeBoundingSphere();
   const m=shadowCaster(new THREE.Mesh(tg,TERRAIN_MAT),TERRAIN_MAT);ch.group.add(m);ch.meshes.push(m);ch.terrain=m;ch.gix=IX;ch.loose=[];ch.ground=null; // gix, loose (v11.472): which point of the fine grid is which of the mesh's, and what lies loose on it, for the banks (sanded.js), which take both and leave neither; a caster into the world's map when FX.ground (v11.30)
@@ -274,7 +277,7 @@ function makeInstanced(ch,rng,geo,mat,tints,list,dip,vars,f){
 // camera's large translation against it there, so the error shows as the ground swimming a few millimetres or centimetres as the camera moves.
 // three composes an object's model-view matrix in doubles, so an object placed at a large position with small vertices loses nothing. So every
 // mesh that held world coordinates holds them local to its own corner and is placed there: a cell's group at the cell's corner (its terrain,
-// its own flora, its structures' shadow proxies, its plumes, its falls), a far region's at the region's (its terrain and apron, structures and
+// its own flora, its structures' shadow proxies, its falls), a far region's at the region's (its terrain and apron, structures and
 // cards), each horizon member at a lattice point by it (horizon.js); and the flora pools, which span the loaded cells, relative to a render
 // origin (ORIGIN.x, z) that re-snaps to the camera's ORIGIN.grid square once it is ORIGIN.snap away (every pooled instance's translation
 // shifted once, poolSnap). Each local number is taken from the double the world one was, not from the stored float. The shaders need nothing:
@@ -345,7 +348,6 @@ function tileFar(b,was,P,d){const v=b.k===POOL_TILE.k?b.ch.tv:b.ch.tvf;if(v===nu
 // 66 triangles a platewood; the forms' 900–1,300 made it 2.6M triangles at the wood
 const PLOD_HYS=4; // m
 function tileFx(b,was,d){const v=b.k===POOL_TILE.k?b.ch.tv:b.ch.tvf;if(v===null)return false;return d>(was?WOOD_MID.d:WOOD_MID.d+PLOD_HYS);} // v11.335: a tile past the middle copy's end, as tileFar (its nearest instance, the hysteresis beyond the end only)
-function poolUp(a,s,c,sz){if(!a.updateRange){const R=a.updateRanges;if(R.length){const q=R[0],lo=Math.min(q.start,s*sz),hi=Math.max(q.start+q.count,(s+c)*sz);q.start=lo;q.count=hi-lo;}else a.addUpdateRange(s*sz,c*sz);a.needsUpdate=true;return;} /* v11.215 (three.js-ready): a later three keeps a list of ranges, updateRanges (r159+); r128 one, updateRange */const r=a.updateRange;if(r.count>0){const lo=Math.min(r.offset,s*sz),hi=Math.max(r.offset+r.count,(s+c)*sz);r.offset=lo;r.count=hi-lo;}else{r.offset=s*sz;r.count=c*sz;}a.needsUpdate=true;} // one attribute's range [s,s+c) uploaded at the next draw, joined to a range still pending
 function poolTouch(P,s,c){ // every attribute's range [s,s+c)
   poolUp(P.im.instanceMatrix,s,c,16);poolUp(P.im.instanceColor,s,c,3);if(P.vars)poolUp(P.geo.attributes.aVar,s,c,1);if(P.cur){poolUp(P.geo.attributes.aCur,s,c,2);poolUp(P.geo.attributes.aTide,s,c,2);}poolUp(P.geo.attributes.aHide,s,c,1);
 }
@@ -520,6 +522,7 @@ function* placeFloraType(ch,rng,f){
   if(!maxN)return;
   const tries=Math.round(maxN*Q.flora),list=[],d=new THREE.Object3D(),maxSlope=f.maxSlope!==undefined?f.maxSlope:(f.big?9:0.9);
   const cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1]; // v11.501: the column coast is in it (columns.js ccBare)
+  const vh=ch.x0<VT_B[2]&&ch.x0+CELL>VT_B[0]&&ch.z0<VT_B[3]&&ch.z0+CELL>VT_B[1],rng0=(x,z)=>hash(Math.floor(x*3.1)&255,Math.floor(z*3.1)&255); // v11.511: a hot spring is in it: nothing but what lives by the heat grows on its warm ground (world.js VTR)
   const WS=f===WOOD_FORMS[0]?woodSitesIn(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,[]):null,lists=WS?[list,[],[],[]]:null; // v11.298: the wood's stream — the colonnades' sites over the cell (asked before the tries: they call woodAt), a list a form
   const rf=ch.rf&&f.y!=='surface'&&f.y!=='mid'&&!f.land&&!(f.minH>=0); // v11.404
   const hAt=(x,z)=>hOut(ch,x,z); // settleOn's probes reach past the cell line (v11.31.3); ch.h alone clamps there
@@ -540,6 +543,7 @@ function* placeFloraType(ch,rng,f){
     if(f.land&&p>0)p*=ch.lz?landW(ch.lz,f.land,lzAt(ch,x,z)):0; // v11.296: the ground cover by its zone, the land's state at the nearest vertex (landW; v11.295 `turf`, the development alone): none where the cell has no land
     if(rng()>=p)continue;
     if(cc&&!f.wood&&!rock&&ccBare(x,z,f))continue;
+    if(vh&&(!f.env||!f.env.heat)&&rng0(x,z)>=coolK(ch.f(x,z)[FI.heat]))continue;
     const h=ch.h(x,z);
     if(f.y!=='surface'){const cz=chemoAt(x,z);if(f.chemo?cz===null||h<cz+f.chemo[0]||h>cz+f.chemo[1]:cz!==null&&h<cz)continue;} // nothing sessile under a basin's chemocline but what straddles or mats it (f.chemo: a band about the chemocline, so none where there is none: v11.96, DEEP §2 — to v11.95 the -450 under the whole world)
     if(f.y==='surface'&&h>-4)continue; // rafts don't ground
@@ -571,7 +575,6 @@ function* placeFloraType(ch,rng,f){
   else if(f.lumps)for(const p of list)addLumps(ch,f.lumps,p.m,1); // a kit as per-cell flora: every lump its own twelve-plane rock
   if(f.glow)makeInstanced(ch,rng,f.glow.geo,GLOW,f.glow.tints,list);
   if(f.id==='seep')for(const p of list){if(ch.seeps.length>=8)break;ch.seeps.push(V3(p.x,p.y+(f.top||2)*p.sc*0.9,p.z));} // the seeps' tops: bubbles (fx.js, v11.53)
-  if(f.vent){list.sort((a,b)=>b.sc-a.sc);const tops=list.slice(0,4).map(p=>V3(p.x,p.y+11*p.sc,p.z));if(tops.length){addPlume(ch,tops,300);addLight(ch,tops[0].x,tops[0].y+2,tops[0].z,0xff6a22,1.6,70);}}
 }
 // v11.298: the wood's cell — its colonnades (each live site whose centre is in the cell: world.js woodSites, the far's the same) and each form's trees to its
 // own pool, with their solids (the trunks, a colonnade's columns)
@@ -687,7 +690,7 @@ function placeCliffs(ch,rng){
     const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP);if(gx*gx+gz*gz>TAL.slope*TAL.slope)continue; // it rests, or it is not there
     const x=ch.x0+(ii+r1-0.5)*STEP,z=ch.z0+(jj+r2-0.5)*STEP;
     let near=0,drop=0;for(const u of TAL.up){for(let k=0;k<8;k++){const e=at(x+FACE_C[k]*u,z+FACE_S[k]*u)-h;if(e>TAL.drop&&e/u>TAL.g&&!near){near=u;}if(e>drop)drop=e;}if(near)break;}
-    if(!near||reefOver(x,z,h,ch.f(x,z))||CC.on&&ccBy(x,z,26))continue; // v11.501: what falls from columns is lengths of column (columns.js ccDrums)
+    if(!near||reefOver(x,z,h,ch.f(x,z))||CC.on&&ccBy(x,z,26)||ogFine(x,z))continue; // v11.501: what falls from columns is lengths of column (columns.js ccDrums)
     const patch=fbm(x/38+2.1,z/38+7.7,2);if(r3>smooth(0.3,0.56,patch)*(near<8?1:near<16?0.5:0.22))continue; // they come down in falls, not evenly, and thin away from the wall
     const sc=Math.min(TAL.s[0]+(TAL.s[1]-TAL.s[0])*Math.pow(r4,3.2)*(near<8?0.8:1.1),drop*0.45,(-h-TIDE_A1)*0.5); // most small, a few big, and the big ones roll furthest
     let ok=true;for(const p of put)if(Math.hypot(p[0]-x,p[1]-z)<(p[2]+sc)*0.75){ok=false;break;}if(!ok)continue;
@@ -697,16 +700,6 @@ function placeCliffs(ch,rng){
     const j=0.85+rng()*0.25;addLumps(ch,f.lumps,d.matrix,sc*0.9);put.push([x,z,sc]);list.push({m:d.matrix.clone(),x:x,y:h,z:z,tint:rockTint(f.tints[Math.floor(rng()*f.tints.length)],h,ch.f(x,z)).slice(),jit:[j,j,j]});ch.loose.push({geo:f.geo,m:d.matrix.clone(),col:list[list.length-1].tint.map(v=>v*j)}); // the rock of the place (world.js rockAt), lighter or darker and never another hue
   }
   if(list.length)makeInstanced(ch,rng,f.geo,f.mat,f.tints,list,false,false,f);
-}
-function addLight(ch,x,y,z,color,intensity,distance){const s={x:x,y:y,z:z,color:color,intensity:intensity,distance:distance,d:0};ch.lightSrc.push(s);lightSources.push(s);}
-function addPlume(ch,tops,n,size){
-  const vp=new Float32Array(n*3);
-  tops=tops.map(p=>V3(p.x-ch.ox,p.y,p.z-ch.oz)); // the cell's own frame (v11.110)
-  for(let i=0;i<n;i++){const tp=tops[i%tops.length];vp[i*3]=tp.x+rnd(-1,1);vp[i*3+1]=tp.y+rnd(0,25);vp[i*3+2]=tp.z+rnd(-1,1);}
-  const vg=new THREE.BufferGeometry();vg.setAttribute('position',new THREE.BufferAttribute(vp,3));
-  const pts=new THREE.Points(vg,new THREE.PointsMaterial({color:0x8a8a90,size:size||0.7,transparent:true,opacity:0.35,depthWrite:false}));pts.frustumCulled=false;
-  pts.tick=function(dt){for(let i=0;i<n;i++){const tp=tops[i%tops.length];vp[i*3+1]+=2.2*dt;vp[i*3]+=0.3*dt*Math.sin(t+i);if(vp[i*3+1]>tp.y+26+(size||0)*8){vp[i*3+1]=tp.y;vp[i*3]=tp.x+rnd(-1,1);vp[i*3+2]=tp.z+rnd(-1,1);}}vg.attributes.position.needsUpdate=true;};
-  ch.group.add(pts);ch.meshes.push(pts);ch.plumes.push(pts);
 }
 // ---------- the current ----------
 // currentAt(x,z,y,out): the water's velocity at a point, from the loaded cell's grid (no sample() calls: the player, every near
@@ -781,8 +774,8 @@ function* placeKind(ch,e,count,rng,opt){
       const p0=p.clone(),post=p0.clone(),wall=st.indexOf('wall')>=0;for(let i=0;i<g;i++){const q=i===0?p0:p0.clone().add(V3((rng()-0.5)*6,0,(rng()-0.5)*6));if(i&&ccOn(q.x,q.z,ch.h(q.x,q.z)))q.copy(p0);const fl=i===0?p0.y:ch.h(q.x,q.z); // v11.227.1: a group (e.grp) stands round the station's point, each at its own floor — the quills' stand, as shrimpfish hang together
         q.y=fl+(D.clear!==undefined?D.clear:D.size*0.35);const c=spawn(ch,kind,q,rng,o);c.wallD=wall?dir:undefined;c.post=post;c.state='sit';if(D.upright){c.pos.y=c.home.y=plumbY(c.def,fl,c);plumbPose(c,true);}else c.home.copy(c.pos);placed++;if(i<g-1)yield;}}
     else if(e.grp){const sp=kind==='grazer'?16:kind==='arrow'?8:5;for(let i=0;i<g;i++){const q=p.clone().add(V3((rng()-0.5)*sp,0,(rng()-0.5)*sp)),h=ch.h(q.x,q.z);if(e.mid){q.y=h;q.y=openY(ch,q,rng,10,50);}else q.y=D.floor?h+1.5+rng()*1.5:clamp(h+1+rng()*4,h+1,-5);const c=spawn(ch,kind,q,rng,o);if(e.mid)c.pel=true;placed++;yield;}} // mid (v11.230.1): a pack in the water column, which keeps to its depth (setWander)
-    else if(D.role==='trap'){p.y+=(D.clear!==undefined?D.clear:D.size*0.35)+0.05;if(solidPush(p,1.5,null,ch))continue;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;placed++;} // the trap, the stone: lying on its floor, any way round (by role since v11.66)
-    else if(D.role==='ambush'&&D.hang){let ok=false;for(let tr=0;tr<6&&!ok;tr++){const q=chunkPoint(ch,rng,e.env);if(!q)break;p.copy(q);p.y=clamp(p.y+5+rng()*9,p.y+4,-6);ok=!solidPush(p,2.5,null,ch);}if(!ok)continue;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;placed++;} // the hook: hung up in the structure
+    else if(D.role==='trap'){p.y+=(D.clear!==undefined?D.clear:D.size*0.35)+0.05;if(solidPush(p,1.5,null,ch))continue;p.y-=0.05;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;placed++;} // the trap, the stone: lying on its floor, any way round (by role since v11.66)
+    else if(D.role==='ambush'&&D.hang){let ok=false;for(let tr=0;tr<6&&!ok;tr++){const q=chunkPoint(ch,rng,e.env);if(!q)break;p.copy(q);p.y=clamp(p.y+5+rng()*9,p.y+4,-6);ok=!solidPush(p,2.5,null,ch);}if(!ok)continue;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;yield* perchAt(c,ch);placed++;} // the hook: hung up in the structure; v11.511: flat to a face of it (HOOK)
     else if(D.role==='ambush'){let ok=false;for(let tr=0;tr<6&&!ok;tr++){const q=chunkPoint(ch,rng,e.env);if(!q)break;p.copy(q);p.y+=(D.clear!==undefined?D.clear:D.size*0.35)+0.1;ok=!solidPush(p,2,null,ch);}if(!ok)continue;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;placed++;} // the lurker among rock, the hood under the sand (v11.66: by role, at its own clearance)
     else if(kind==='pall'){if(p.y>OXY.core[0]+20)continue;p.y=Math.max(p.y+10,OXY.core[0]-rng()*(OXY.core[0]-OXY.core[1]));spawn(ch,'pall',p,rng,o);placed++;} // in the oxygen minimum's core, -500..-800, off the mud (v11.96, DEEP §2; below the chemocline to v11.95)
     else if(D.floor){p.y+=D.size*0.35+0.3;spawn(ch,kind,p,rng,o);placed++;} // rasp, watcher, tread, picker, scuttle: on the floor
@@ -822,7 +815,6 @@ function loadChunkNow(i,j){if(chunks.has(ckey(i,j)))return;const g=genChunk(i,j)
 function unloadChunk(ch){
   scene.remove(ch.group);for(const P of ch.pooled)poolRemove(P,ch);ch.pooled.length=0; // the cell's blocks out of the species pools (v11.52)
   for(const m of ch.meshes){if(m.geometry&&!FLORA.some(f=>f.geo===m.geometry||(f.glow&&f.glow.geo===m.geometry)))m.geometry.dispose();if(m.isInstancedMesh)m.dispose();if(m.isPoints&&m.material)m.material.dispose();}
-  for(const s of ch.lightSrc){const k=lightSources.indexOf(s);if(k>=0)lightSources.splice(k,1);}
   bandKeep(ch);lineUnload(ch);ecoWriteBack(ch);bandScatter(ch);fallsUnload(ch);bodiesUnload(ch); // the player's broods counted (line.js, v11.69); the living go back into the ledger (v11.26); the dead stay dead
   for(let i=ch.eggs.length-1;i>=0;i--)removeEgg(ch.eggs[i]); // the clutches go with the cell; the ledger keeps their count
   for(let i=ch.sheds.length-1;i>=0;i--)removeShed(ch.sheds[i]); // and the sheds dropped in it (v11.66)
@@ -852,7 +844,7 @@ let visibleChunks=0;
 function cullChunks(dt){
   _pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(_pm);visibleChunks=0;
   const cx=camera.position.x,cz=camera.position.z;
-  for(const ch of chunks.values()){const d=Math.hypot(ch.cx-cx,ch.cz-cz);const v=d<FAR+CELL&&frustum.intersectsSphere(ch.sphere);ch.group.visible=v;if(v){visibleChunks++;for(const p of ch.plumes)p.tick(dt);}
+  for(const ch of chunks.values()){const d=Math.hypot(ch.cx-cx,ch.cz-cz);const v=d<FAR+CELL&&frustum.intersectsSphere(ch.sphere);ch.group.visible=v;if(v)visibleChunks++;
     // the flora's draw distance (v11.12, scene.js FLORA_FAR): a cell whose nearest edge is past it draws no instanced flora (the shader has
     // already collapsed the small things one by one on the way out) and its far impostors come on in their place (far.js farApplyCell)
     const ex=Math.max(ch.x0-cx,cx-ch.x0-CELL,0),ez=Math.max(ch.z0-cz,cz-ch.z0-CELL,0),near=ex*ex+ez*ez<FLORA_FAR*FLORA_FAR;

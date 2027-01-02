@@ -25,7 +25,7 @@ for(const k in cores){const base=typeof cores[k]==='string'?X.SPECS[cores[k]]:co
       let m;try{m=measure(X,sp);}catch(e){fail(base.id,p.kind,key+'+'+by.toFixed(2),'threw: '+e.message);continue;}
       moved++;for(const o of m.off)if(o.gap>(m.spec.parts[o.part].kind==='mouth'?MOUTH:BOUND)){const q=m.spec.parts[o.part];fail(base.id+' ('+k+')',q.kind+':'+(q.style||''),'with '+p.kind+'.'+key+' +'+by.toFixed(2)+' m, off by '+(100*o.gap).toFixed(1)+'%');}}});}
 // the measure sees what the seat mends
-X.SEAT.on=false;{const m=measure(X,X.SPECS.hose);if(!m.off.some(o=>o.gap>0.1))fail('hose','without the seat its tail fan should be off its body');
+X.SEAT.on=false;{const m=measure(X,X.SPECS.stone);if(!m.off.some(o=>o.gap>0.1))fail('stone','without the seat its eyes should be off its body'); /* the hose's tail fan to v11.511: the plated hose's is set on its last plate, and is on the body without the seat */
   const d=measure(X,X.SPECS.darter),i=d.spec.parts.findIndex(p=>p.kind==='eyes');if(!(d.sunk[i]*2>d.n[i]))fail('darter','without the seat its eyes should be sunk');}X.SEAT.on=true;
 console.log('seat: '+n+' species at rest, every cluster within '+(100*BOUND)+'% of its body and no species\' eyes mostly sunk; '+moved+' parts thrown off a body of each core and back on it');
 if(bad.length){console.log('SEAT FAILED '+bad.length+'\n  '+bad.slice(0,40).join('\n  '));process.exit(1);}

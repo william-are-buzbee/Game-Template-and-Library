@@ -250,6 +250,7 @@ function* rocksGen0(i,j){
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,RK_F); // v11.396
       const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;
+      if(ogFine(x,z))continue; // v11.511: no loose block on a rust garden's crust (region.js OG), which would have grown over it
       if(h>=LROCK.h0)continue; // v11.470: the land has a rule of its own (landRocks); asked last, so the sea's blocks are drawn from the stream as they were
       L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)],ru:false});
     }
@@ -706,7 +707,7 @@ function farLod(reg){
       if(x*x+y*y+z*z<D2){A.array.set(L.mats.subarray(i*16,i*16+16),a*16);Ac.array.set(L.cols.subarray(i*3,i*3+3),a*3);a++;}
       else{B.array.set(L.mats.subarray(i*16,i*16+16),b*16);Bc.array.set(L.cols.subarray(i*3,i*3+3),b*3);b++;}}
     L.im.count=a;L.im.visible=a>0;L.il.count=b;L.il.visible=b>0;
-    if(a){poolUp(A,0,a,16);poolUp(Ac,0,a,3);} /* chunks.js poolUp: r128's updateRange or a later three's updateRanges (three.js-ready; v11.285 wrote r128's alone, and r187 threw) */
+    if(a){poolUp(A,0,a,16);poolUp(Ac,0,a,3);} /* util.js poolUp: r128's updateRange or a later three's updateRanges (three.js-ready; v11.285 wrote r128's alone, and r187 threw) */
     if(b){poolUp(B,0,b,16);poolUp(Bc,0,b,3);}}
 }
 // after cullChunks, which sets the frustum

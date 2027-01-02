@@ -177,7 +177,7 @@ In the person's order. What each means in full is in their words below the line;
 2. **The eel.** *"make it look less like a complete earth rip-off"*; it swims and turns with its whole body (v11.496). Body picked: the slate one.
 3. **Every animal believable**, which became every animal drawn again (*"we should do a redesign for every creature in the game"*; *"Redo anything you see"*). BODIES.md has the picks and the sizes (*"That proposed size change looks good to me"*).
    The order: arrow and eel; the shelled ones and the reef's cousin of the arrow; the hingeshells (*"no gimmick"*, nothing that opens); the big ringmouths; the big grazers; the drifters; then the empty niches, the watcher first
-   (*"I have a feeling the watcher might be useful then"*). Mouths need a cutting edge in some clades, filter feeders none; no cartoon; each beside a person and a real animal.
+   (*"I have a feeling the watcher might be useful then"*). Built: the arrow, the eel, the shelled ones with the gleaner, and all seventeen hingeshells (v11.511). Next: the big ringmouths. Mouths need a cutting edge in some clades, filter feeders none; no cartoon; each beside a person and a real animal.
 4. **The game's colours, looked over as one.** *"Objects, are they all a correct coherent color pallete? … does the game look coherent relative to Earth given Tethys' conditions? … Do any areas visually stand out … decide if our oceans are too green,
    if our sunsets are too orange"*. Known already: dusk is too orange on the basalt wall; the undersides of roofs go olive.
 5. **Vents.** Agreed 1 Jan (*"hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4"*): hot springs by the shore, rust chimneys, rust gardens, one place of lava under water. No black smokers.
@@ -186,6 +186,32 @@ In the person's order. What each means in full is in their words below the line;
 8. **A clock, and the world it tells the time of.** *"a small window into the most upstream factors that we have ignored until now"*: where Tethys is on its planet, its year, its seasons, then the clock on the creative map. PLANET.md and GLOBE.md have a start.
 
 **Ecology asked for with it:** some animals keep out of reefs (the ridge); reef animals in reef colours; a cousin of the arrow *"that can hang out in the reefs scavenging"*.
+
+## J. Vents (the person, 1 Jan 2027)
+
+*"As for the vents discussion, hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4."*
+
+1. **Built, v11.511. Hot springs by the shore** (ROCKS.md, "Built: the hot springs"): one shore, and the rule gives no other.
+2. **Built, v11.511, one group of five. Rust chimneys** (ROCKS.md, "Built: the rust chimneys"). The other four wait for the person to say go, once they have seen the first; nobody has looked at their ground yet. To spread them is to name them in region.js `RV.at` (volcano, arm), or to drop that list; the rule stands them, by the crack's depth, its age and a slope under 40 degrees:
+
+| | `RV.at` | where | slope |
+|---|---|---|---|
+| m171, south-south-west: **built** | `['m171',0]` | -15965, 23787 | 33° |
+| m171, north-north-east | `['m171',1]` | -14734, 21696 | 20° |
+| m165, north-north-east | `['m165',0]` | -54087, 2571 | 12° |
+| m165, south-south-west | `['m165',1]` | -55386, 5740 | 15° |
+| m168 (the big island), south-south-east | `['m168',0]` | -14390, 10275 | 24° |
+
+3. **Built, v11.511, one of them. Rust gardens** (ROCKS.md, "Built: the rust gardens"), down the slope from the first chimneys. Each of the other four groups could have one: name it in region.js `OG.at`. They wait with the chimneys, for the person to say go.
+4. **Built, v11.511, one of it. Lava under the sea** (ROCKS.md, "Built: lava under the sea"), one place, on m171's west flank. Another is a line in region.js `LU.at`, and the code for a second at once (`LU_S` is one).
+
+## K. Caves, all over the game (the person, 2 January 2027; not begun)
+
+*"we are going to do a cave overhaul at some point that will add caves believably all over the game. So when we do that, we will have a lot of work to do on an underground ecology (that will largely not be explored), starting with the most visible critters like that."*
+
+1. Caves by rule, from what makes them: a tube a lava flow ran out of, a notch the surf cut, limestone the rain dissolved while the sea was lower, the gaps in a fallen reef front. On land and under water.
+2. What lives in them, the most visible first. Most of it will never be seen by most players, so it is made in that order and no further than it shows.
+3. **The hollow**, a lurker that is a false cave in a reef's wall: small animals look for shelter and it offers some. Its tells: nothing lives round its rim, and no light comes through from behind. Not drawn before the caves are: *"for now I'd rather not do a mockup of that halfway there"*.
 
 ## Already in hand (HANDOFF.md)
 

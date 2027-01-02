@@ -43,17 +43,17 @@ const DEFS={
   veil:{build:()=>compile(SPECS.veil),size:16,pace:0.19,hp:900,role:'wander',home:200,cruise:70,cruiseF:1},
   great:{build:()=>compile(SPECS.great),size:6,ram:5,dmg:12,radius:9,reach:5.2,hp:600,role:'hunter',prey:['player','grazer','eel','plough'],detect:30,biteCD:2,home:60,cruise:10,cruiseF:0.4,cool:6}, // v11.230 (BEHAVIOUR §4, the ringmouths' pass): the shelf's apex hunts at last — the shelf's bodies of a tonne and more — its ram the strike's opening blow (landBite): the prey stunned, then the beak. To v11.229 a 'coil' that rammed the player and ate nothing. Not the lurker: on the ledger the great took a third of them (103k → 72k at 120 days against main's 101k), and live its venom makes it a risk the great rarely takes
   ridge:{build:()=>compile(SPECS.ridge),size:9,hp:140,role:'hunter',prey:['player','grazer','picker','plough'],detect:46,reach:6.6,dmg:32,biteCD:1.5,home:240,cruise:60,cruiseF:0.4,cool:5},
-  ortho:{build:()=>compile(SPECS.ortho),size:8,hp:90,role:'hunter',prey:['player','needle','darter','grazer','picker'],detect:40,reach:5.6,dmg:24,biteCD:1.2,home:220,cruise:70,cruiseF:0.4,cool:5},
+  ortho:{build:()=>compile(SPECS.ortho),size:6.3,hp:90,role:'hunter',prey:['player','needle','darter','grazer','picker'],detect:40,reach:4.4,dmg:15,biteCD:1.2,home:220,cruise:70,cruiseF:0.4,cool:5}, // v11.511: the wound shell, 8.5 m over all; before it 11 m (size 8, reach 5.6, dmg 24). It sees as far as it did
   abyssal:{build:()=>compile(SPECS.abyssal),size:15,immune:true,hp:400,role:'hunter',prey:['player','comb','hoop','ortho'],cycle:10,detect:85,reach:10,dmg:55,biteCD:1.8,home:420,cruise:200,cruiseF:0.45,cool:6}, // v11.227: the ortho too — the comb and the hoop breed too slowly to feed it (the 90-day census: 392 → 73); an apex is a generalist, and the ortho shares its water (the sperm whale's giant squid)
-  eel:{build:()=>compile(SPECS.eel),size:3.1,hp:55,role:'hunter',prey:['player','darter','flicker','sifter'],detect:13,reach:3.1,dmg:9,biteCD:1.1,home:40,cruise:14,cruiseF:0.35,cool:4}, // v11.507: 7.0 m, from 9.1 (the person's sizes, 1 Jan 2027): its size, sight, reach and bite by the rule a smaller one of a kind has them by (creatures_ai.js scaledDef)
-  lurker:{build:()=>compile(SPECS.lurker),size:2.4,venom:{kind:'paralyse',t:7,against:{slowbloods:1,ringmouths:1}},hp:45,role:'ambush',prey:['player','darter','flicker','rasp','scuttle','needle','grazer','wedge','sifter'],radius:9,lunge:14,reach:3.2,dmg:20,lodNear:75,clear:0.3},
+  eel:{build:()=>compile(SPECS.eel),size:3.1,hp:55,role:'hunter',prey:['player','darter','flicker','sifter','gleaner'],detect:13,reach:3.1,dmg:9,biteCD:1.1,home:40,cruise:14,cruiseF:0.35,cool:4}, // v11.507: 7.0 m, from 9.1 (the person's sizes, 1 Jan 2027): its size, sight, reach and bite by the rule a smaller one of a kind has them by (creatures_ai.js scaledDef)
+  lurker:{build:()=>compile(SPECS.lurker),size:2.4,venom:{kind:'paralyse',t:7,against:{slowbloods:1,ringmouths:1}},hp:45,role:'ambush',prey:['player','darter','flicker','rasp','scuttle','needle','grazer','wedge','sifter','gleaner'],radius:9,lunge:14,reach:3.2,dmg:20,lodNear:75,clear:0.3},
   // drifters (DRIFTERS.md): no eyes, no hunting; they sting what touches them. surface: rides the wave (ys under the crest's origin)
   jelly:{build:()=>compile(SPECS.jelly),size:1.4,hp:1e9,role:'drift',reach:1.4,dmg:4,noOrient:true},
   deepbell:{build:()=>compile(SPECS.deepbell),size:4.5,hp:1e9,role:'drift',reach:4.2,dmg:8,noOrient:true,lodNear:90},
   sailer:{build:()=>compile(SPECS.sailer),size:1.8,hp:1e9,role:'sail',dmg:6,noOrient:true,surface:true,ys:-0.15,lines:0.9,lodNear:130},
   greatsailer:{build:()=>compile(SPECS.greatsailer),size:4.5,hp:1e9,role:'sail',dmg:10,noOrient:true,surface:true,ys:-0.3,lines:1.4,lodNear:230},
   // legs: walks on the strand and the sea floor alike; the only thing that is at home out of the water
-  scuttle:{build:()=>compile(SPECS.scuttle),stock:4,size:0.7,pace:0.63,flee:true,hp:1,edible:true,food:10,role:'graze',home:18,floor:true,legs:true,cruiseF:0.5,scav:30,clear:0.02}, // clear (v11.478, with the wedge's and the lurker's): 0.35 × the size stood them 22, 24 and 53 cm over the ground (test/joints.js)
+  scuttle:{build:()=>compile(SPECS.scuttle),stock:4,size:0.42,pace:0.63,flee:true,hp:1,edible:true,food:10,role:'graze',home:18,floor:true,legs:true,cruiseF:0.5,scav:30,clear:0.005,tuck:true}, // clear (v11.478, with the wedge's and the lurker's): 0.35 × the size stood them 22, 24 and 53 cm over the ground (test/joints.js)
   // The roster (PLANET.md), placed v10.7: size is the roster's half-length in metres; the stats are first guesses, tuned from what the
   // person sees. No temperature model yet (the basker is quick everywhere; PLANET Hooks), no moulting, no detection modes.
   rasp:{build:()=>compile(SPECS.rasp),stock:8,size:0.5,pace:0.22,flee:true,hp:1,edible:true,food:8,role:'graze',home:10,floor:true,cruiseF:0.6,scav:12},
@@ -62,32 +62,33 @@ const DEFS={
   needle:{build:()=>compile(SPECS.needle),stock:5,size:0.52,pace:0.87,flee:true,hp:1,edible:true,food:16,role:'hunter',prey:['flicker','darter','sifter'],detect:12,reach:0.7,dmg:0,biteCD:1,home:24,cruise:6,cruiseF:0.5,cool:2,lodNear:28},
   basker:{build:()=>compile(SPECS.basker),size:5,venom:{kind:'sting'},hp:120,role:'hunter',prey:['player','picker','grazer','needle','cinder'],detect:32,reach:4.6,dmg:22,biteCD:1.4,home:70,cruise:25,cruiseF:0.4,cool:5},
   stone:{build:()=>compile(SPECS.stone),size:3,hp:200,role:'trap',prey:['player','picker','rasp','grazer','plough'],cycle:5,detect:2.8,reach:3.0,dmg:22,strike:{tell:0.15,dur:0.35},cool:2.5,floor:true,clear:0.8},
-  crusher:{build:()=>compile(SPECS.crusher),size:4,hp:110,role:'hunter',prey:['rasp','scuttle','player','wedge'],preyClade:'coiled',scav:40,detect:24,reach:4.2,dmg:28,biteCD:1.5,strike:{tell:0.3,dur:0.35,speed:9,range:1.7},home:50,cruise:14,cruiseF:0.4,cool:4},
-  trap:{build:()=>compile(SPECS.trap),size:2,hp:60,role:'trap',prey:['player','flicker','needle','darter','scuttle','sifter'],detect:4.5,reach:3.3,dmg:24,strike:{tell:0.35,dur:0.3},cool:3,floor:true,clear:0.45},
-  plumb:{build:()=>compile(SPECS.plumb),size:11,hp:120,role:'ambush',upright:true,station:['wall','lee'],below:0.5,prey:['player','darter','needle','arrow','flicker','sifter','hose','eel','watcher','grazer'],radius:22,lunge:8,reach:6.5,dmg:26,clear:11}, // v11.223 (CLADES, The radiation): hangs shell-up at a wall in still water (station), strikes only down (below), rides the swarm's layer (creatures_ai.js updatePlumb); clear: its arms' tips under its origin
-  quill:{build:()=>compile(SPECS.quill),size:1.8,hp:30,role:'ambush',upright:true,station:['canopy'],canopy:[2,9],below:0.5,prey:['darter','flicker','needle'],radius:7,lunge:5,reach:1.2,dmg:6,clear:1.9}, // v11.227: the plumb's small line in the weed (CLADES, The radiation): hangs among the stalks (canopy: its height over the floor, a band, each its own), drops on the small
+  crusher:{build:()=>compile(SPECS.crusher),size:4,hp:110,role:'hunter',prey:['rasp','scuttle','player','wedge','gleaner'],preyClade:'coiled',scav:40,detect:24,reach:4.2,dmg:28,biteCD:1.5,strike:{tell:0.3,dur:0.35,speed:9,range:1.7},home:50,cruise:14,cruiseF:0.4,cool:4},
+  trap:{build:()=>compile(SPECS.trap),size:1.26,hp:60,role:'trap',prey:['player','flicker','needle','darter','scuttle','sifter'],detect:4.5,reach:2.1,dmg:9.5,strike:{tell:0.35,dur:0.3},cool:3,floor:true,clear:0.13,spring:1.1},
+  plumb:{build:()=>compile(SPECS.plumb),size:7.15,hp:120,role:'ambush',upright:true,station:['wall','lee'],below:0.5,prey:['player','darter','needle','arrow','flicker','sifter','hose','eel','watcher','grazer'],radius:22,lunge:8,reach:4.2,dmg:11,clear:7.1}, // v11.223 (CLADES, The radiation): hangs shell-up at a wall in still water (station), strikes only down (below), rides the swarm's layer (creatures_ai.js updatePlumb); clear: its arms' tips under its origin. v11.511: 13 m over all (it was 20: size 11, reach 6.5, dmg 26, clear 11); it drops from as high as it did
+  gleaner:{build:()=>compile(SPECS.gleaner),size:0.67,pace:0.6,flee:true,hp:1,edible:true,food:12,role:'graze',home:26,floor:true,cruiseF:0.5,scav:90,clear:0.25}, // v11.511: the reef's own scavenger; it swims, a hand over the ground
+  quill:{build:()=>compile(SPECS.quill),size:0.92,hp:30,role:'ambush',upright:true,station:['canopy'],canopy:[2,9],below:0.5,prey:['darter','flicker','needle'],radius:7,lunge:5,reach:0.6,dmg:2,clear:1.35}, // v11.227: the plumb's small line in the weed (CLADES, The radiation): hangs among the stalks (canopy: its height over the floor, a band, each its own), drops on the small
   hoop:{build:()=>compile(SPECS.hoop),size:8,pace:0.22,hp:500,role:'wander',gape:true,home:220,cruise:60,cruiseF:0.9,lodNear:110}, // v11.227: the filter giant — gape: its mouth's ring held open while it sieves (creatures_ai.js filterSeek); the abyssal's prey
-  hook:{build:()=>compile(SPECS.hook),size:2.5,hp:50,role:'ambush',prey:['player','flicker','darter','needle'],hang:true,below:0.3,radius:11,lunge:11,reach:2.8,dmg:18}, // below (v11.232, HOOK): it drops on what passes under it, up in the structure
-  tread:{build:()=>compile(SPECS.tread),size:7,pace:0.17,hp:800,role:'graze',calm:true,home:90,floor:true,legs:true,cruiseF:1},
-  picker:{build:()=>compile(SPECS.picker),stock:3,size:1.5,pace:0.62,flee:true,hp:1,edible:true,food:10,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,scav:90},
-  flicker:{build:()=>compile(SPECS.flicker),stock:200,size:0.108,pace:0.51,flee:true,hp:1,edible:true,food:6,role:'boid',lodNear:15},
-  hose:{build:()=>compile(SPECS.hose),size:1.5,hp:30,role:'hunter',prey:['flicker','darter'],detect:14,reach:2.2,dmg:0,biteCD:1.2,strike:{tell:0.25,dur:0.25,speed:9,range:1.8},burst:{on:0.45,off:0.9},home:30,cruise:10,cruiseF:0.5,cool:2},
-  sickle:{build:()=>compile(SPECS.sickle),size:5,hp:150,role:'hunter',prey:['player','needle','grazer'],detect:42,reach:6.4,dmg:30,biteCD:1.8,strike:{tell:0.5,dur:0.4,speed:17,range:2.0},burst:{on:0.7,off:1.5},home:200,cruise:50,cruiseF:0.4,cool:5},
+  hook:{build:()=>compile(SPECS.hook),size:1.5,hp:50,role:'ambush',prey:['player','flicker','darter','needle'],hang:true,below:0.3,radius:11,lunge:11,reach:1.7,dmg:6.5,clear:0.3}, // below (v11.232, HOOK): it drops on what passes under it, up in the structure
+  tread:{build:()=>compile(SPECS.tread),size:7,pace:0.18,hp:800,role:'graze',calm:true,home:90,floor:true,legs:true,cruiseF:1},
+  picker:{build:()=>compile(SPECS.picker),stock:3,size:1.02,pace:0.62,flee:true,hp:1,edible:true,food:10,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,scav:90,clear:0.365},
+  flicker:{build:()=>compile(SPECS.flicker),stock:200,size:0.105,pace:0.51,flee:true,hp:1,edible:true,food:6,role:'boid',lodNear:15},
+  hose:{build:()=>compile(SPECS.hose),size:0.8,hp:30,role:'hunter',prey:['flicker','darter'],detect:14,reach:1.2,dmg:0,biteCD:1.2,strike:{tell:0.25,dur:0.25,speed:9,range:1.8},burst:{on:0.45,off:0.9},home:30,cruise:10,cruiseF:0.5,cool:2},
+  sickle:{build:()=>compile(SPECS.sickle),size:3.4,hp:150,role:'hunter',prey:['player','needle','grazer'],detect:42,reach:4.4,dmg:14,biteCD:1.8,strike:{tell:0.5,dur:0.4,speed:17,range:2.0},burst:{on:0.7,off:1.5},home:200,cruise:50,cruiseF:0.4,cool:5},
   // the raptor family's other looks (v11.9.1), placed v11.66 (the person's default: all five looks live, one each, where the build says). COMBAT.md §7's
   // finding — the hood's, lash's and ram's claws get through neither the grazer's nor the finback's hide — is answered by prey they can open: the forage
   // (dies at the touch), the ringmouths' skin, and any hingeshell at its moult (creatures_ai.js MOULT: a soft body is prey to whatever is big enough).
   // v11.10: every species whose build is compile(SPECS.x) is a spec (creatures_spec.js); the lab (#lab) edits them. A hand builder is a species without one.
   swarm:{build:swarmBuild,size:6,hp:1e9,edible:true,role:'swarm',ghost:true,noOrient:true,r:0.5,cycle:2,home:90,cruiseF:1,lodNear:10}, // v11.84: see above; size is the cloud's half-width. v11.85: edible — mortal on the ledger, the filter feeders' prey (ecoOf); still no capsule, so no bite ever lands on it: it is eaten through (creatures_ai.js filterIntake), and its biomass (bioMass: 216 t, a dense krill swarm's) is c.flesh
-  hood:{build:()=>compile(SPECS.hood),size:2,hp:60,role:'hunter',prey:['player','flicker','darter','needle','scuttle','rasp','sifter','arrow'],detect:24,reach:4.6,dmg:18,biteCD:1.4,strike:{tell:0.35,dur:0.35,speed:12,range:1.8},burst:{on:0.5,off:1.1},home:50,cruise:16,cruiseF:0.4,cool:4}, // v11.83.1 (the person, 22 Sep): a player-sized hunter of the sand flats and the lagoon floor, the look kept at 0.42 of its build — the claws take the small prey, and you; to v11.83 it was the ambusher from under the sand (size 5, buried, a lunge like the lurker's)
-  lash:{build:()=>compile(SPECS.lash),size:3,hp:90,role:'hunter',prey:['player','needle','darter','flicker','arrow','rasp','sifter'],detect:30,reach:5.0,dmg:20,biteCD:1.5,strike:{tell:0.4,dur:0.35,speed:17,range:2.0},burst:{on:0.6,off:1.2},home:60,cruise:20,cruiseF:0.4,cool:4}, // on the ledges, whips out
-  ram:{build:()=>compile(SPECS.ram),size:4,hp:200,role:'hunter',prey:['sifter','flicker','darter','arrow'],detect:38,reach:5.5,dmg:34,biteCD:2.0,strike:{tell:0.6,dur:0.5,speed:14,range:2.4},burst:{on:0.8,off:2.0},home:180,cruise:45,cruiseF:0.4,cool:6}, // slow and big in the open water over the flank: its blow stuns a shoal (combat.js RAM), never the player's hunter
-  comb:{build:()=>compile(SPECS.comb),size:7,pace:0.14,hp:260,role:'wander',burst:{on:1.4,off:3},home:180,cruise:60,cruiseF:1},
+  hood:{build:()=>compile(SPECS.hood),size:1.25,hp:60,role:'hunter',prey:['player','flicker','darter','needle','scuttle','rasp','sifter','arrow'],detect:24,reach:2.9,dmg:7,biteCD:1.4,strike:{tell:0.35,dur:0.35,speed:12,range:1.8},burst:{on:0.5,off:1.1},home:50,cruise:16,cruiseF:0.4,cool:4}, // v11.83.1 (the person, 22 Sep): a player-sized hunter of the sand flats and the lagoon floor, the look kept at 0.42 of its build — the claws take the small prey, and you; to v11.83 it was the ambusher from under the sand (size 5, buried, a lunge like the lurker's)
+  lash:{build:()=>compile(SPECS.lash),size:2.1,hp:90,role:'hunter',prey:['player','needle','darter','flicker','arrow','rasp','sifter'],detect:30,reach:3.5,dmg:10,biteCD:1.5,strike:{tell:0.4,dur:0.35,speed:17,range:2.0},burst:{on:0.6,off:1.2},home:60,cruise:20,cruiseF:0.4,cool:4}, // on the ledges, whips out
+  ram:{build:()=>compile(SPECS.ram),size:2.4,hp:200,role:'hunter',prey:['sifter','flicker','darter','arrow'],detect:38,reach:3.3,dmg:12,biteCD:2.0,strike:{tell:0.6,dur:0.5,speed:14,range:2.4},burst:{on:0.8,off:2.0},home:180,cruise:45,cruiseF:0.4,cool:6}, // slow and big in the open water over the flank: its blow stuns a shoal (combat.js RAM), never the player's hunter
+  comb:{build:()=>compile(SPECS.comb),size:5,pace:0.14,hp:260,role:'wander',burst:{on:1.4,off:3},home:180,cruise:60,cruiseF:1},
   // v11.66, the variety pass: five forms by mechanism (creatures_spec.js SPECS; PLANET roster)
   sifter:{build:()=>compile(SPECS.sifter),stock:90,size:0.193,pace:0.53,flee:true,hp:1,edible:true,food:8,role:'boid',lodNear:18,mid:true}, // mid (v11.66): a swarmer of the water column, its ribbons wander at their own depth, not over the floor
-  cinder:{build:()=>compile(SPECS.cinder),stock:3,size:1.2,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:30,floor:true,legs:true,cruiseF:0.6,scav:60,clear:0.55},
-  wedge:{build:()=>compile(SPECS.wedge),stock:4,size:0.9,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:14,floor:true,legs:true,cruiseF:0.5,scav:20,clear:0.07},
-  plough:{build:()=>compile(SPECS.plough),stock:2,size:1.6,pace:0.6,flee:true,hp:60,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,clear:0.62},
-  relict:{build:()=>compile(SPECS.relict),size:4,hp:120,role:'hunter',prey:['picker'],detect:22,reach:5.7,dmg:14,biteCD:1.5,strike:{tell:0.5,dur:0.4,speed:7,range:1.8},burst:{on:0.9,off:2.5},home:120,cruise:30,cruiseF:0.4,cool:5}, // slow: a life below the light on a diet of pickers
+  cinder:{build:()=>compile(SPECS.cinder),stock:3,size:0.62,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:30,floor:true,legs:true,cruiseF:0.6,scav:60,clear:0.25},
+  wedge:{build:()=>compile(SPECS.wedge),stock:4,size:0.43,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:14,floor:true,legs:true,cruiseF:0.5,scav:20,clear:0.114},
+  plough:{build:()=>compile(SPECS.plough),stock:2,size:0.93,pace:0.6,flee:true,hp:60,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,clear:0.29},
+  relict:{build:()=>compile(SPECS.relict),size:2.6,pace:0.7,hp:120,role:'hunter',prey:['picker'],detect:22,reach:3.7,dmg:6,biteCD:1.5,strike:{tell:0.5,dur:0.75,speed:7,range:1.8},burst:{on:0.9,off:2.5},home:120,cruise:30,cruiseF:0.4,cool:5}, // slow: a life below the light on a diet of pickers; v11.511: its rush lasts 0.75 s (0.4): its front is 2.1 m nearer its middle than the old one's was, and it stopped half a metre short of one picker in three. pace: slower than the hose, its kin (3.8 m/s after its prey, 1.5 about its business; the hose's 4.4 and 2.2), as heavy plates go
 };
 // The founder's row (v11.75, LINEAGE §8.2's seam): a player's spec carries `founder`, the species id its line began from (menu.js founderClade; a
 // child's spec inherits it through the editor at conception, which copies the parent's), and everything about the animal that the calculator does not
@@ -102,7 +103,10 @@ function founderDef(spec){const k=founderOf(spec);return k?DEFS[k]:null;}
 // The physics off the build (v11.71): top is derive's speed, speed is what the AI has always read (top × pace), flee the top speed where a kind bolts,
 // turn and accel derive's. A kind made later (the lab's, the line's young) goes through the same function. accel reaches the AI through seek
 // (creatures_ai.js ACC_REF): a heavy body closes on the speed it wants more slowly than a light one.
-function defPhysics(d,spec){const st=derive(spec);d.top=st.speed;d.speed=+(st.speed*(d.pace||1)).toFixed(2);if(d.flee)d.flee=st.speed;d.turn=st.turn;d.turnYaw=st.turnYaw;d.turnPitch=st.turnPitch;d.accel=st.accel;d.filter=st.filter||0;d.sprint=st.burst||1;d.deepY=st.deepY;return d;} // sprint (v11.92): derive's burst over the top speed — the committed lunge's speed (creatures_ai.js) // v11.85: filter, the sieve's m² off the build — a kind with any is a filter feeder (ecology.js ecoOf puts the swarm on its prey; creatures_ai.js filterIntake feeds it) // deepY (v11.223): the deepest the body may be, derive's — a gas-chambered shell's DERIVE_K.chamberY; undefined for every other body (creatures_ai.js holds it there, findPrey looks no deeper)
+// v11.511: a hingeshell's stomach is a share of what its body weighs (derive's tonnes), as its clutch is (line.js clutchCost). It was 0.025 × size³, the ledger's unit, as every kind's still is (ecology.js ecoOf), and
+// the two went together only for the body the share was set on: at their new sizes a hose of 50 kg had a stomach for 13, and a hood's clutch was 1.4 of its own, so that it could never have laid. 0.088 is what the hose had
+const STOMACH=0.088;
+function defPhysics(d,spec){const st=derive(spec);if(spec.clade==='hingeshells')d.meal=STOMACH*st.mass;d.top=st.speed;d.speed=+(st.speed*(d.pace||1)).toFixed(2);if(d.flee)d.flee=st.speed;d.turn=st.turn;d.turnYaw=st.turnYaw;d.turnPitch=st.turnPitch;d.accel=st.accel;d.filter=st.filter||0;d.sprint=st.burst||1;d.deepY=st.deepY;return d;} // sprint (v11.92): derive's burst over the top speed — the committed lunge's speed (creatures_ai.js) // v11.85: filter, the sieve's m² off the build — a kind with any is a filter feeder (ecology.js ecoOf puts the swarm on its prey; creatures_ai.js filterIntake feeds it) // deepY (v11.223): the deepest the body may be, derive's — a gas-chambered shell's DERIVE_K.chamberY; undefined for every other body (creatures_ai.js holds it there, findPrey looks no deeper)
 for(const k in DEFS)if(SPECS[k])defPhysics(DEFS[k],SPECS[k]);
 // ---------- the clock and the approach (v11.228; BEHAVIOUR.md §2, §3) ----------
 // The person (24 Nov 2026): "Have creatures like the hovering plumb actually move, have a schedule, do things… predatory [animals] more complex than
@@ -128,6 +132,7 @@ const BEHAVE={
   ortho:{act:[0.3,0.8,1],rest:'hover',insp:'stand',spear:true}, // the slope's spear: about at dusk and in the dark, held in the current by day; v11.493: a mind of its own (spear: orthos.js) — it looks, it hunts in a pack, it comes up the slope with the dark
   great:{act:[0.8,0.3,0.6],rest:'hover',insp:'stand'}, // the shelf's coil: by day; it holds still in the water at night; v11.230: a hunter, a ringmouth's look
   plumb:{act:[0.4,1,1],scav:150}, // its post at the wall (HANG): the layer it eats comes up at night, and it drops readily then; by day only the hungry drop. v11.230: hungry at night it leaves the wall to forage (PLUMB), and smells carrion from 150 m down the current (the nautilus's nose: it finds bait by odour from far off)
+  gleaner:{act:[0.15,1,0.8],rest:'cover',lie:0.25,tuck:true,freeze:true,eye:'night'}, // v11.511: among the rock by day; out from dusk, up the scent of whatever has died; at a hunter it draws in between its ribs, and goes only when it is close
   quill:{act:[1,0.3,0.6]}, // the lit weed's (the shrimpfish feeds by day among the spines)
   lurker:{act:[0.3,1,0.8],eye:'night'}, // the octopus's hours: the night
   watcher:{act:[1,0.15,0.6],rest:'cover'}, // curious by day; in a crevice at night
@@ -150,9 +155,9 @@ const BEHAVE={
   flicker:{act:[0.2,1,0.7]}, // the demersal plankton's: in the weed by day, up in the water at night
   hose:{act:[0.2,1,0.8],rest:'cover',lie:0.17,eye:'night'}, // after the flickers
   sickle:{act:[0.3,0.7,1],rest:'cover'}, // among the rockfall's blocks out of its hours
-  hood:{act:[1,0.2,0.6],rest:'floor'}, // the sand flats' by day
-  lash:{act:[0.3,1,0.8],rest:'cover',lie:0.28,eye:'night'}, // the ledges at night
-  wedge:{act:[1,1,1,1],rest:'cover',lie:0.1,freeze:true}, // the surf zone's walker: about when the water is over it, clamped to the rock at low tide
+  hood:{act:[1,0.2,0.6],rest:'floor',lie:0.28}, // the sand flats' by day
+  lash:{act:[0.3,1,0.8],rest:'cover',lie:0.115,eye:'night'}, // the ledges at night
+  wedge:{act:[1,1,1,1],rest:'cover',lie:0.23,freeze:true}, // the surf zone's walker: about when the water is over it, clamped to the rock at low tide
   plough:{act:[0.3,1,0.6],rest:'bury',freeze:true}, // ploughs the flats at night, under the sand by day
   // v11.229, the senses (eye, lat, freeze; BEHAVIOUR §4): the deep's eyes, tuned to what light there is (DEEP, BIOLUM §2)
   jelly:{layer:true}, // v11.233: the pulser follows the plankton's daily layer, as Earth's lit-water jellies do (creatures_ai.js DRIFT.rise); the deepbell keeps below the light
@@ -176,7 +181,7 @@ const EYE_K={ring:[-10.5,-5.5],two:[-10,-6],stalk:[-9,-5],night:[-11,-7],deep:[-
 // motion is the school's); nor the player, whose cold is the loop's (DIRECTION decision 2) and the person's to place
 const THERM_F={ecto:0.25,mixo:0.8,giga:0.85,torpid:0.75};
 const EYE_CLADE={ringmouths:'ring',slowbloods:'two',hingeshells:'stalk'},LAT_CLADE={ringmouths:1.3,slowbloods:2.0,hingeshells:1.6,drifters:0};
-for(const k in DEFS){const d=DEFS[k],sp=SPECS[k],b=BEHAVE[k]||{};if(b.act!==undefined)d.act=b.act;if(b.rest!==undefined)d.rest=b.rest;if(b.insp!==undefined)d.insp=b.insp;if(b.scav!==undefined)d.scav=b.scav;d.pack=b.pack||undefined;d.spear=b.spear||undefined;d.ink=b.ink||undefined;d.herd=b.herd||undefined;d.bask=b.bask||undefined;d.foray=b.foray||undefined;d.tidal=b.tidal||undefined;d.strand=b.strand||undefined;d.layer=b.layer||undefined;d.lie=b.lie;if(!sp)continue; // v11.230: scav, pack, ink (the ringmouths' pass); v11.231: herd, bask, foray (the slowbloods')
+for(const k in DEFS){const d=DEFS[k],sp=SPECS[k],b=BEHAVE[k]||{};if(b.act!==undefined)d.act=b.act;if(b.rest!==undefined)d.rest=b.rest;if(b.insp!==undefined)d.insp=b.insp;if(b.scav!==undefined)d.scav=b.scav;d.pack=b.pack||undefined;d.spear=b.spear||undefined;d.ink=b.ink||undefined;d.herd=b.herd||undefined;d.bask=b.bask||undefined;d.foray=b.foray||undefined;d.tidal=b.tidal||undefined;d.strand=b.strand||undefined;d.layer=b.layer||undefined;d.lie=b.lie;d.tuck=b.tuck||undefined;if(!sp)continue; // v11.230: scav, pack, ink (the ringmouths' pass); v11.231: herd, bask, foray (the slowbloods')
   d.thermF=sp.clade==='slowbloods'&&d.role!=='boid'&&d.role!=='player'?THERM_F[b.therm||'ecto']:undefined;
   d.dens=sp.clade==='hingeshells'&&d.rest==='cover'||undefined;d.hinge=sp.clade==='hingeshells'&&!!d.strike&&d.role==='hunter'||undefined; // v11.232: a hingeshell that rests in cover keeps a den (DEN); one that strikes hunts by the strike alone (HINGE)
   const e=b.eye||EYE_CLADE[sp.clade];d.eye=e?EYE_K[e]:undefined;d.lat=b.lat!==undefined?b.lat:LAT_CLADE[sp.clade]||0;d.freeze=b.freeze||undefined;}
@@ -225,7 +230,7 @@ const SPAWN=[
   {kind:'tread',n:0.06,env:{h:[-320,-60],sub:[0,0.4]}}, // a few in the whole world, on the mud (v11.66: sub to 0.4)
   {kind:'comb',n:0.2,env:{h:[-320,-150],nut:[0.3,1]}}, // the plain, the lantern fields, where the water is fed (v11.66); the abyssal's meal
   {kind:'relict',n:0.12,env:{h:[-450,-280],sub:[0.55,1],young:[0,0.3]}}, // v11.66 (SEAFLOOR §3): bare rock below the light and off the fresh flows — the sill's drowned summits, swept clean by the current; nowhere else has it (v11.102: the sill gone, the model's seamounts' summits and the drowned atolls' walls, GLOBE §9.2; v11.107, the person: "increased a bit" — the reefs' limestone spurs below the light, world.js CARB: 81 on paper in the old square, 3 in v11.106)
-  {kind:'basker',n:4,env:{heat:[0.3,1]}}, // the vents (one cell of them)
+  {kind:'basker',n:4,env:{h:[-6000,-60],heat:[0.3,1]}}, // the vents (one cell of them); v11.511: the deep's alone, now that springs by the shore are hot too: it is a beast of the cold dark, warm only where it lies
   {kind:'picker',n:3,env:{h:[-800,-300]}}, // the lower flank's mud down into the dark (v11.28: to -400 while the void stood; the dark inside the square is the pit and the corners now, and the stone's and basker's food went with it)
   {kind:'picker',n:12,env:{heat:[0.3,1]}}, // and at the vents, in a swarm, picking at the mats (Earth's vent shrimp swarms): the basker's food (20 before the cinder took its share, v11.66)
   {kind:'cinder',n:8,env:{heat:[0.06,1,0.03]}}, // v11.96: and the arm's seeps (world.js SEEP, heat 0.06-0.14: under the basker's reach — the kind's reservoir now the seep line is gone, DEEP §2; heat ≥ 0.25 to v11.95) // v11.66: the seep walker on the vent field's mats; the basker's other meal, and poison to eat (combat.js POISON) — the basker eats the field's down to a couple
@@ -261,7 +266,8 @@ const SPAWN=[
   {kind:'plumb',n:0.4,st:['lee'],env:{h:[-600,-40],flow:[0,0.3]}}, // a hung body needs still water, not a wall (the wall is cover from what hunts it, and the wall's own row is eight times as dense): off the walls, over the slopes and the flank, thinly — the ledger feeds it where its prey is
   {kind:'quill',n:1,env:{h:[-54,-16],sub:[0.55,1],nut:[0.45,1]}}, // and alone in the weed: a stand is how shrimpfish live, not the only way
   {kind:'quill',n:0.4,st:['lee'],env:{h:[-40,-8],expo:[0,0.6]}}, // and alone over the shallows' still water past the weed — turf, rock, sand: its prey (the ribbons, the needles) is there too; out of the stalks it has no cover
-  {kind:'arrow',grp:5,n:1.2,mid:true,env:{h:[-300,-60],nut:[0.5,1],flow:[0.3,1]}} // a pack in the open water over the upwelling, with the sifters it hunts (Earth: most squid are oceanic)
+  {kind:'arrow',grp:5,n:1.2,mid:true,env:{h:[-300,-60],nut:[0.5,1],flow:[0.3,1]}}, // a pack in the open water over the upwelling, with the sifters it hunts (Earth: most squid are oceanic)
+  {kind:'gleaner',n:2.5,env:{h:[-45,-4],sub:[0.5,1]}} // v11.511: the reefs and the rock of the shallows, where most is eaten and so most is left
 ];
 // Every row one shape (v11.259; CLAUDE.md "the shape rule"): a row above names only the keys it uses, so the rows were 6 hidden classes (SHAPES=1 node
 // test/frames.js, its spawn rows), read by the ledger's model and every cell's placing. Each is remade here, before anything holds one, as one literal
@@ -313,7 +319,8 @@ const GROW={
 // flesh is the blood's, the belly and the joints are pale by build, the comb and the gut are what they are.
 const MORPH_KEYS={shell:1,band:1,top:1,mantle:1,arm:1,ridge:1,web:1,plate:1,flap:1,fin:1,rim:1,bell:1,valve:1,leg:1,rust:1};
 function hueTo(a,b,t){const d=(((b-a)%360)+540)%360-180;return a+d*(Math.abs(d)>90?1:t);} // far round the wheel (a teal body to red) it goes all the way: a part-way blend would pass through yellow or green
-const MORPHS={type:null,
+const ribbed=(c,k)=>k==='top'?[c[0]+34,c[1]*0.6,c[2]]:k==='shell'?[c[0]-6,c[1]*1.45,c[2]]:k==='band'?[c[0],c[1]*0.6,c[2]*0.74]:k==='arm'?[c[0]+25,c[1]*0.7,c[2]]:c; // the gleaner's rimmed forms: greener skin, warmer bone, the lines beside it darker
+const MORPHS={type:null,rimmed:ribbed,spiked:ribbed,
   melanic:(c,k)=>PAL_PALE[k]?[c[0],c[1]*0.7,c[2]*0.72]:[c[0],c[1]*0.6,c[2]*0.5], // more melanin: cold, deep and vent water favour it; dark rock hides it
   erythristic:(c,k)=>MORPH_KEYS[k]?[hueTo(c[0],8,0.7),Math.max(c[1],0.42),c[2]*(k==='shell'?0.82:0.9)]:c, // red in the coat: ommochromes (ringmouths), astaxanthin from the diet (the rest); red is black below −15
   xanthic:(c,k)=>MORPH_KEYS[k]?[hueTo(c[0],46,0.65),Math.min(0.75,c[1]*1.25+0.1),lerp(c[2],0.55,0.25)]:c, // yellow: carotenoids, so only where the diet is the lit shallows' (VARIETY §5)
@@ -354,11 +361,18 @@ const VARY_AUTO={arms:[['len',0.14]],legs:[['ll',0.1]],fins:[['len',0.12],['h',0
 // this setting" — the bands are wide where the law allows it.
 const VARIETY={
   // ringmouths: the shelled grow by their shells, the soft stop; they vary most
-  plumb:{grow:'shell',size:[0.85,1.5],old:0.9,morphs:[['type',0.82],['melanic',0.16],['leucistic',0.02]],vary:[['arms','len',0.14],['shell','L',0.06],['shell','r0',0.1],['shell','turns',0.2]],oldShell:{L:0.82},oldPal:'old'}, // 20 m typical, 30 m the oldest (the person, 23 Nov 2026)
-  quill:{grow:'shell',size:[0.85,1.4],old:0.9,morphs:[['type',0.68],['xanthic',0.3],['leucistic',0.02]],vary:[['arms','len',0.14],['shell','L',0.06],['shell','r0',0.1],['shell','turns',0.2]],oldShell:{L:0.85},oldPal:'old'}, // olive, or the bladders' gold (lit: the weed's own colours)
-  ortho:{grow:'shell',size:[0.85,1.35],old:0.9,morphs:[['type',0.82],['erythristic',0.16],['leucistic',0.02]],vary:[['arms','len',0.14],['shell','L',0.06],['shell','r0',0.1],['shell','turns',0.2]],oldShell:{L:0.85},oldPal:'old'},
+  plumb:{grow:'shell',size:[0.85,1.5],old:0.9,morphs:[['type',0.82],['melanic',0.16],['leucistic',0.02]],vary:[['arms','len',0.14],['shell','L',0.06],['shell','pitch',0.14],['shell','ridge',0.2]],oldShell:{L:0.82},oldPal:'old'}, // v11.511: 13 m typical, 20 m the oldest (the person, 1 Jan 2027; it was 20 and 30, 23 Nov 2026)
+  quill:{grow:'shell',size:[0.85,1.4],old:0.9,morphs:[['type',0.68],['xanthic',0.3],['leucistic',0.02]],vary:[['arms','len',0.14],['shell','L',0.06],['shell','pitch',0.14],['shell','ridge',0.2]],oldShell:{L:0.85},oldPal:'old'}, // olive, or the bladders' gold (lit: the weed's own colours)
+  ortho:{grow:'shell',size:[0.85,1.35],old:0.9,morphs:[['type',0.82],['erythristic',0.16],['leucistic',0.02]],vary:[['arms','len',0.14],['shell','L',0.06],['shell','pitch',0.14],['shell','ridge',0.2],['shell','cork',0.3]],oldShell:{L:0.85},oldPal:'old'},
   great:{grow:'shell',size:[0.85,1.3],old:0.9,morphs:[['type',0.84],['melanic',0.14],['leucistic',0.02]],vary:[['arms','len',0.14],['shell','R1',0.08],['shell','k',0.05]],oldPal:'old'},
   rasp:{grow:'shell',size:[0.8,1.25],old:0.9,morphs:[['type',0.68],['erythristic',0.3,'lit'],['leucistic',0.02]],vary:[['arms','len',0.16],['shell','R1',0.1]],oldPal:'old'}, // the rasp: a grazer of the lit rock, where a red shell among the red crusts is the common second
+  // forms (v11.511): what a morph changes of the body itself, part by part, over the spec's own (variantSpec): one species in three shapes, as some of Earth's crustaceans' and beetles' are
+  gleaner:{grow:'shell',size:[0.85,1.2],old:0.9,morphs:[['type',0.5,'none'],['rimmed',0.3,'none'],['spiked',0.2,'none']],vary:[['arms','len',0.1],['shell','high',0.2]],oldPal:'old',forms:{
+    rimmed:{core:{three:1.18,bands:0.74},shell:{rim:0.075,high:1.5,bars:true}},
+    spiked:{core:{three:1.18,bands:0.74},shell:{rim:0.075,high:1.5,bars:true},arms:{each:[
+      {phi:-1.75,len:1,w:1,sp:1.0,curl:2.1,pin:true,hand:0.095,work:[0.55,2],shut:[1.75,-1.3],mirror:true},
+      {phi:-2.09,len:1.95,w:0.95,R:1.55,z:-0.09,segs:3,sp:0.5,curl:1.5,pin:true,bone:true,hooks:2,work:[0.35,1.7],shut:[2.75,0.1],mirror:true},
+      {phi:-2.8,len:0.28,w:0.33,R:0.9,z:0.083,segs:2,sp:0.5,curl:3.4,pin:true,work:[0.2,3.8],shut:[-0.1,3.6],mirror:true}]}}}},
   arrow:{size:[0.9,1.12],old:0.92,morphs:[['type',0.78],['erythristic',0.2,'none'],['leucistic',0.02]]}, // a pack's jetters: the flush of red is the chromatophores'
   lurker:{size:[0.85,1.2],old:0.92,morphs:[['type',0.58],['melanic',0.2],['spotted',0.2,'rock'],['leucistic',0.02]]}, // among rock: dark on the basalt, mottled on the rubble
   watcher:{size:[0.88,1.15],old:0.92,morphs:[['type',0.7],['erythristic',0.15,'none'],['banded',0.13],['leucistic',0.02]]},
@@ -403,11 +417,12 @@ const VARIETY={
 const ROSTER=[
   {id:'rasp',clade:'ringmouths',family:'coilshells',niche:'floor grazer, shelled',floor:true},
   {id:'great',clade:'ringmouths',family:'coilshells',niche:'shelf apex'},
-  {id:'ortho',clade:'ringmouths',family:'straightshells',niche:'player-size predator, spear'},
+  {id:'ortho',clade:'ringmouths',family:'straightshells',niche:'hunts the slope in packs, its two long arms a spear'},
   {id:'plumb',clade:'ringmouths',family:'straightshells',niche:'hangs at walls, drops on what passes under'},
   {id:'quill',clade:'ringmouths',family:'straightshells',niche:'hangs among the weed\'s stalks, drops on the small'},
   {id:'arrow',clade:'ringmouths',family:'jetters',niche:'small-prey hunter, in packs'},
   {id:'soarer',clade:'ringmouths',family:'flyers',niche:'soars from cloud to cloud, dives for fish',new:true},
+  {id:'gleaner',clade:'ringmouths',family:'ribbed',niche:'scavenger of the reefs, eats what is left and what has died',floor:true},
   {id:'lurker',clade:'ringmouths',family:'crawlers',niche:'floor ambush, grab',floor:true},
   {id:'watcher',clade:'ringmouths',family:'crawlers',niche:'a curious omnivore',floor:true},
   {id:'pall',clade:'ringmouths',family:'the deep line',niche:'the dark\'s resident'},

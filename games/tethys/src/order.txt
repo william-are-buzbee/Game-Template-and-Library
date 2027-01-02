@@ -21,6 +21,7 @@ parts
 grow
 creatures_builders
 longback
+plated
 creatures_spec
 flora
 reef
@@ -53,6 +54,10 @@ player
 atmosphere
 straining
 spout
+vents
+rust
+garden
+pillows
 bolt
 horizon
 combat

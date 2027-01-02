@@ -11,8 +11,11 @@
     "smoke": "node test/browsers.js",
     "typecheck": "node test/types.js"
   },
-  "shards": 3,
-  "smokeShards": 10,
+  "shards": 5,
+  "smokeShards": 12,
+  "smokeGroups": {
+    "sky": ["src/atmosphere.js", "src/bolt.js", "src/chunks.js", "src/clouds.js", "src/far.js", "src/flora.js", "src/horizon.js", "src/main.js", "src/scene.js", "src/world.js", "shell.html", "package.json", "vendor/", "test/benchpage.js", "test/motion.js", "test/motion.json", "test/places.js"]
+  },
   "dependencies": {
     "@wb/core": "*"
   },

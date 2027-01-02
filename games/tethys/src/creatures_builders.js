@@ -14,15 +14,16 @@ const PAL={
   veil:{top:[0.22,0.28,0.30],belly:[0.42,0.50,0.50],web:[0.30,0.38,0.40],ridge:[0.16,0.22,0.24],mouth:[0.04,0.05,0.06],eye:EYE_C},
   great:{shell:[0.36,0.40,0.26],band:[0.18,0.17,0.12],flesh:[0.28,0.38,0.36],belly:[0.40,0.48,0.46],mouth:[0.04,0.05,0.06],eye:EYE_C},
   ridge:{top:[0.11,0.15,0.19],belly:[0.45,0.50,0.48],mouth:[0.06,0.04,0.04],band:[0.32,0.13,0.09],plate:[0.09,0.12,0.15],eye:EYE_C},
-  ortho:{shell:[0.86,0.83,0.72],band:[0.30,0.26,0.24],flesh:[0.32,0.46,0.44],belly:[0.46,0.58,0.55],mouth:[0.04,0.05,0.06],eye:EYE_C},
-  plumb:{shell:[0.80,0.70,0.63],band:[0.32,0.19,0.17],flesh:[0.30,0.44,0.43],belly:[0.44,0.56,0.54],mouth:[0.04,0.05,0.06],eye:EYE_C}, // v11.223: a rose shell under a dark helix, to tell from the ortho's cream at a distance (v11.223.1: paler, 0.66 to 0.80 — it read dark against the rock at 70 m)
-  quill:{shell:[0.40,0.36,0.20],band:[0.22,0.18,0.08],flesh:[0.30,0.40,0.34],belly:[0.46,0.52,0.44],mouth:[0.04,0.05,0.06],eye:EYE_C}, // v11.227: the weed's olive under a darker helix — a stalk among stalks
+  ortho:{shell:[0.625,0.595,0.50],band:[0.19,0.165,0.14],flesh:[0.30,0.435,0.42],belly:[0.42,0.53,0.50],arm:[0.31,0.445,0.43],mouth:[0.055,0.07,0.07],eye:EYE_C},
+  plumb:{shell:[0.585,0.505,0.45],band:[0.17,0.105,0.095],flesh:[0.28,0.405,0.40],belly:[0.40,0.51,0.49],arm:[0.285,0.41,0.405],mouth:[0.055,0.07,0.07],eye:EYE_C}, // v11.511: a dull rose under a dark seam (v11.223's was a pale rose under a helix, to tell it from the ortho's cream; the shape does that now)
+  gleaner:{top:[0.375,0.36,0.285],belly:[0.52,0.50,0.41],shell:[0.565,0.54,0.44],band:[0.20,0.185,0.145],arm:[0.395,0.38,0.305],mouth:[0.06,0.055,0.045],claw:[0.19,0.17,0.145],eye:EYE_C}, // v11.511: a reef's greys and olives, its bone a little paler
+  quill:{shell:[0.375,0.345,0.215],band:[0.13,0.115,0.07],flesh:[0.28,0.365,0.305],belly:[0.42,0.475,0.40],arm:[0.285,0.37,0.31],mouth:[0.055,0.07,0.06],eye:EYE_C}, // v11.227: the weed's olive — a stalk among stalks; v11.511: with the seam for its darker line
   hoop:{top:[0.20,0.23,0.26],belly:[0.66,0.64,0.58],mouth:[0.10,0.08,0.08],band:[0.14,0.13,0.14],plate:[0.24,0.26,0.28],eye:EYE_C}, // v11.227: open water's slate over a pale belly, the iron's rust in the dark of the mouth
   eel:{top:[0.215,0.240,0.245],plate:[0.285,0.300,0.290],ridge:[0.182,0.204,0.210],belly:[0.47,0.455,0.395],dark:[0.088,0.092,0.100],seam:[0.170,0.122,0.100],fin:[0.300,0.312,0.298],jaw:[0.34,0.29,0.24],mouth:[0.045,0.03,0.028],band:[0.285,0.108,0.085],eye:EYE_C}, // slate (the person, 1 January 2027, of the eel's third sheet); plate its flanks, ridge the line of its back, dark its marks, seam between its plates (longback.js lkCoat)
   lurker:{top:[0.34,0.38,0.40],belly:[0.5,0.52,0.52],ridge:[0.26,0.30,0.32],mouth:[0.05,0.06,0.07],eye:EYE_C},
   abyss:{top:[0.05,0.06,0.09],belly:[0.22,0.25,0.28],mouth:[0.06,0.04,0.04],band:[0.24,0.10,0.08],plate:[0.04,0.05,0.07],eye:EYE_C},
   glim:{top:[0.62,0.72,0.72],belly:[0.84,0.88,0.86],flank:[0.55,0.95],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.10],eye:EYE_C},
-  scuttle:{top:[0.44,0.31,0.22],belly:[0.62,0.52,0.40],leg:[0.36,0.26,0.18],joint:[0.74,0.66,0.44],eye:EYE_C},
+  scuttle:{top:[0.335,0.262,0.205],shell:[0.335,0.262,0.205],rim:[0.500,0.420,0.320],seam:[0.075,0.055,0.045],flesh:[0.390,0.325,0.240],belly:[0.620,0.520,0.400],leg:[0.300,0.236,0.184],flap:[0.300,0.236,0.184],plate:[0.290,0.228,0.178],claw:[0.600,0.540,0.410],joint:[0.500,0.430,0.310],lining:[0.640,0.580,0.450],mouth:[0.075,0.055,0.045],eye:EYE_C},
   // by blood (PLANET): ringmouths copper (grey-green, teal), slowbloods iron (rust, red-brown), hingeshells pale
   // (yellow-green joints, the machine look). Every eye is black (EYE_C, parts.js; v11.480); to v11.478 a ringmouth's was a pale iris round a pupil
   // and the hoop's silver-grey. No eye is bright: nothing glows (v11.8, the person: eyeshine is a reflection and there is no light to reflect down there)
@@ -33,24 +34,24 @@ const PAL={
   basker:{top:[0.09,0.08,0.08],belly:[0.30,0.24,0.20],rust:[0.52,0.22,0.10],mouth:[0.06,0.04,0.04],band:[0.38,0.14,0.08],plate:[0.16,0.12,0.11],eye:EYE_C},
   stone:{top:[0.14,0.13,0.12],belly:[0.28,0.26,0.24],plate:[0.26,0.25,0.22],band:[0.30,0.14,0.10],jaw:[0.22,0.20,0.18],eye:EYE_C},
   crusher:{top:[0.36,0.20,0.14],belly:[0.66,0.56,0.46],plate:[0.50,0.30,0.20],mouth:[0.06,0.04,0.04],band:[0.30,0.12,0.08],jaw:[0.80,0.78,0.70],eye:EYE_C},
-  trap:{top:[0.56,0.24,0.14],belly:[0.72,0.50,0.36],joint:[0.82,0.74,0.42],claw:[0.24,0.12,0.08],eye:EYE_C},
-  hook:{top:[0.22,0.20,0.16],belly:[0.34,0.32,0.26],joint:[0.82,0.80,0.62],eye:EYE_C},
-  tread:{top:[0.36,0.36,0.28],rim:[0.48,0.46,0.34],belly:[0.56,0.52,0.42],leg:[0.42,0.40,0.30],joint:[0.66,0.64,0.46],eye:EYE_C},
-  picker:{top:[0.68,0.68,0.58],joint:[0.86,0.86,0.72],eye:EYE_C},
-  flicker:{top:[0.84,0.86,0.78],belly:[0.84,0.86,0.78],joint:[0.84,0.86,0.78],gut:[0.50,0.44,0.34],eye:EYE_C},
-  hose:{top:[0.62,0.66,0.52],belly:[0.80,0.82,0.70],flap:[0.55,0.62,0.50],joint:[0.82,0.78,0.42],claw:[0.24,0.22,0.16],eye:EYE_C},
-  sickle:{top:[0.16,0.15,0.13],belly:[0.34,0.32,0.26],flap:[0.28,0.26,0.20],joint:[0.78,0.70,0.30],eye:EYE_C},
-  hood:{top:[0.20,0.22,0.18],belly:[0.40,0.42,0.34],flap:[0.30,0.32,0.26],joint:[0.80,0.78,0.48],claw:[0.12,0.12,0.10],eye:EYE_C},
-  lash:{top:[0.30,0.26,0.20],belly:[0.52,0.48,0.38],flap:[0.42,0.38,0.30],joint:[0.84,0.80,0.52],eye:EYE_C},
-  ram:{top:[0.26,0.24,0.20],belly:[0.46,0.44,0.36],flap:[0.36,0.34,0.28],joint:[0.78,0.74,0.46],eye:EYE_C},
-  comb:{top:[0.74,0.72,0.62],belly:[0.86,0.84,0.76],flap:[0.62,0.60,0.50],joint:[0.80,0.76,0.50],comb:[0.52,0.50,0.40],eye:EYE_C},
+  trap:{top:[0.500,0.430,0.310],shell:[0.455,0.395,0.285],rim:[0.550,0.485,0.355],seam:[0.250,0.205,0.145],flesh:[0.470,0.330,0.235],belly:[0.720,0.500,0.360],leg:[0.400,0.335,0.235],flap:[0.465,0.400,0.290],plate:[0.430,0.365,0.265],claw:[0.520,0.215,0.130],joint:[0.550,0.470,0.330],mouth:[0.250,0.205,0.145],eye:EYE_C},
+  hook:{top:[0.415,0.355,0.430],shell:[0.386,0.330,0.400],rim:[0.460,0.402,0.474],seam:[0.095,0.084,0.088],flesh:[0.326,0.280,0.320],belly:[0.420,0.370,0.420],leg:[0.370,0.318,0.384],flap:[0.370,0.318,0.384],plate:[0.348,0.298,0.360],claw:[0.520,0.480,0.480],joint:[0.446,0.392,0.446],mouth:[0.060,0.054,0.048],eye:EYE_C}, // v11.511: the rock it lies on (world.js ROCK.flow) with a little red and blue over its grey, for ten metres of water turn a grey body green and the ground as it is drawn not (to v11.499 near black, and there to be seen from ten metres)
+  tread:{top:[0.345,0.330,0.250],shell:[0.315,0.320,0.255],rim:[0.470,0.455,0.340],seam:[0.070,0.070,0.055],flesh:[0.345,0.330,0.250],belly:[0.56,0.52,0.42],leg:[0.290,0.285,0.220],flap:[0.290,0.285,0.220],plate:[0.265,0.265,0.205],claw:[0.640,0.600,0.450],joint:[0.500,0.480,0.350],mouth:[0.070,0.070,0.055],eye:EYE_C}, // v11.511: these three in the plated body's colours (plated.js)
+  picker:{top:[0.680,0.680,0.580],shell:[0.600,0.600,0.505],rim:[0.740,0.740,0.620],seam:[0.130,0.130,0.105],flesh:[0.620,0.620,0.520],belly:[0.800,0.800,0.700],leg:[0.600,0.600,0.505],flap:[0.580,0.580,0.490],plate:[0.500,0.500,0.420],claw:[0.780,0.780,0.640],joint:[0.760,0.760,0.620],mouth:[0.130,0.130,0.105],eye:EYE_C},
+  flicker:{top:[0.840,0.860,0.780],shell:[0.740,0.765,0.685],rim:[0.860,0.880,0.790],seam:[0.240,0.230,0.180],flesh:[0.660,0.640,0.530],belly:[0.840,0.860,0.780],leg:[0.740,0.760,0.680],flap:[0.780,0.800,0.720],plate:[0.700,0.720,0.640],claw:[0.840,0.860,0.780],joint:[0.840,0.860,0.780],gut:[0.500,0.440,0.340],mouth:[0.240,0.230,0.180],eye:EYE_C},
+  hose:{top:[0.62,0.66,0.52],shell:[0.500,0.545,0.415],rim:[0.680,0.700,0.540],seam:[0.100,0.110,0.080],flesh:[0.600,0.600,0.460],belly:[0.80,0.82,0.70],leg:[0.460,0.515,0.400],flap:[0.460,0.515,0.400],plate:[0.400,0.440,0.340],claw:[0.240,0.220,0.160],joint:[0.700,0.660,0.420],mouth:[0.100,0.110,0.080],eye:EYE_C},
+  sickle:{top:[0.380,0.345,0.245],shell:[0.285,0.270,0.215],rim:[0.475,0.440,0.320],seam:[0.060,0.055,0.045],flesh:[0.380,0.345,0.245],belly:[0.34,0.32,0.26],leg:[0.330,0.310,0.240],flap:[0.330,0.310,0.240],plate:[0.235,0.220,0.180],claw:[0.640,0.600,0.450],joint:[0.520,0.475,0.330],mouth:[0.060,0.055,0.045],eye:EYE_C},
+  hood:{top:[0.20,0.22,0.18],shell:[0.225,0.240,0.185],rim:[0.390,0.400,0.290],seam:[0.045,0.050,0.038],flesh:[0.300,0.300,0.235],belly:[0.40,0.42,0.34],leg:[0.250,0.260,0.200],flap:[0.250,0.260,0.200],plate:[0.180,0.190,0.150],claw:[0.600,0.580,0.420],joint:[0.480,0.460,0.310],mouth:[0.045,0.050,0.038],eye:EYE_C},
+  lash:{top:[0.360,0.300,0.220],shell:[0.310,0.255,0.200],rim:[0.490,0.415,0.310],seam:[0.070,0.054,0.044],flesh:[0.360,0.300,0.220],belly:[0.52,0.48,0.38],leg:[0.315,0.265,0.205],flap:[0.315,0.265,0.205],plate:[0.250,0.205,0.160],claw:[0.640,0.600,0.450],joint:[0.520,0.445,0.315],mouth:[0.070,0.054,0.044],eye:EYE_C},
+  ram:{top:[0.26,0.24,0.20],shell:[0.245,0.225,0.185],rim:[0.460,0.430,0.335],seam:[0.048,0.043,0.036],flesh:[0.300,0.275,0.220],belly:[0.46,0.44,0.36],leg:[0.275,0.255,0.205],flap:[0.275,0.255,0.205],plate:[0.200,0.185,0.155],claw:[0.600,0.560,0.420],joint:[0.480,0.440,0.310],mouth:[0.048,0.043,0.036],eye:EYE_C},
+  comb:{top:[0.74,0.72,0.62],shell:[0.590,0.570,0.475],rim:[0.750,0.725,0.600],seam:[0.130,0.122,0.098],flesh:[0.660,0.630,0.520],belly:[0.86,0.84,0.76],leg:[0.530,0.505,0.410],flap:[0.530,0.505,0.410],plate:[0.480,0.460,0.380],claw:[0.700,0.670,0.500],joint:[0.740,0.700,0.500],comb:[0.52,0.50,0.40],mouth:[0.130,0.122,0.098],eye:EYE_C},
   // v11.66, the variety pass: presets the place's chemistry shifts (creatures_spec.js coatChem) — the sifter's a filter feeder's straw, the
   // cinder's the sulfide black it always lives in, the wedge's the rust of the surf's rock, the plough's the sand's, the relict's the pale of a life below the light
-  sifter:{top:[0.70,0.68,0.54],belly:[0.84,0.82,0.70],flap:[0.60,0.58,0.46],joint:[0.80,0.76,0.48],comb:[0.56,0.52,0.40],eye:EYE_C},
-  cinder:{top:[0.12,0.11,0.11],belly:[0.24,0.22,0.20],leg:[0.10,0.10,0.10],joint:[0.50,0.48,0.36],eye:EYE_C},
-  wedge:{top:[0.32,0.20,0.15],belly:[0.52,0.42,0.34],leg:[0.24,0.16,0.12],joint:[0.66,0.58,0.40],eye:EYE_C},
-  plough:{top:[0.56,0.50,0.40],belly:[0.72,0.66,0.54],leg:[0.46,0.40,0.30],joint:[0.78,0.72,0.50],eye:EYE_C},
-  relict:{top:[0.78,0.76,0.70],belly:[0.86,0.84,0.78],flap:[0.70,0.70,0.64],joint:[0.80,0.76,0.60],eye:EYE_C},
+  sifter:{top:[0.70,0.68,0.54],shell:[0.590,0.565,0.435],rim:[0.740,0.715,0.560],seam:[0.120,0.112,0.085],flesh:[0.640,0.610,0.470],belly:[0.84,0.82,0.70],leg:[0.520,0.495,0.380],flap:[0.520,0.495,0.380],plate:[0.470,0.450,0.350],claw:[0.690,0.650,0.470],joint:[0.730,0.690,0.470],comb:[0.56,0.52,0.40],mouth:[0.120,0.112,0.085],eye:EYE_C},
+  cinder:{top:[0.120,0.110,0.110],shell:[0.115,0.107,0.104],rim:[0.210,0.198,0.182],seam:[0.030,0.028,0.028],flesh:[0.170,0.155,0.140],belly:[0.240,0.220,0.200],leg:[0.100,0.098,0.096],flap:[0.100,0.098,0.096],plate:[0.100,0.098,0.096],claw:[0.420,0.400,0.300],joint:[0.360,0.345,0.265],crust:[0.520,0.470,0.290],mouth:[0.030,0.028,0.028],eye:EYE_C},
+  wedge:{top:[0.320,0.200,0.150],shell:[0.275,0.178,0.136],rim:[0.430,0.325,0.250],seam:[0.060,0.040,0.032],flesh:[0.320,0.235,0.180],belly:[0.520,0.420,0.340],leg:[0.235,0.158,0.120],flap:[0.235,0.158,0.120],plate:[0.220,0.150,0.115],claw:[0.550,0.480,0.350],joint:[0.520,0.450,0.320],mouth:[0.060,0.040,0.032],eye:EYE_C},
+  plough:{top:[0.560,0.500,0.400],shell:[0.475,0.425,0.335],rim:[0.630,0.580,0.455],seam:[0.100,0.085,0.065],flesh:[0.530,0.465,0.360],belly:[0.720,0.660,0.540],leg:[0.420,0.368,0.282],flap:[0.420,0.368,0.282],plate:[0.390,0.345,0.270],claw:[0.660,0.610,0.460],joint:[0.660,0.600,0.430],mouth:[0.100,0.085,0.065],eye:EYE_C},
+  relict:{top:[0.78,0.76,0.70],shell:[0.560,0.545,0.500],rim:[0.700,0.685,0.630],seam:[0.170,0.155,0.145],flesh:[0.640,0.590,0.545],belly:[0.86,0.84,0.78],leg:[0.510,0.498,0.458],flap:[0.510,0.498,0.458],plate:[0.540,0.525,0.480],claw:[0.430,0.400,0.360],joint:[0.740,0.700,0.600],mouth:[0.170,0.155,0.145],eye:EYE_C},
   // the drifters (DRIFTERS.md; v11.25 palettes, the builders' fixed colours as keys): the bell colourless in the lit water, dark red
   // below the light (red is the first colour the water eats); the float blue-violet, sunscreen at the surface; the lines the float's
   jelly:{bell:[0.86,0.92,0.96],core:[0.78,0.86,0.94],arm:[0.86,0.92,0.96]},
@@ -115,6 +116,69 @@ function catchArms(g,pal,col,o){const A=o.len*0.489,B=o.len-A,L=[A,B,o.hand],w0=
 function bladeMouth(P,pal,y,z,R,far){const at=(a,r,d)=>[Math.sin(a)*r,y+Math.cos(a)*r,z+d],n=6;
   P.push(part(G.skin(()=>[0,1].map(j=>Array.from({length:n},(_,i)=>at((i+0.5)/n*TAU,R*(j?0.35:1),far?j*R*0.2:j?-R*1.2:-R*0.08))),{b:true,flip:!far}),0,0,0,pal.mouth||pal.top));if(far)return;
   for(let i=0;i<n;i++){const a=i/n*TAU,w=Math.PI/n*0.94;P.push(part(G.skin(()=>{const t=at(a,R*0.3,R*0.83);return [[at(a-w,R*1.02,-R*0.12),at(a,R*1.12,R*0.29),at(a+w,R*1.02,-R*0.12)],[t,t,t]];}),0,0,0,CUP.blade));}}
+// ---------- the wound shell (v11.511) ----------
+// A cone with one ridge wound round it from its mouth to its point, as the orthos' and the plumbs' are: the ridge stiffens it, and the dark line under the ridge is the seam each turn was laid down on. The
+// animal stands in its mouth. All of it is in the shell part's numbers (creatures_spec.js, shell, wound). Here: how long the point past the last width is, of the length; rows: the faces between two turns,
+// [share of the way from one to the next, height over the cone's skin in ridges], the second and the last with lean; tone: what the shell's colour is multiplied by on them (the crest, the line under it: null, the wall, its back half); lip, thick, deep: the mouth's rim, its
+// thickness and how far in the dark of it goes, of the mouth's radius; wob: how far from even the turns are
+const WOUND={point:0.05,rows:[[0,1],[0.045,0.8],[0.5,-0.32],[0.39,-0.12],[0.93,0.25]],tone:[1.19,null,1,0.87,1.19],lip:0.05,thick:0.1,deep:0.62,wob:0.035,far:[6,3]};
+// its numbers as places: r(z) the cone's radius, turn(z) the turns of the ridge from the mouth to z and z(t) back, C(z) the middle, where the cone itself is twisted like a horn; area, volume: under its skin
+function woundForm(p){const L=p.L,zt=p.z0-L,g=Math.max(1e-3,(p.pitch-p.pitch1)/L),e=p.pitch1/g,A=L+e,ss=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k);},
+    r=z=>{const u=clamp((p.z0-z)/L,0,1);return (p.r1+(p.r0-p.r1)*(1-u+p.swell*Math.sin(TAU*u)))*Math.min(1,(1-u)/WOUND.point);},turn=z=>-Math.log(Math.max(1e-6,(z-zt+e)/A))/g,
+    C=z=>{if(!p.cork)return [0,0];const u=(p.z0-z)/L,a=turn(z)*TAU,k=p.cork*p.r0*ss(0.02,0.3,u)*lerp(1,0.35,ss(0.6,1.05,u));return [Math.sin(a)*k,Math.cos(a)*k];};
+  return {zt:zt,T:Math.log(A/e)/g,r:r,turn:turn,z:t=>zt-e+A*Math.exp(-g*t)*(1+WOUND.wob*Math.sin(t*2.3+0.6)*ss(0,1.2,t)),C:C,ss:ss};}
+function woundShell(P,pal,p,far){const W=woundForm(p),K=WOUND,m=far?K.far[0]:Math.round(p.segs),tw=far?Math.round(p.twist*K.far[0]/p.segs):Math.round(p.twist),ss=W.ss,lip=K.lip*p.r0,thick=K.thick*p.r0,w1=1+tw/m,
+    front=a=>p.z0+p.brow*Math.cos(a),pt=(a,z,b)=>{const c=W.C(z),r=W.r(z)+b;return [c[0]+Math.sin(a)*r,p.y+c[1]+Math.cos(a)*r,z];},g1=lerp(0.5,0.1,p.lean),
+    st=(far?[K.rows[0],K.rows[2],K.rows[4]]:K.rows).map(q=>q===K.rows[2]?[g1,q[1]]:q===K.rows[3]?[lerp(g1,1,q[0]),q[1]]:q).concat([[1,1]]),ns=st.length,sh=pal.shell||pal.top,bd=pal.band||sh,dark=[0,1,2].map(i=>lerp(1,clamp(bd[i]/Math.max(0.02,sh[i]),0,1),p.line)),
+    tone=(far?[null,K.tone[2],K.tone[4]]:K.tone).map(v=>v===null?dark:[v,v,v]),part0=(S,o,c)=>P.push(part(G.skin(S,o),0,0,0,c||sh));
+  // the strips from one turn to the next, each a corner of the ridge further on; past the mouth's rim they are cut by it, past the point they end in it
+  const rim=[]; // which of its points the rim cut: there is no face between four of them
+  part0(()=>{const S=[];for(let k=-Math.ceil(m*1.6);k<=Math.ceil((W.T+0.15)*m);k++)S.push(st.map(q=>{const T=k/m+q[0]*w1,a=(k+q[0]*tw)/m*TAU,z=W.z(T),f=front(a);rim.push(z>=f);
+      return z>=f?pt(a,f,lip):z<=W.zt?pt(a,W.zt,0):pt(a,z,p.ridge*W.r(z)*(1+0.22*Math.sin(T*1.9+1))*q[1]*ss(-0.02,0.1,T)+lip*ss(0.4*p.r0,0,f-z));}));return S;},
+    {open:true,tone:(i,j)=>[0,1,ns,ns+1].every(q=>rim[j*ns+i+q])?0:tone[i].map(v=>v*(1+0.035*Math.sin(j*2.4+i)))});
+  const n=far?6:10,ring=(b,d)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=pt(a,front(a),b);return [q[0],q[1],q[2]-d];});
+  if(!far)part0(()=>[ring(-thick*0.5,0.08*p.r0),ring(lip+0.007*p.r0,0.08*p.r0),ring(lip*0.7,-0.025*p.r0),ring(-thick,0)],{tone:()=>1.19}); // the rim
+  part0(()=>[ring(far?lip:-thick,0),ring(-thick*1.5,K.deep*p.r0)],{flip:true,b:true},[0,1,2].map(i=>bd[i]*0.34));} // the dark inside it, that the head stands in
+// One length of an arm with muscle on it (v11.511; the arms' cut, flat): five-sided, flat on its inner face with a darker pad there, drawn from its own width w0 to the next one's, w1, and into the one before it, so that a bent arm
+// has no gap; the last ends in a small pale claw turned in. hooks: [how far along it, to which side] on the inner face, each a dark tooth leaning back to the root: what it holds cannot slip out along the arm
+function armPiece(pal,col,w0,w1,dz,h,first,last,hooks,far,hand){if(last&&hand)return armPiece(pal,col,w0,w1,dz,h,first,false,hooks,far).concat(handPiece(col,dz*0.97,w1,hand,far)); // one that picks ends in a hand, not a claw
+  const sec=(z,w,y)=>CATCH_SEC.map(q=>[q[0]*w/2,q[1]*w/2*h+(y||0),z]),cl=pal.claw||CUP.tooth,tip=[0,1,2].map(i=>cl[i]/Math.max(0.02,col[i])),pad=[0.7,0.74,0.78];
+  const S=far?(last?[sec(0,w0),sec(dz,w0*0.06,-w0*0.3)]:[sec(0,w0),sec(dz,w1)]):(first?[sec(0,w0*0.94)]:[sec(-w0*0.3,w0*0.7)]).concat(last?[sec(dz*0.14,w0),sec(dz*0.62,w0*0.58),sec(dz*0.84,w0*0.32,-w0*0.05),sec(dz,w0*0.05,-w0*0.34)]:[sec(dz*(first?0.34:0.16),first?lerp(w0,w1,0.34)*1.15:w0),sec(dz+w1*0.1,w1)]),n=S.length;
+  return [part(G.skin(()=>S,{a:!first&&!far,b:true,tone:(i,j)=>last&&!far&&j>=n-3?tip:i===2?pad:1}),0,0,0,col)].concat(far?[]:hooks.map(q=>part(G.skin(()=>{const z=q[0]*dz,w=lerp(w0,last?w0*0.3:w1,q[0]),x=q[1]*w*0.24,y=-w*0.36*h,e=w0*0.13;return [[[x-e,y,z-e*1.2],[x+e,y,z-e*1.2],[x,y,z+e*1.8]],[0,1,2].map(()=>[x,y-w0*0.52,z-w0*0.26])];}),0,0,0,CUP.blade)));}
+// The ribbed body (v11.511; the person, 1 Jan 2027, of the arrow's drawing with a bony triangle: "like E without the spears … would look really good as a animal with a bony triangle around it", and of the two drawn after
+// it, "I love the shell and the cousin"): a soft body, three-sided, between three ribs of bone that run the whole of it, one down the back and one along each side below, and end behind in three low vanes. The ribs stand still
+// while the body between them fills and squeezes, and take a bite; at a threat it draws back between them (the arms' `shut`). Numbers for a body L long and R to a corner, as drawn; a body of others is scaled. Rows back to front,
+// [along, the corner's radius, how three-sided (0 round), how far up its middle is]: body, the whole of it; sac, as far as the rim where there is one, and head, which stands in the rim. rib: front to back, [along, how far over the
+// skin, deep, across]; the first `free` of them over the body, the rest the vane behind it; ribR: its front where it comes to a rim. lead: how far forward the rim goes at the ribs
+const KEEL={L:1.06,R:0.172,n:12,pin:0.64,mid:0.77,corner:1.03,lead:0.03,free:6,
+  body:[[-0.63,0.046,0.3,0.016],[-0.51,0.076,0.8,0.014],[-0.31,0.122,1,0.008],[-0.10,0.160,1,0],[0.07,0.172,0.9,-0.003],[0.19,0.154,0.5,-0.012],[0.29,0.123,0.2,-0.026],[0.375,0.083,0,-0.044],[0.43,0.037,0,-0.058]],
+  sac:[[-0.62,0.040,0.2,0.016],[-0.50,0.070,0.7,0.014],[-0.31,0.120,1,0.008],[-0.10,0.158,1,0],[0.08,0.166,0.95,-0.004],[0.20,0.146,0.75,-0.010]],
+  head:[[0.14,0.126,0.6,-0.010],[0.24,0.124,0.35,-0.018],[0.33,0.103,0.12,-0.034],[0.405,0.070,0,-0.052],[0.450,0.037,0,-0.063]],
+  rib:[[0.255,-0.006,0.016,0.006],[0.10,0.017,0.040,0.036],[-0.05,0.021,0.042,0.038],[-0.20,0.020,0.040,0.034],[-0.36,0.016,0.038,0.028],[-0.50,0.016,0.036,0.022],[-0.62,0.026,0.044,0.016],[-0.72,0.040,0.046,0.010],[-0.80,0.036,0.012,0.003]],
+  ribR:[0.222,0.008,0.030,0.024],gill:[[0.120,25],[0.082,22]]}; // gill: a slit's middle and half its length round the body (°): two a side, bent like an arrowhead, where the head is not behind a rim
+// how much fatter it is at z by the knots a hand put in (c.girth: [how far along L, by how much]); at its two ends and its widest it is what R says
+function keelGirth(c,z){const K=KEEL,u=z/c.L;let a=[K.body[0][0]/K.L,1];for(const b of c.girth.concat([[0.07/K.L,1],[K.body[8][0]/K.L,1]]).sort((p,q)=>p[0]-q[0])){if(u<=b[0])return u<=a[0]?a[1]:lerp(a[1],b[1],(u-a[0])/(b[0]-a[0]));a=b;}return a[1];}
+function keelForm(c,rim){const K=KEEL,kz=c.L/K.L,kr=c.R/K.R,sc=A=>A.map(r=>[r[0]*kz,r[1]*kr*(c.girth?keelGirth(c,r[0]*kz):1),r[2]*c.three,r[3]*kr]),B=sc(rim?K.sac:K.body),H=rim?sc(K.head):null,S=H?B.concat(H.filter(r=>r[0]>B[B.length-1][0])):B;
+  const at=(z,A)=>{A=A||S;let i=1;while(i<A.length-1&&z>A[i][0])i++;const a=A[i-1],b=A[i],u=clamp((z-a[0])/(b[0]-a[0]),0,1);return [0,1,2,3].map(k=>k?lerp(a[k],b[k],u):z);},
+    shape=(f,i,n)=>lerp(1,n===6?(i%2?K.pin:K.corner):i%4===0?K.corner:i%4===2?K.pin:K.mid,f),ring=(q,n,dz)=>cupRing(n,q[0],q[1],q[1],q[3],dz||null,i=>shape(q[2],i,n),0);
+  return {kz:kz,kr:kr,B:B,H:H,S:S,at:at,ring:ring,pt:(z,a,o)=>{const q=at(z),u=((a/TAU)%1+1)%1*K.n,i=Math.floor(u),R=ring(q,K.n),v=R[i%K.n],w=R[(i+1)%K.n],k=u-i;return [lerp(v[0],w[0],k)+Math.sin(a)*o,lerp(v[1],w[1],k)+Math.cos(a)*o,z];}};}
+// the body's own skin: one from the jet behind to the mouth, or to the rim and the head standing in it; the jet open behind, dark; the gills
+function keelSkin(P,pal,c,rim,far){const K=KEEL,F=keelForm(c,rim),n=far?6:K.n,col=palk(pal,'top','flesh'),bel=pal.belly||col,dark=pal.band||pal.mouth,pick=A=>far?A.filter((r,i)=>i%2===0||i===A.length-1):A,edge=(i,j)=>!far&&(j===1||j===3)?c.bands:1;
+  const sk=(S,o,x)=>P.push(part(G.skin(S,o),0,0,0,x||col,{c2:x?null:bel})),lead=i=>K.lead*F.kz*Math.cos(3*i/n*TAU),B=pick(F.B);
+  const dk=dark.map((v,i)=>v/Math.max(0.02,col[i])),e=B[B.length-1];
+  sk(()=>B.map((r,j)=>F.ring(r,n,rim&&j===B.length-1?lead:null)).concat(rim&&!far?[F.ring([e[0],e[1]*0.7,e[2],e[3]],n,lead)]:[]),{b:far&&!rim,tone:(i,j)=>j===B.length-1?dk:edge(i,j)});if(rim)sk(()=>pick(F.H).map(r=>F.ring(r,n)),{b:far,tone:(i,j)=>j===0?0.8:1});
+  if(far)return;
+  sk(()=>{const a=F.B[0],r=0.022*F.kr;return [F.ring(a,n),cupRing(n,a[0]+0.1*F.kz,r,r,a[3],null,null,0)];},{flip:true,b:true,bk:0.5},dark);
+  if(!rim)for(const s of [1,-1])for(const g of K.gill)sk(()=>[0.5,-0.5].map(e=>[-1,0,1].map(u=>F.pt((g[0]+e*0.014*(1-Math.abs(u)*0.8)+0.03*(1-Math.abs(u)))*F.kz,(60+g[1]*u)*Math.PI/180*s,0.0035*F.kr))),{open:true,flip:s<0},dark);}
+// the ribs and the rim: what stands still. high: how far the ribs stand out of the skin, of KEEL's; rim: how far the ring round the back of the head does, of the body's radius (0: none); bars: some lengths of the ribs darker
+function keelBones(P,pal,p,c,far){const K=KEEL,rim=p.rim>0,F=keelForm(c,rim),bone=pal.shell||pal.top,gr=(pal.band||bone).map((v,i)=>v/Math.max(0.02,bone[i])),kz=F.kz,kr=F.kr,R0=K.rib.map((q,i)=>i===0&&rim?K.ribR:q),R=far?[0,2,4,6,7,8].map(i=>R0[i]):R0,free=far?3:K.free;
+  for(const a of [0,TAU/3,-TAU/3])P.push(part(G.skin(()=>R.map(q=>{const z=q[0]*kz,b=F.at(z,F.B),o=b[1]*lerp(1,K.corner,b[2])+(q[1]>0?q[1]*p.high:q[1])*kr,d=q[2]*kr,w=q[3]*kr,P3=(r,t)=>[Math.sin(a)*r+Math.cos(a)*t,b[3]+Math.cos(a)*r-Math.sin(a)*t,z];
+    return far?[P3(o,0),P3(o-d*0.6,w*0.5),P3(o-d*0.6,-w*0.5)]:[P3(o,0),P3(o-d*0.42,w*0.5),P3(o-d,w*0.36),P3(o-d,-w*0.36),P3(o-d*0.42,-w*0.5)];}),{a:true,b:true,tone:far?undefined:(i,j)=>i===1||i===3?(j<free?gr:0.8):i===2?(j<free?0:0.8):p.bars&&(j===2||j===4)?0.62:1}),0,0,0,bone));
+  if(!rim)return;const n=far?6:K.n,e=F.B[F.B.length-1],g=(k,dz)=>F.ring([e[0]+dz*kz,e[1]*k,e[2],(e[3]+0.01*kr)*k-0.01*kr],n,i=>K.lead*kz*Math.cos(3*i/n*TAU));
+  P.push(part(G.skin(()=>far?[g(1,-0.03),g(1+p.rim,-0.01),g(0.9,0)]:[g(1,-0.03),g(1+p.rim,-0.01),g(1+p.rim-0.09,0.008),g(0.9,0)]),0,0,0,bone));
+  if(!far)P.push(part(G.skin(()=>[g(0.9,0),g(0.7,-0.05)],{flip:true}),0,0,0,pal.band||bone));}
+// a small hand at the end of an arm (armPiece's `hand`: how long): two fingers outside and one against them, three-sided and blunt: it picks, and does not pierce. z: where the arm ends, w: how wide it is there
+function handPiece(col,z,w,l,far){w*=1.2;return (far?[]:[[0.55,0.25,1],[-0.55,0.25,1],[0,-0.55,0.86]]).map(([x,y,k])=>part(G.skin(()=>[[-0.1,0.55,0.62],[0.42,1.1,0.54],[1,0.68,0.2]].map(([u,r,t])=>{const q=Math.hypot(x,y),nx=x/q,ny=y/q,X=x*w*r,Y=y*w*r,Z=z+u*l*k,h=t*w*0.5,b=-t*w*0.3;return [[X+nx*h,Y+ny*h,Z],[X+ny*h+nx*b,Y-nx*h+ny*b,Z],[X-ny*h+nx*b,Y+nx*h+ny*b,Z]];}),{b:true}),0,0,0,col));}
 // the three-lobed skirt at z (one up, two down and out), lobes of height h and length L on a body of radius R; returns the meshes
 function skirtTrio(g,pal,z,R,h,L,rz){const f=Math.min(R*0.45,(rz||R)*0.8),H=R*0.45+h-f; // rz: the body's radius there — each lobe's foot is in it (v11.478)
   const lobes=[];for(let i=0;i<3;i++){const G3=new THREE.Group();G3.position.set(0,0,z);G3.rotation.z=i*TAU/3;g.add(G3);const m=new THREE.Mesh(merge([part(G.box(R*0.14,H,L),0,f+H/2,0,pal.mantle||pal.top,{c2:pal.belly})]),MAT);G3.add(m);lobes.push(m);}return lobes;}

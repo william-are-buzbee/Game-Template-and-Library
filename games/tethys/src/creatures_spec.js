@@ -14,14 +14,14 @@ const VALVE={still:0.3,lift:0.1,p:5}; // v11.232 (BEHAVIOUR §3f): a hingeshell'
 // in the units of its kind: 'len' and 'z' are multiplied by the core's reference length, 'n' counts, 'k' plain numbers.
 const GRAMMAR = {
   ringmouths: {
-    cores: ['mantle', 'coilbody', 'sac', 'cups'],
+    cores: ['mantle', 'coilbody', 'sac', 'cups', 'keeled'],
     req: ['eyes:collar', 'mouth', 'arms'],
     density: 1.02,
     shell: 2.6,
     eye: 'black, set in the skin: a collar, and a hunter\'s cluster forward'
   },
   slowbloods: {cores: ['lathe', 'chain', 'longback'], req: ['eyes:ring', 'mouth', 'tail'], density: 1.06, shell: 1.6, eye: 'black, set in the skin: six round the head, a hunter\'s pair forward'},
-  hingeshells: {cores: ['trunk', 'shield', 'bean', 'arches'], req: ['mouth'], density: 1.12, shell: 1.8, eye: 'black, in the shell\'s rim or the end of a stalk', moult: true}, // moult (v11.66, PLANET): the clade sheds its exoskeleton — a soft state and a shed carapace (creatures_ai.js MOULT)
+  hingeshells: {cores: ['plated', 'trunk', 'shield', 'bean', 'arches'], req: ['mouth'], density: 1.12, shell: 1.8, eye: 'black, in the shell\'s rim or the end of a stalk', moult: true}, // moult (v11.66, PLANET): the clade sheds its exoskeleton — a soft state and a shed carapace (creatures_ai.js MOULT)
   // the drifters (DRIFTERS.md, v11.16; in the lab since v11.25): the ring kept radial and hung with stinging arms, no eyes, no mouth
   // parts — the bell pulses, the float sails; translucent (spec.mat 'glass')
   drifters: {cores: ['bell', 'float'], req: ['arms'], density: 1.01, shell: 1, eye: 'none'}
@@ -239,6 +239,7 @@ const CORES = {
   // lurker's slow swell; ws/hs the sphere's segments; shell is required only when the spec says it is a coilshell)
   coilbody: {
     clade: 'ringmouths',
+    soft: true, // its body is in a group of its own, and draws back into the shell (compile)
     params: {
       R: {label: 'body radius', k: 'k', b: [0.15, 1.2], x: [0.08, 3], d: 0.46},
       z: {label: 'z (fore–aft)', k: 'k', b: [-1, 4], x: [-4, 8], d: 0.15},
@@ -249,7 +250,11 @@ const CORES = {
       ws: {label: 'segments round', k: 'n', b: [6, 10], x: [4, 16], d: 8},
       hs: {label: 'segments up', k: 'n', b: [4, 8], x: [3, 12], d: 6},
       breathe: {label: 'breathe', k: 'k', b: [0, 0.05], x: [0, 0.2], d: 0},
-      bf: {label: 'breath rate', k: 'k', b: [0.5, 2], x: [0.1, 5], d: 1.3}
+      bf: {label: 'breath rate', k: 'k', b: [0.5, 2], x: [0.1, 5], d: 1.3},
+      // v11.511: a head in the mouth of a shell, in place of the ball: a plug as wide as the body behind its middle, drawing in ahead of it to a blunt end that the mouth is in. snout: that end's radius, of
+      // the body's (0: the ball); dip: how far under the middle the mouth is, of the body's radius
+      snout: {label: 'blunt end', k: 'k', b: [0, 0.6], x: [0, 0.9], d: 0},
+      dip: {label: 'mouth low', k: 'k', b: [0, 0.25], x: [-0.5, 0.5], d: 0}
     },
     build: (ctx, c) => {
       const P = ctx.P,
@@ -257,8 +262,12 @@ const CORES = {
         R = c.R,
         z = c.z,
         y = c.y || 0,
-        fl = palk(pal, 'flesh', 'top');
-      P.push(part(c.ek ? G.ellK(R, c.ws, c.hs, c.ek, c.sy, c.sz) : G.sph(R, c.ws, c.hs), 0, y, z, fl, {s: [c.sx, c.sy, c.sz], c2: pal.belly || fl})); // the spine's knots (v11.246) bend and swell it
+        fl = palk(pal, 'flesh', 'top'),
+        uN = c.snout > 0 ? Math.sqrt(1 - c.snout * c.snout) : 1, low = u => -c.dip * R * (u > 0 ? (u / uN) * (u / uN) : 0);
+      if (c.snout > 0) {
+        const n = ctx.far ? 7 : 9, kn = (u, k, d) => (c.ek ? knotV(c.ek, u, k) : d);
+        P.push(part(G.skin(() => (ctx.far ? [-0.7, 0.1, 0.62, uN] : [-0.7, 0, 0.42, 0.7, 0.86, uN]).map(u => {const r = R * Math.sqrt(1 - Math.max(0, u) * Math.max(0, u)); return cupRing(n, z + u * R * c.sz + kn(u, 'dz', 0), r * c.sx * kn(u, 'kw', 1), r * c.sy * kn(u, 'kh', 1), y + low(u) + kn(u, 'dy', 0), null, null, 0);}), {a: true, b: !!ctx.far}), 0, 0, 0, fl, {c2: pal.belly || fl}));
+      } else P.push(part(c.ek ? G.ellK(R, c.ws, c.hs, c.ek, c.sy, c.sz) : G.sph(R, c.ws, c.hs), 0, y, z, fl, {s: [c.sx, c.sy, c.sz], c2: pal.belly || fl})); // the spine's knots (v11.246) bend and swell it
       const ek = c.ek,
         rAt = zz => {
         const u = (zz - z) / (R * c.sz);
@@ -270,13 +279,13 @@ const CORES = {
       };
       return {
         L: R * c.sz * 2,
-        nose: z + R * c.sz,
+        nose: z + R * c.sz * uN,
         tail: z - R * c.sz,
         Rmax: R * Math.max(c.sx, c.sy),
         rAt: rAt,
         wAt: ell(c.sx, 'kw'),
         hAt: ell(c.sy, 'kh'),
-        zAt: u => lerp(z + R * c.sz, z - R * c.sz, u),
+        zAt: u => lerp(z + R * c.sz * uN, z - R * c.sz, u),
         sway: false,
         round: true,
         cy: y,
@@ -284,7 +293,7 @@ const CORES = {
         anchors: {
           collar: {z: R * 0.95, R: R * 0.9, r: R * 0.05, sy: 0.8, y0: y},
           cluster: {y: y + R * 0.45, z: R * 0.8, R: R * 0.42, r: R * 0.1},
-          mouth: {y: y - R * 0.15, z: R * 1.05, R: R * 0.32},
+          mouth: c.snout > 0 ? {y: y + low(uN), z: z + R * c.sz * uN, R: R * c.snout * 1.05} : {y: y - R * 0.15, z: R * 1.05, R: R * 0.32},
           ring: {z: R * 1.0, R: R * 0.62},
           ridge: {w: R * 0.2, h: R * 0.2, len: R * c.sz * 1.4, y: y + R * c.sy * 0.95, z: z},
           head: {y: y + R * c.sy * 0.9, z: z + R * c.sz * 0.8, R: R * 0.7}
@@ -298,6 +307,63 @@ const CORES = {
         volume: (4 / 3) * Math.PI * R * R * R * c.sx * c.sy * c.sz,
         area: Math.PI * R * R * c.sx * c.sy,
         cd: 0.7,
+        jet: true
+      };
+    }
+  },
+  // ringmouths, the ribbed (v11.511; creatures_builders.js KEEL): a soft body, three-sided, between three ribs of bone (the shell's `keels`), with or without a rim round the back of the head
+  keeled: {
+    clade: 'ringmouths',
+    light: true,
+    soft: true, // it draws itself in: its body is in a group of its own (compile)
+    params: {
+      L: {label: 'length', k: 'k', b: [0.5, 4], x: [0.2, 10], d: 1.06},
+      R: {label: 'radius at a corner', k: 'k', b: [0.08, 0.7], x: [0.03, 2], d: 0.172},
+      three: {label: 'three-sided', k: 'k', b: [0.6, 1.2], x: [0, 1.4], d: 1},
+      bands: {label: 'darker across', k: 'k', b: [0.6, 1], x: [0.3, 1.2], d: 1},
+      give: {label: 'fills and squeezes', k: 'k', b: [0, 0.08], x: [0, 0.2], d: 0.04}
+    },
+    build: (ctx, c) => {
+      const rim = !!(ctx.spec && (ctx.spec.parts || []).some(q => q.kind === 'shell' && q.style === 'keels' && q.rim > 0)), F = keelForm(c, rim), S = F.S, e = S[S.length - 1], a0 = S[0], n = KEEL.n;
+      if (ctx.bf && !ctx.fp) keelSkin(ctx.P, ctx.pal, c, rim, !!ctx.far);
+      const secA = z => {const q = F.ring(F.at(z), n); let A = 0; for (let i = 0; i < n; i++) {const v = q[i], w = q[(i + 1) % n]; A += v[1] * w[0] - v[0] * w[1];} return Math.abs(A) / 2;};
+      let vol = 0, Rm = 0;
+      for (let i = 0; i < 24; i++) vol += (secA(lerp(a0[0], e[0], (i + 0.5) / 24)) * (e[0] - a0[0])) / 24;
+      for (const r of S) Rm = Math.max(Rm, r[1]);
+      const rAt = z => (z < a0[0] || z > e[0] ? 0 : F.at(z)[1]), ez = 0.315 * F.kz, eq = F.at(ez);
+      let ck = null;
+      const br = easer(6), dr = easer(6);
+      return {
+        L: e[0] - a0[0],
+        nose: e[0],
+        tail: a0[0],
+        Rmax: Rm,
+        rAt: rAt,
+        wAt: z => rAt(z) * 0.88,
+        hAt: z => rAt(z) * 0.84,
+        zAt: u => lerp(e[0], a0[0], u),
+        sway: false,
+        round: true,
+        cy: 0,
+        ride: null,
+        anchors: {
+          collar: {z: ez, R: eq[1], r: 0.013 * F.kr, sy: 1, y0: eq[3]},
+          cluster: {y: eq[3] + eq[1] * 0.5, z: ez, R: eq[1] * 0.5, r: 0.012 * F.kr},
+          mouth: {y: e[3], z: e[0], R: e[1] * 1.06},
+          ring: {z: 0.312 * F.kz, R: 0.1 * F.kr},
+          ridge: {w: Rm * 0.2, h: Rm * 0.2, len: F.kz, y: Rm, z: 0},
+          head: {y: eq[3] + eq[1] * 0.7, z: ez, R: eq[1]}
+        },
+        // it fills slowly and squeezes quickly, between ribs that do not move: on the beat, more the faster it goes; drawn in (st.withdrawn, st.soft) it is a tenth smaller and hardly breathes
+        anim: (t, spd, st, B) => {
+          if (!ck) ck = swimClock((ctx.beat || [1.8])[0], (ctx.beat || [0, 0.8])[1]);
+          const u = (ck(t, spd) / TAU) % 1, w = u < 0.25 ? 1 - smooth(0, 0.25, u) : smooth(0.25, 1, u), k = dr(t, st.withdrawn || st.soft ? 1 : 0), f = c.give * br(t, st.jet ? 1.6 : 0.35 + 0.65 * smooth(0.3, 2, spd)) * (w - 0.6) * (1 - 0.7 * k), q = lerp(1, 0.9, k) + f;
+          B.body.scale.set(q, q, lerp(1, 0.95, k) - f * 0.5);
+        },
+        hit: [{a: [0, 0, a0[0] + Rm * 0.6], b: [0, 0, 0.1 * F.kz], r: Rm * 0.9}, {a: [0, 0, 0.1 * F.kz], b: [0, e[3] * 0.5, 0.3 * F.kz], r: Rm * 0.7}],
+        volume: vol,
+        area: secA(0.05 * F.kz),
+        cd: 0.62, // smoother than a shell's step, rougher than a mantle: three ribs stand out of it
         jet: true
       };
     }
@@ -486,6 +552,27 @@ const CORES = {
         jet: false
       };
     }
+  },
+  // hingeshells (v11.511): a shield and n arched plates that lap, on a soft trunk (plated.js, which says what it is)
+  plated: {
+    clade: 'hingeshells',
+    light: true, // a far body of its own, of few faces (farForm)
+    params: {
+      out: {label: 'outline', k: 'l', d: [[-2.9, 0.05, 0.05, 0.05, 0.04], [-1.5, 0.18, 0.16, 0.13, 0.02], [0, 0.25, 0.26, 0.19, 0], [1, 0.24, 0.25, 0.18, 0], [1.75, 0.06, 0.04, 0.03, -0.04]]}, // rows [z, half width, half height up and down from the middle, the middle's height], back to front
+      form: {label: 'shield', k: 's', opts: ['shield', 'brow', 'ram', 'prow', 'small', 'bare'], d: 'shield'}, // brow: it stands out over the front; ram: one thick curve to hit with; prow: a wedge with hollow flanks; small: half the corners, one stiff piece; bare: no plates at all, what is over it is leaves (the scuttle)
+      n: {label: 'plates', k: 'n', b: [3, 15], x: [3, 20], d: 9},
+      z1: {label: 'shield back to', k: 'k', b: [-1, 4], x: [-6, 8], d: c => lerp(c.out[0][0], c.out[c.out.length - 1][0], 0.7)},
+      z2: {label: 'plates back to', k: 'k', b: [-9, 0], x: [-20, 2], d: c => lerp(c.out[0][0], c.out[c.out.length - 1][0], 0.05)},
+      edge: {label: 'edges and gaps', k: 'k', b: [0.05, 2.5], x: [0.02, 5], d: c => (c.out[c.out.length - 1][0] - c.out[0][0]) * 0.13},
+      cl: {label: 'tail end', k: 'k', b: [0.02, 1], x: [0, 3], d: c => c.edge * 0.35},
+      bend: {label: 'bows', unit: '°', k: 'k', b: [0, 35], x: [0, 60], d: 18}, // 0: all of it one stiff piece, and then nothing of it is moved by the processor
+      lap: {label: 'how thick they lie', k: 'k', b: [0.6, 2], x: [0.2, 4], d: 1},
+      under: {label: 'the body under them', k: 'k', b: [0.5, 1], x: [0.3, 1], d: 1}, // its width, a share of theirs
+      flare: {label: 'hems stand out', k: 'k', b: [0, 0.4], x: [0, 1.5], d: 0},
+      horn: {label: 'corners drawn back', k: 'k', b: [0, 3], x: [0, 8], d: 0},
+      crust: {label: 'what has grown on them', k: 'n', b: [0, 5], x: [0, 8], d: 0} // low knobs on each plate (the cinder's)
+    },
+    build: (ctx, c) => platedCore(ctx, c)
   },
   // ---------- v11.25: the cores of the species that were hand builders ----------
   // ringmouths, the deep line (buildPall, buildVeil): a sac — a mantle ellipsoid (or a lathe profile) and a collar ellipsoid in front
@@ -1223,6 +1310,23 @@ const SPINE = {
       return keys;
     }
   },
+  // a hingeshell's plates (v11.511): its outline's own rows. The hind one pulled back grows plates at their pitch; what is before the plates' front is the shield, which carries the head's parts and is not bent
+  plated: {
+    free: 0.34, // its middle line is not straight as it stands (the head hangs, the tail is carried high; the plough's the most, its point on the sand): a rise of this share of its girth is its own, and costs nothing (spineForm)
+    knots: c => c.out.map((r, i, a) => ({z: r[0], y: r[4] + (r[2] - r[3]) / 2, w: r[1], h: (r[2] + r[3]) / 2, role: 'k', move: r[0] > c.z1 ? 'z' : 'yz', size: 'wh', chain: true, del: i > 0 && i < a.length - 1 && a.length > 4, src: i})),
+    set: (c, H) => {
+      const old = c.out, out = H.filter(h => h.role === 'k').sort((a, b) => a.z - b.z).map(h => {
+        const o = h.src !== undefined ? old[h.src] : null;
+        if (!o) return pltRow(old, h.z); // a knot put in lies on the outline as it is
+        const h0 = (o[2] + o[3]) / 2, y0 = o[4] + (o[2] - o[3]) / 2, k = spKeep(h0, h.h) === h0 ? 1 : h.h / h0, up = o[2] * k, dn = o[3] * k;
+        return [spKeep(o[0], h.z), spKeep(o[1], h.w), up, dn, k === 1 && spKeep(y0, h.y) === y0 ? o[4] : h.y - (up - dn) / 2];
+      });
+      const dz = out[0][0] - old[0][0];
+      if (dz) {const was = (c.z1 - c.z2) / c.n, pitch = c.pitch && Math.abs(c.pitch - was) < was * 0.5 ? c.pitch : was; c.z2 = Math.min(c.z1 - 0.2, c.z2 + dz); c.n = clamp(Math.round((c.z1 - c.z2) / pitch), 3, 20); c.pitch = pitch;}
+      c.out = out;
+      return dz ? ['out', 'z2', 'n', 'pitch'] : ['out'];
+    }
+  },
   arches: {
     knots: c => {
       const zf = c.z0 - c.L / 2, zb = c.z0 - (c.n - 0.5) * c.L, H = [pieceH('tail', c.tz, c.ty, c.tR, c.tR * c.tsy)];
@@ -1272,6 +1376,16 @@ const SPINE = {
       return ['prof'];
     }
   },
+  // the ribbed: its length by the knot at the jet, its girth by the one at its widest, and between them by any put in (girth)
+  keeled: {
+    knots: c => [{z: KEEL.body[0][0] * c.L / KEEL.L, y: 0, w: c.R * 0.3, h: c.R * 0.3, role: 'back', move: 'z', size: '', chain: true, del: false}, {z: 0.07 * c.L / KEEL.L, y: 0, w: c.R, h: c.R, role: 'collar', move: '', size: 'r', chain: true, del: false}, {z: KEEL.body[8][0] * c.L / KEEL.L, y: 0, w: c.R * 0.3, h: c.R * 0.3, role: 'front', move: '', size: '', chain: true, del: false}]
+      .concat((c.girth || []).map((q, i) => {const r = keelForm(c, false).at(q[0] * c.L)[1]; return {z: q[0] * c.L, y: 0, w: r, h: r, role: 'k', move: 'z', size: 'r', chain: true, del: true, src: i};})).sort((a, b) => a.z - b.z),
+    set: (c, H) => {
+      const o = Object.assign({}, c), Q = c.girth || [], K = H.filter(h => h.role === 'k').map(h => {const q = Q[h.src]; return q ? [spKeep(q[0], h.z / o.L), spKeep(q[1], q[1] * h.w / keelForm(o, false).at(q[0] * o.L)[1])] : [h.z / o.L, c.girth ? keelGirth(o, h.z) : 1];});
+      c.L = spKeep(c.L, Math.max(0.2, roleOf(H, 'back').z * KEEL.L / KEEL.body[0][0])); c.R = spKeep(c.R, roleOf(H, 'collar').w); c.girth = K.length ? K : undefined;
+      return ['L', 'R', 'girth'];
+    }
+  },
   coilbody: ellAdapter(c => ({R: c.R, sx: c.sx, sy: c.sy, sz: c.sz, y: c.y || 0, z: c.z})),
   bean: ellAdapter(c => ({R: c.R, sx: c.sx, sy: c.sy, sz: c.sz, y: c.y, z: c.z})),
   float: ellAdapter(c => ({R: 1, sx: c.sx, sy: c.sy, sz: c.sz, y: c.y, z: 0})),
@@ -1305,7 +1419,7 @@ function ringsSet(prof, H, cy, sz) {
     return dy === 0 && hh === r ? [r, z] : [r, z, dy, hh];
   });
 }
-const SPINE_KEYS = ['knots', 'ek', 'rings', 'kb', 'kf', 'yb', 'rims']; // the core keys the spine writes that no registry parameter names (and a bell's prof: a lathe's and a sac's is one)
+const SPINE_KEYS = ['knots', 'ek', 'rings', 'kb', 'kf', 'yb', 'rims', 'girth']; // the core keys the spine writes that no registry parameter names (and a bell's prof: a lathe's and a sac's is one)
 // How far a body may bend at a knot, by clade (v11.246.1; the person, 26 Nov 2026: "yes for sure" to a limit per clade): the angle in degrees
 // between the two spans either side of a chained knot, the body's middle line. b: the believable band — past it the readout warns (derive's
 // plausible); x: the extreme — the hand cannot drag past it (spineMove stops short). A hingeshell's plates are stiff (an exoskeleton bends only
@@ -1333,7 +1447,7 @@ function spineBend(H, ax) {
 //   rear   how far behind rearFree of the way back the widest girth is, as a share of the length — a fat rear
 // Speed goes as drag^-0.35 (DERIVE_K.tdExp): a form of 1.3 is ×0.91 of the speed. Numbers chosen, not measured: the person's to tune.
 const SPINE_FORM = {lump: 0.5, crook: 0.5, rear: 1.5, rearFree: 0.6};
-function spineForm(H, ax) {
+function spineForm(H, ax, free) { // free: the rise of its middle line that is the kind's own (SPINE.plated)
   const C = H.filter(h => h.chain).sort((a, b) => a[ax] - b[ax]), out = {form: 1, lump: 0, crook: 0, rear: 0};
   if (C.length < 2) return out;
   const g = C.map(h => Math.sqrt(Math.max(0, h.w) * Math.max(0, h.h)));
@@ -1344,7 +1458,7 @@ function spineForm(H, ax) {
   out.lump = lump > 1e-6 ? lump : 0;
   if (ax === 'z') {
     for (const h of C) {ylo = Math.min(ylo, h.y); yhi = Math.max(yhi, h.y);}
-    const crook = (yhi - ylo) / (2 * gm), span = C[C.length - 1].z - C[0].z, back = span > 0 ? (C[C.length - 1].z - C[im].z) / span : 0; // ascending z: the nose last
+    const crook = (yhi - ylo) / (2 * gm) - (free || 0), span = C[C.length - 1].z - C[0].z, back = span > 0 ? (C[C.length - 1].z - C[im].z) / span : 0; // ascending z: the nose last
     out.crook = crook > 1e-6 ? crook : 0;
     out.rear = back > SPINE_FORM.rearFree + 1e-6 ? back - SPINE_FORM.rearFree : 0;
   }
@@ -1797,14 +1911,14 @@ function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
   let n = 0;
   for (const rig of rigs) n += rig.chains.length;
   if (!n) return null;
-  const A = new Float32Array(n * 3), on = hull.concat(pcs.filter(pc => !pc.moves));
+  const A = new Float32Array(n * 3), on = hull.concat(pcs.filter(pc => !pc.moves)), onA = hull.concat(pcs.filter(pc => !pc.moves && !built[pc.part].thin)); // onA (v11.511): an arm's, which has no place on a mouth's blades: one that began before the nose stood on the point of one
   let i = 0, was = null;
   for (const rig of rigs) for (const c of rig.chains) {
-    const R = c.restL, x = R[0], y = R[1], z = R[2], by = rig.limb || c.mouth;
+    const R = c.restL, x = R[0], y = R[1], z = R[2], by = rig.limb || c.mouth, at = by ? on : onA;
     if (rig.limb && was && was.x !== 0 && was.x === -x && was.y === y && was.z === z) {A[i] = -A[i - 3]; A[i + 1] = A[i - 2]; A[i + 2] = A[i - 1]; i += 3; was = null; continue;} // the other of a mirrored pair: the first's move mirrored, whatever the body has on that side
     was = {x: x, y: y, z: z};
-    let best = on.some(o => seatIn(o, x, y, z)) ? 0 : Infinity, d = [0, 0, 0];
-    if (best) for (const o of on) {
+    let best = at.some(o => seatIn(o, x, y, z)) ? 0 : Infinity, d = [0, 0, 0];
+    if (best) for (const o of at) {
       let g = 0;
       for (let k = 0; k < 3; k++) {const v = R[k], a = Math.max(0, o.b.lo[k] - v, v - o.b.hi[k]); g += a * a;}
       if (g >= best) continue;
@@ -1896,7 +2010,7 @@ function eyesIn(P, S) { // every eye on the list P that is not a stalk's, set in
     }
     done.push({x: x, y: y, z: z, c: c, n: n, k: k, up: up});
     p.m.compose(V3(c[0], c[1], c[2]), new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), V3(n[0], n[1], n[2])), V3(k, k, k));
-    const by = S.by[i], h = smooth(-0.45, 0.45, triN(T, i * 9)[1]), top = by.c, bot = by.c2 || top; // the colour merge gives the skin there
+    const by = S.by[i], h = smooth(-0.45, 0.45, triN(T, i * 9)[1]), top = by.lip || by.c, bot = by.lip || by.c2 || top; // the colour merge gives the skin there, or the one the piece says where its faces have their own (plated.js)
     eyeTint(p, [lerp(bot[0], top[0], h), lerp(bot[1], top[1], h), lerp(bot[2], top[2], h)], null);
   }
 }
@@ -2208,6 +2322,7 @@ const PARTS = {
     reg:{
       collar:{clades:['ringmouths'],params:['n','z','R','r','sy','y0']},
       cluster:{clades:['ringmouths'],params:['n','y','z','R','r']},
+      brow:{clades:['ringmouths'],params:['n','z','R','r','sy','y0','arc']}, // v11.511: a hunter's, in place of the cluster: a row of small ones alike over the mouth, in an arc half as wide as `arc`
       ring:{clades:['slowbloods'],params:['z','R','pred','size','size2','at']},
       stalks:{clades:['hingeshells'],params:['n','x','y','z','len','size','tilt','splay','thick','sc','rise','snap']},
       rim:{clades:['hingeshells'],params:['n','x','y','z','size','sweep','snap']},
@@ -2215,11 +2330,13 @@ const PARTS = {
       under:{clades:['hingeshells'],params:['n','x','y','z','size','snap']},
       valve:{clades:['hingeshells'],params:['vs','vs2','vx','vy','vf','vb']},
       arc:{clades:['hingeshells'],params:['n','x','r','y','z','arc','size','snap']},
-      rows:{clades:['hingeshells'],params:['n','rows','x','y','z','dy','dz','size','size2','snap']}
+      rows:{clades:['hingeshells'],params:['n','rows','x','y','z','dy','dz','size','size2','snap']},
+      side:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','df','size','size2']}, // v11.511: in the shield's edge, n a side
+      front:{clades:['hingeshells'],cores:['plated'],params:['n','x','r','y','z','arc','drop','size']} // a row across the front, under a brow
     },
     cost: 2,
     params: {
-      n: {label: 'count', k: 'n', b: (F, p) => (p.style === 'stalks' ? [1, 3] : p.style === 'rows' ? [2, 6] : [3, 12]), x: [1, 24], d: (F, p) => (p.style === 'stalks' ? 1 : p.style === 'rim' ? 5 : p.style === 'under' || p.style === 'rows' ? 4 : p.style === 'arc' ? 7 : 8)},
+      n: {label: 'count', k: 'n', b: (F, p) => (p.style === 'stalks' ? [1, 3] : p.style === 'side' ? [1, 4] : p.style === 'rows' ? [2, 6] : [3, 12]), x: [1, 24], d: (F, p) => (p.style === 'stalks' ? 1 : p.style === 'rim' ? 5 : p.style === 'under' || p.style === 'rows' ? 4 : p.style === 'arc' ? 7 : 8)},
       z: {
         label: 'z (fore–aft)',
         k: 'z',
@@ -2260,7 +2377,7 @@ const PARTS = {
           F.anchors.cluster ? F.anchors.cluster.y : F.H ? (F.hy || 0) + (p.style === 'crown' ? -F.ht * 0.3 : p.style === 'under' ? -F.ht * 0.6 : F.ht) : 0
       },
       sy: {label: 'squash', k: 'k', b: [0.6, 1], x: [0.3, 1.4], d: F => (F.anchors.collar ? F.anchors.collar.sy : 1)},
-      y0: {label: 'height', k: 'k', b: [0, 1], x: [-1, 2], d: F => (F.anchors.collar ? F.anchors.collar.y0 : 0)},
+      y0: {label: 'height', k: 'k', b: [-0.1, 1], x: [-1, 2], d: F => (F.anchors.collar ? F.anchors.collar.y0 : 0)},
       pred: {label: 'forward-facing', k: 'b', d: false},
       at: {label: 'the eyes, each', k: 'l', d: null}, // a ring's eyes put by hand (v11.507): each its angle round the head (°, 0 the top, + toward +x), its z and its size
       // the hingeshell styles (the head box): x the lateral spread (mirrored), len the stalk, size the eye, tilt forward and splay outward in degrees, sweep how far back the rim's outer eyes sit, snap: y follows the surface (armour included)
@@ -2285,6 +2402,9 @@ const PARTS = {
       sweep: {label: 'sweep back', k: 'k', b: [0, 1], x: [-1, 2], d: 0.5},
       arc: {label: 'arc', unit: '°', k: 'k', b: [20, 90], x: [5, 180], d: 60},
       snap: {label: 'snap to the body', k: 'b', d: true},
+      f: {label: 'round', unit: '°', k: 'k', b: [60, 110], x: [0, 180], d: 88}, // the plated body's (v11.511): degrees round from its back
+      df: {label: 'step round', unit: '°', k: 'k', b: [-10, 20], x: [-60, 60], d: 4},
+      drop: {label: 'drop at the ends', k: 'len', b: [0, 0.3], x: [-1, 1], d: F => (F.H ? F.H.h * 0.15 : 0)},
       // v11.25: stalks that rise on the tell (the trap: rise m, their own mesh), the stalk's thickness over the eye and its colour;
       // arc: n eyes on an arc round the head's rim (the scuttle, the tread) — x and r its half-axes, sweep the half-angle in degrees;
       // rows: rows of n across the face (the hook's eight in two rows, the picker's pair), dy/dz between rows, size2 the lower row's
@@ -2293,7 +2413,7 @@ const PARTS = {
       sc: {label: 'stalk colour', k: 's', opts: ['joint', 'top', 'eye'], d: 'joint'},
       rows: {label: 'rows', k: 'n', b: [1, 2], x: [1, 4], d: (F, p) => (p.style === 'rows' ? 2 : 1)},
       dy: {label: 'row drop', k: 'len', b: [-0.1, 0], x: [-0.5, 0.5], d: F => -(F.H ? F.H.h * 0.33 : 0.1)},
-      dz: {label: 'spacing', k: 'len', b: [-0.05, 0.05], x: [-0.5, 0.5], d: 0},
+      dz: {label: 'spacing', k: 'len', b: [-0.05, 0.06], x: [-0.5, 0.5], d: 0},
       // valve (v11.70.1: it had no controls): two pairs on the valves' faces — vs/vs2 the front and back eye, vx out across the valve (of its width), vy up, vf/vb along it (of its length); the valves part builds them
       vs: {label: 'front eye size', k: 'len', b: [0.008, 0.04], x: [0.002, 0.1], d: F => F.h0 * 0.08},
       vs2: {label: 'back eye size', k: 'len', b: [0.006, 0.04], x: [0.002, 0.1], d: F => F.h0 * 0.06},
@@ -2309,9 +2429,11 @@ const PARTS = {
         F = ctx.F,
         st = p.style;
       if (ctx.far) return {}; // too small to be seen from where the far bake is
+      if (st === 'side' || st === 'front') {platedEyes(ctx, p); return {};}
       // every eye is parts.js eye(), put about where it belongs and set into the skin there once the body is whole (eyesIn, v11.480)
       const at = (x, y, z, dx, dy, dz, r, f) => eye(P, ctx, x, y, z, dx, dy, dz, r, f);
       if (st === 'collar') for (let i = 0; i < p.n; i++) {const a = ((i + 0.5) / p.n) * TAU, c = Math.cos(a), v = Math.sin(a); at(c * p.R, (p.y0 || 0) + v * p.R * (p.sy || 1), p.z, c, v * (p.sy || 1), 0.3, p.r);}
+      else if (st === 'brow') for (let i = 0; i < p.n; i++) {const a = p.n > 1 ? lerp(-p.arc, p.arc, i / (p.n - 1)) * DEG : 0, c = Math.cos(a), v = Math.sin(a), q = Math.abs(p.n > 1 ? (2 * i) / (p.n - 1) - 1 : 0); at(v * p.R, (p.y0 || 0) + c * p.R * p.sy, p.z - q * p.R * 0.3, v, c * p.sy, 0.5, p.r * (1 - 0.1 * q));} // the outer ones further back and a little smaller
       else if (st === 'cluster') { // a predator's, over the mouth and forward: a pair, one above, two more between for five; in the mantle itself (on a knuckle of its own to v11.478)
         const R = p.R, y = p.y, z = p.z + R * 0.1;
         for (const sx of [1, -1]) at(sx * R * 1.1, y + R * 0.2, z, sx * 0.8, 0.3, 0.45, p.r, 'big');
@@ -2422,7 +2544,7 @@ const PARTS = {
       tentacles:{clades:['slowbloods'],params:['z','r','len','n','w','segs','idle','tell','kk','pulse','edge','sieve']},
       hole:{clades:['slowbloods'],params:['z','r','len','edge','sieve']}, // v11.256: the petals' cap and mouth alone — the petals then appendages (limb), placed one by one or in a ring; sieve (v11.257): the hoop's, held open by its petals
       wedges:{clades:['slowbloods'],cores:['longback'],params:['z','r','len','n','idle','tell','kk','pulse','edge']}, // v11.507 (longback.js): the head's own ridges drawn on to a point, shut without a line
-      plates:{clades:['hingeshells'],params:['where','z','y','R','plen','feed','fn','flen','snap']},
+      plates:{clades:['hingeshells'],params:['where','z','y','R','plen','dip','feed','fn','flen','snap']},
       rasp:{clades:['ringmouths'],params:['z','y','R','h']},
       peck:{clades:['hingeshells'],params:['z','y','len','r','dip','pk','wob']},
       slit:{clades:['hingeshells'],params:['z','y','R','h']}
@@ -2453,7 +2575,7 @@ const PARTS = {
       wob: {label: 'wobble', k: 'k', b: [0, 0.15], x: [0, 0.5], d: 0.05},
       where: {label: 'faces', k: 's', opts: ['under', 'front', 'probe'], d: 'front'},
       // the hingeshell plate ring: where it faces, z along the body (snap: an under mouth sits on the belly, a front mouth on the face), plen the probe, and the mouth parts around it
-      plen: {label: 'probe length', k: 'len', b: [0.02, 0.4], x: [0.01, 1], d: F => (F.H ? F.H.l * 0.55 : 0.3)},
+      plen: {label: 'probe length', k: 'len', b: [0.02, 0.55], x: [0.01, 1], d: F => (F.H ? F.H.l * 0.55 : 0.3)},
       feed: {label: 'mouth parts', k: 's', opts: ['none', 'mandibles', 'palps', 'feelers'], d: 'none'},
       fn: {label: 'their count', k: 'n', b: [2, 6], x: [1, 10], d: 4},
       flen: {label: 'their length', k: 'len', b: [0.02, 0.3], x: [0.005, 1], d: F => (F.H ? F.H.l * 0.5 : 0.2)},
@@ -2482,7 +2604,7 @@ const PARTS = {
       }
       if (st === 'blades') {
         bladeMouth(P, pal, p.y, p.z, p.R, !!ctx.far);
-        return {};
+        return {thin: true}; // thin: nothing stands on it (seatRun)
       }
       if (st === 'rasp') {
         P.push(part(G.cyl(p.R, p.R, p.h, 8), 0, p.y, p.z, pal.mouth || pal.band || pal.belly));
@@ -2494,6 +2616,7 @@ const PARTS = {
         return {};
       }
       if (st === 'peck') {
+        if (F.plates) return platedPeck(ctx, p);
         const d = V3(0, -p.dip, 1).normalize(),
           L = p.len,
           m = new THREE.Mesh(
@@ -2513,6 +2636,7 @@ const PARTS = {
           reach: L
         };
       }
+      if (st === 'plates' && F.plates) return platedMouth(ctx, p);
       if (st === 'plates') {
         const H = F.H,
           R = p.R,
@@ -2565,8 +2689,8 @@ const PARTS = {
   arms: {
     reg:{
       jet:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade']},
-      cone:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','s1','a0','a1','k0','k1']},
-      withdraw:{clades:['ringmouths'],cores:['coilbody'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','a0']},
+      cone:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','h','col','cut','hooks','shade','s0','s1','a0','a1','k0','k1']},
+      withdraw:{clades:['ringmouths'],cores:['coilbody','keeled'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','h','col','cut','hooks','shade','s0','a0','draw']},
       hold:{clades:['ringmouths'],off:true,params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','a0']}, // off (v11.70.1, the person): worn by no species; kept, offered to no one
       crawl:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','s1','a0','a1','k0','k1','sw']},
       raise:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','a0','wob','wf','f0','sw']},
@@ -2591,7 +2715,7 @@ const PARTS = {
       damp: {label: 'damping', k: 'k', b: [4, 12], x: [2, 20], d: 9},
       cosMax: {label: 'joint limit', k: 'k', b: [0.2, 0.9], x: [0.05, 1], d: 0.55},
       // the arms as pieces (v11.261; CREATOR.md Seventeenth round): an entry an arm — {phi (round the ring; 0 the top, + toward −x), len and w (× the
-      // ring's), sp (its spread past the pose's), and its own segs, curve, ws (each segment's width, root first) where it has them; mirror: and
+      // ring's), sp (its spread past the pose's), R (× the ring's) and z (ahead of it: where that arm's root is, v11.511), pin (it swings about its own root), hand (how long the hand it ends in is, in place of a claw), bone (the shell's colour), work and shut ([sp, curl]: as it feeds, and drawn in), and its own segs, curve, ws (each segment's width, root first) where it has them; mirror: and
       // its twin at −phi}, in the ring's order. Where given it is the plan (n then its count, armsPlan); none: the plan by its name
       each: {label: 'the arms, each', k: 'l', d: null},
       plan: {label: 'plan', k: 's', opts: ['242', 'equal', 'fan', 'crawl', 'raise'], d: (F, p) => (p.style === 'crawl' ? 'crawl' : p.style === 'raise' ? 'raise' : F.anchors.collar ? '242' : 'equal')},
@@ -2601,6 +2725,9 @@ const PARTS = {
       taper: {label: 'taper', k: 'k', b: [0.6, 0.98], x: [0.3, 1], d: (F, p) => (p.style === 'lines' ? 0.97 : p.style === 'hang' ? 0.9 : 0.76)},
       h: {label: 'box height', k: 'k', b: [0.5, 1.5], x: [0.2, 3], d: 1},
       col: {label: 'colour', k: 's', opts: ['arm', 'top', 'belly', 'flesh', 'web'], d: 'arm'},
+      cut: {label: 'section', k: 's', opts: ['square', 'flat'], d: 'square'}, // v11.511: flat, an arm with muscle on it, flat on its inner face and ending in a claw (creatures_builders.js armPiece); an arm's own hooks in its entry
+      hooks: {label: 'hooks an arm', k: 'n', b: [0, 5], x: [0, 9], d: 0}, // the flat ones': on the inner face, over the outer half
+      draw: {label: 'draws back', k: 'len', b: [0, 1], x: [0, 3], d: 0.9}, // the withdraw's: how far the body goes back into its shell
       shade: {label: 'countershaded', k: 'b', d: false},
       soft: {label: 'soft (no contact)', k: 'b', d: (F, p) => p.style === 'net' || p.style === 'hang' || p.style === 'lines'},
       web: {label: 'webbed', k: 'b', d: (F, p) => p.style === 'net'},
@@ -2653,6 +2780,7 @@ const PARTS = {
       if (p.h !== 1) o.h = p.h;
       if (p.shade) o.c2 = ctx.pal.belly;
       if (p.soft) o.soft = true;
+      if (p.cut === 'flat') o.flatIn = {pal: ctx.pal, hooks: p.hooks, far: !!ctx.far};
       if (p.web) o.web = {c: palk(ctx.pal, 'web', 'belly', 'top'), spread: p.wsp};
       const col = palk(ctx.pal, p.col, 'arm', 'flesh', 'top'),
         rig = armRing(ctx.g, p.n, p.z, p.R, p.len, p.w, col, p.segs, p.curve, o),
@@ -2674,10 +2802,19 @@ const PARTS = {
           const k = smooth(p.k0, p.k1, spd);
           ringPose(rig, lerp(p.s0, p.s1, k), lerp(p.a0, p.a1, k), ck(t, spd));
         };
-      else if (st0 === 'withdraw')
+      else if (st0 === 'withdraw' && plan && plan.some(e => e.shut)) { // v11.511: an arm with a place of its own when it is drawn in (at a threat too: st.soft) and one at its work
+        const sh = easer(6), wk = easer(5), at = rig.chains.map((c, i) => {const e = plan[i] || {}, r = [c.sp0, c.curl]; return [r, e.work || r, e.shut || r];});
+        anim = (t, spd, st, B) => {
+          const k = sh(t, st.withdrawn || st.soft ? 1 : 0), w = wk(t, st.strike > 0.05 ? 1 : 0);
+          B.soft.position.z = -p.draw * k;
+          rig.zoff = B.soft.position.z;
+          for (let i = 0; i < at.length; i++) {const a = at[i], c = rig.chains[i]; c.sp0 = lerp(lerp(a[0][0], a[1][0], w), a[2][0], k); c.curl = lerp(lerp(a[0][1], a[1][1], w), a[2][1], k);}
+          ringPose(rig, p.s0, lerp(p.a0, 0.01, k), ck(t, spd));
+        };
+      } else if (st0 === 'withdraw')
         anim = (t, spd, st, B) => {
           const wd = !!st.withdrawn;
-          B.soft.position.z = lerp(B.soft.position.z, wd ? -0.9 : 0, 0.12);
+          B.soft.position.z = lerp(B.soft.position.z, wd ? -p.draw : 0, 0.12);
           rig.zoff = B.soft.position.z;
           ringPose(rig, wd ? -0.25 : p.s0, wd ? 0.02 : p.a0, ck(t, spd));
         };
@@ -2725,7 +2862,9 @@ const PARTS = {
   shell: {
     reg:{
       coil:{clades:['ringmouths'],params:['n','R0','R1','cy','cz','k','carry','spines']},
-      cone:{clades:['ringmouths'],params:['L','z0','y','r0','segs','turns']}
+      cone:{clades:['ringmouths'],params:['L','z0','y','r0','segs','turns']},
+      wound:{clades:['ringmouths'],light:true,params:['L','z0','y','r0','r1','swell','segs','pitch','pitch1','ridge','lean','line','twist','cork','brow']}, // v11.511: a cone with one ridge wound round it (creatures_builders.js WOUND); light: it has a light form for the far bake
+      keels:{clades:['ringmouths'],cores:['keeled'],light:true,params:['high','rim','bars']} // v11.511: three ribs of bone along the body, and a rim round the back of the head or none (creatures_builders.js KEEL)
     },
     cost: 5,
     params: {
@@ -2741,7 +2880,23 @@ const PARTS = {
       L: {label: 'length', k: 'len', b: [3, 10], x: [1, 20], d: 7.5},
       z0: {label: 'first z', k: 'z', b: [1, 5], x: [-4, 8], d: 3.4},
       r0: {label: 'front radius', k: 'len', b: [0.3, 1], x: [0.1, 2], d: 0.62},
-      segs: {label: 'segments', k: 'n', b: [5, 9], x: [3, 14], d: 7},
+      segs: {label: 'segments', k: 'n', b: [5, 9], x: [3, 14], d: 7}, // wound: the corners of one turn
+      // wound: the cone from r0 at its mouth to r1 at its point, swell how far its outline bulges behind the mouth and draws in before the point (0 straight); the ridge: how far it goes back in a
+      // turn, at the mouth and at the point, how high it stands over the cone there (of the cone's radius), lean how much steeper it is behind than ahead (0 alike, 1 undercut), line how dark the seam under it
+      // is; twist: how many corners the faces between two turns are wound; cork: how far the cone's own middle goes round with the ridge, of r0 (a horn's); brow: how far the rim stands forward at the top
+      r1: {label: 'point radius', k: 'len', b: [0.01, 0.2], x: [0.005, 0.6], d: (F, p) => p.r0 * 0.1},
+      swell: {label: 'swell', k: 'k', b: [0, 0.12], x: [-0.1, 0.2], d: 0.05},
+      pitch: {label: 'turn length, at the mouth', k: 'len', b: [0.4, 2.5], x: [0.1, 6], d: (F, p) => p.L * 0.35},
+      pitch1: {label: 'turn length, at the point', k: 'len', b: [0.15, 1.5], x: [0.05, 4], d: (F, p) => p.pitch * 0.42},
+      ridge: {label: 'ridge height', k: 'k', b: [0.1, 0.5], x: [0, 0.9], d: 0.3},
+      lean: {label: 'ridge lean', k: 'k', b: [0.4, 1], x: [0, 1], d: 0.95},
+      line: {label: 'dark line', k: 'k', b: [0.4, 1], x: [0, 1], d: 1},
+      twist: {label: 'faces twisted', k: 'n', b: [1, 4], x: [0, 8], d: 2},
+      cork: {label: 'corkscrew', k: 'k', b: [0, 0.4], x: [0, 1], d: 0},
+      brow: {label: 'rim forward at the top', k: 'len', b: [0, 0.2], x: [-0.5, 0.5], d: 0},
+      high: {label: 'rib height', k: 'k', b: [0.7, 2], x: [0.3, 4], d: 1.15}, // keels
+      rim: {label: 'rim', k: 'k', b: [0, 0.12], x: [0, 0.4], d: 0}, // keels: how far it stands out of the body, of the body's radius (0: none)
+      bars: {label: 'barred', k: 'b', d: false},
       turns: {label: 'helix turns', k: 'k', b: [2, 5], x: [0, 12], d: 3.5},
       y: {label: 'y (up)', k: 'len', b: [-0.5, 1], x: [-3, 3], d: 0} // the cone's height off the body's axis (v11.254: on the ortho's axis it was; on another body it is dragged up onto the back)
     },
@@ -2767,6 +2922,32 @@ const PARTS = {
           chambered: true,
           extent: [p.cz - p.R1 * 1.1, p.cz + p.R1 * 0.4],
           hit: [{a: [0, p.cy + 0.1, p.cz - 0.1], b: [0, p.cy + 0.55, p.cz - 0.1], r: p.R1 * 0.8}]
+        };
+      }
+      if (p.style === 'keels') {
+        const c = ctx.spec.core, K = KEEL, kz = c.L / K.L, kr = c.R / K.R;
+        if (!ctx.fp) {keelBones(S, pal, p, c, !!ctx.far); ctx.g.add(new THREE.Mesh(merge(S), MAT));}
+        let vol = p.rim > 0 ? TAU * c.R * 0.9 * c.R * p.rim * 0.05 * kz : 0;
+        for (let i = 1; i < K.rib.length; i++) {const a = K.rib[i - 1], b = K.rib[i]; vol += 3 * (a[0] - b[0]) * kz * ((a[2] * a[3] + b[2] * b[3]) / 2) * kr * kr * 0.8;}
+        return {mass: vol * GRAMMAR.ringmouths.shell, area: 3 * 0.022 * kr * p.high * 0.036 * kr, extent: [K.rib[K.rib.length - 1][0] * kz, K.rib[0][0] * kz]};
+      }
+      if (p.style === 'wound') {
+        // a body that draws itself in leaves its shell where it is: the shell then is a mesh of its own (the coil's way); else it is the body's
+        const own = ctx.spec && ctx.spec.parts.some(q => q.kind === 'arms' && q.style === 'withdraw');
+        if (!ctx.fp) {
+          woundShell(own ? S : ctx.P, pal, p, !!ctx.far);
+          if (own) ctx.g.add(new THREE.Mesh(merge(S), MAT));
+        }
+        const W = woundForm(p), n = 16, at = u => p.z0 - p.L * u, cap = (a, b) => ({a: [0, p.y, at(b)], b: [0, p.y, at(a)], r: W.r(at((a + b) / 2)) * (1 + p.ridge * 0.5)});
+        let vol = 0;
+        for (let i = 0; i < n; i++) vol += Math.PI * Math.pow(W.r(at((i + 0.5) / n)), 2) * (p.L / n);
+        return {
+          mass: vol * 0.6 * GRAMMAR.ringmouths.shell,
+          area: 0,
+          chambered: true,
+          streamline: 0.6,
+          extent: [p.z0 - p.L, p.z0],
+          hit: [cap(0, 0.45), cap(0.45, 0.95)]
         };
       }
       // the cone: cylinders tapering back from z0, the bands wound as a helix (buildOrtho)
@@ -3276,7 +3457,8 @@ const PARTS = {
   comb: {
     reg:{
       rake:{clades:['hingeshells'],params:['n','y','z','w','len','snap','sieve']},
-      teeth:{clades:['hingeshells'],params:['n','x','y','z','w','len','stag','rake','sieve']}
+      teeth:{clades:['hingeshells'],params:['n','x','y','z','w','len','stag','rake','sieve']},
+      hoes:{clades:['hingeshells'],cores:['plated'],params:['y','z','len']} // v11.511: two broad scrapers on short arms before the mouth (the scuttle's); len: their size
     },
     cost: 1,
     params: {
@@ -3285,13 +3467,14 @@ const PARTS = {
       y: {label: 'y (up)', k: 'len', b: [-0.2, 0.2], x: [-1, 1], d: (F, p) => (F.hy || 0) + (p.style === 'teeth' ? -F.ht * 1.2 : F.ht * 0.35)},
       z: {label: 'z (fore–aft)', k: 'z', b: [-1, 1.5], x: [-4, 4], d: (F, p) => (p.style === 'teeth' ? F.zh : F.zf)},
       w: {label: 'width', k: 'len', b: [0.005, 0.4], x: [0.002, 1], d: (F, p) => (p.style === 'teeth' ? F.H.w * 0.02 : F.H.w * 0.55)},
-      len: {label: 'length', k: 'len', b: [0.02, 0.3], x: [0.005, 1], d: (F, p) => (p.style === 'teeth' ? F.H.h * 0.6 : F.H.l * 0.35)},
+      len: {label: 'length', k: 'len', b: (F, p) => (p.style === 'hoes' ? [0.4, 1.2] : [0.02, 0.3]), x: [0.005, 1.5], d: (F, p) => (p.style === 'hoes' ? F.L * 0.57 : p.style === 'teeth' ? F.H.h * 0.6 : F.H.l * 0.35)},
       stag: {label: 'stagger', k: 'len', b: [0, 0.05], x: [0, 0.3], d: F => F.H.l * 0.03},
       rake: {label: 'rake', unit: '°', k: 'k', b: [0, 30], x: [-60, 60], d: 14},
       snap: {label: 'snap to the body', k: 'b', d: false},
       sieve: {label: 'sieves the water', k: 'b', d: false} // v11.85 (PLANKTON §11): a comb held into the current is a filter feeder's sieve (the ram); off, the hingeshells' mouth combs rake the floor or comb a wound (the tread, the cinder, the lash) and feed no stomach from a swarm
     },
     build: (ctx, p) => {
+      if (ctx.F.plates) return platedComb(ctx, p);
       let y = p.y;
       if (p.snap && ctx.top) {
         const t = ctx.top(0, p.z);
@@ -3319,7 +3502,7 @@ const PARTS = {
       // v11.25: the fan's blades placed (w across, l along, at ±x stepping dx out, y stepping dy up, from z stepping dz back); the
       // abdomen (the flicker): n curling segments from (0,y,z), seg long, w0 wide shrinking dw, curl per segment, a fan of three at
       // the end; sways amp on the beat and snaps under by flick on the strike
-      w: {label: 'width', k: 'len', b: [0.1, 1], x: [0.02, 3], d: F => F.w1 * 1.2},
+      w: {label: 'width', k: 'len', b: [0.05, 1], x: [0.02, 3], d: F => F.w1 * 1.2},
       l: {label: 'plate length', k: 'len', b: [0.05, 0.5], x: [0.01, 2], d: F => F.w1 * 0.55},
       x: {label: 'x (out)', k: 'len', b: [0, 0.5], x: [0, 2], d: F => F.w1 * 0.7},
       dx: {label: 'step out', k: 'len', b: [0, 0.2], x: [0, 1], d: 0.2},
@@ -3342,9 +3525,10 @@ const PARTS = {
       sz: {label: 'z (fore–aft)', k: 'z', b: [-2, 0], x: [-6, 2], d: F => F.z1 - F.LT * 0.17},
       pz: {label: 'z (fore–aft)', k: 'z', b: [-2, 0], x: [-6, 2], d: F => F.z1 - F.w1 * 0.4},
       ph: {label: 'plate height', k: 'len', b: [0.05, 0.3], x: [0.01, 0.8], d: F => F.h1 * 2.2},
-      pl: {label: 'plate length', k: 'len', b: [0.02, 0.2], x: [0.005, 0.6], d: F => F.w1 * 0.9}
+      pl: {label: 'plate length', k: 'len', b: [0.02, 0.25], x: [0.005, 0.6], d: F => F.w1 * 0.9}
     },
     build: (ctx, p) => {
+      if (ctx.F.plates) return p.style === 'abdomen' ? platedAbdomen(ctx, p) : platedTail(ctx, p);
       const P = ctx.P,
         pal = ctx.pal,
         F = ctx.F,
@@ -3409,12 +3593,16 @@ const PARTS = {
       hang:{clades:['hingeshells'],params:['n','x','y','z','dz','kx','ky','kz','fx','fy','fz','kzk','fzk','wl','hook','wob','swing','drop']},
       rock:{clades:['hingeshells'],params:['n','x','y','z','dz','ll','wl','th','splay','yaw','amp','k0','sk']},
       march:{clades:['hingeshells'],params:['n','z','dz','kx','ky','fx','floor','inset','wl','amp','k0','sk','lift','step','side']},
-      swim:{clades:['hingeshells'],params:['n','x','y','z','dz','ll','wl','th','splay']}
+      swim:{clades:['hingeshells'],params:['n','x','y','z','dz','ll','wl','th','splay']},
+      tread:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','hy','kx','ky','fx','fan','floor','wl','stride','lift','duty','pace','step','side']}, // v11.511: a pair to a plate, thigh and shin, each foot on the ground while the body goes over it (plated.js)
+      small:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','kx','ky','fx','fy','wl']}, // v11.511: a few short ones a swimmer holds in under its plates
+      pace:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','hy','kx','ky','fx','fan','floor','wl','stride','lift','duty','pace']}, // v11.511: short ones under a low body, in two sets that stand and step in turn, each moved as one piece
+      grip:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','hy','kx','ky','fx','fan','floor','up','wl','hook','wob']} // v11.511: the hook's: spread on the rock it lies against, hung up over it in the open, thrown forward to catch
     },
     cost: 3,
     paired: true,
     params: {
-      n: {label: 'pairs', k: 'n', b: [1, 8], x: [1, 12], d: (F, p) => (p.style === 'march' ? 7 : p.style === 'walk' || p.style === 'swim' || p.style === 'placed' ? 4 : p.style === 'hang' || p.style === 'rock' ? 3 : 2)},
+      n: {label: 'pairs', k: 'n', b: (F, p) => (p.style === 'tread' ? [4, 14] : [1, 8]), x: [1, 16], d: (F, p) => (p.style === 'march' ? 7 : p.style === 'pace' || p.style === 'walk' || p.style === 'swim' || p.style === 'placed' ? 4 : p.style === 'hang' || p.style === 'rock' || p.style === 'grip' ? 3 : 2)},
       z: {label: 'z (fore–aft)', k: 'z', b: [-1.2, 1], x: [-4, 4], d: (F, p) => (p.style === 'rear' ? F.z1 + 0.6 : F.z0 - F.LT * 0.15)},
       dz: {label: 'spacing', k: 'len', b: [-0.4, 0.4], x: [-2, 2], d: (F, p) => (p.style === 'rear' ? 0.8 : -F.LT * 0.2)},
       len: {label: 'length', k: 'k', b: [0.5, 2], x: [0.2, 4], d: 1},
@@ -3423,14 +3611,14 @@ const PARTS = {
       ll: {label: 'paddle length', k: 'len', b: [0.02, 0.5], x: [0.005, 2], d: F => F.w0 * 0.5},
       x: {label: 'x (out)', k: 'len', b: [0, 0.5], x: [0, 2], d: F => F.w0 * 0.45},
       y: {label: 'y (up)', k: 'len', b: [-0.5, 0.3], x: [-2, 2], d: F => (F.cy || 0) - F.h0 * 0.4},
-      kx: {label: 'knee out', k: 'len', b: [0, 1.5], x: [-2, 3], d: F => F.w0 * 0.5},
-      ky: {label: 'knee up', k: 'len', b: [-0.3, 0.6], x: [-2, 3], d: F => F.h0 * 0.3},
+      kx: {label: 'knee out', k: 'len', b: [-0.1, 1.5], x: [-2, 3], d: F => F.w0 * 0.5},
+      ky: {label: 'knee up', k: 'len', b: [-0.3, 0.8], x: [-2, 3], d: F => F.h0 * 0.3},
       kz: {label: 'knee fore', k: 'len', b: [-0.3, 0.3], x: [-2, 2], d: 0},
       fx: {label: 'foot out', k: 'len', b: [0, 2], x: [-2, 4], d: F => F.w0 * 0.8},
       fy: {label: 'foot up', k: 'len', b: [-1, 0.6], x: [-4, 3], d: F => -F.h0 * 0.6},
       fz: {label: 'foot fore', k: 'len', b: [-0.3, 0.3], x: [-2, 2], d: 0},
       hook: {label: 'hook', k: 'len', b: [0, 0.2], x: [0, 1], d: 0},
-      fan: {label: 'fan', k: 'len', b: [0, 0.6], x: [-1, 1], d: 0},
+      fan: {label: 'fan', k: 'len', b: [0, 1.4], x: [-2, 2], d: 0},
       kf: {label: 'knee fan', k: 'k', b: [0, 2], x: [-4, 4], d: 0},
       ff: {label: 'foot fan', k: 'k', b: [0, 3], x: [-6, 6], d: 0},
       kzk: {label: 'knee fan by z', k: 'k', b: [0, 0.2], x: [-1, 1], d: 0},
@@ -3439,9 +3627,9 @@ const PARTS = {
       amp: {label: 'amplitude', k: 'k', b: [0, 0.5], x: [0, 1.5], d: (F, p) => (p.style === 'rock' ? 0.3 : p.style === 'march' ? 0.26 : 0.22)},
       k0: {label: 'from speed', k: 'k', b: [0, 0.5], x: [0, 1], d: (F, p) => (p.style === 'rock' ? 0.2 : p.style === 'march' ? 0.15 : 0.1)},
       sk: {label: 'speed gain', k: 'k', b: [0.2, 1], x: [0, 3], d: (F, p) => (p.style === 'rock' ? 0.6 : p.style === 'march' ? 0.7 : 0.8)},
-      lift: {label: 'lift', k: 'len', b: [0, 0.1], x: [0, 0.5], d: F => F.h0 * 0.07},
-      step: {label: 'step phase', k: 'k', b: [0.3, 1.5], x: [0, 3.2], d: 0.9},
-      side: {label: 'side phase', k: 'k', b: [0, 1.5], x: [0, 3.2], d: 0.45},
+      lift: {label: 'lift', k: 'len', b: [0, 0.22], x: [0, 0.5], d: F => F.h0 * 0.07},
+      step: {label: 'step phase', k: 'k', b: [0.3, 3.1], x: [0, 3.2], d: 0.9},
+      side: {label: 'side phase', k: 'k', b: [0, 3.2], x: [0, 3.2], d: 0.45},
       inset: {label: 'inset', k: 'len', b: [0, 0.3], x: [-1, 1], d: F => F.w0 * 0.1},
       floor: {label: 'the floor', k: 'len', b: [-1.5, 0], x: [-4, 0], d: F => (F.cy || 0) - F.h0 * 1.4},
       th: {label: 'thickness', k: 'len', b: [0.005, 0.1], x: [0.002, 0.5], d: F => F.h0 * 0.06},
@@ -3449,9 +3637,21 @@ const PARTS = {
       yaw: {label: 'yaw', unit: '°', k: 'k', b: [0, 30], x: [-60, 60], d: 8.6},
       swing: {label: 'swing on the tell', k: 'k', b: [0, 1], x: [0, 2], d: 0.35},
       drop: {label: 'drop on the strike', k: 'k', b: [0.5, 2.5], x: [0, 3.2], d: 1.7},
-      wob: {label: 'wobble', k: 'k', b: [0, 0.2], x: [0, 0.5], d: 0.06}
+      wob: {label: 'wobble', k: 'k', b: [0, 0.2], x: [0, 0.5], d: 0.06},
+      f: {label: 'round', unit: '°', k: 'k', b: [92, 125], x: [60, 170], d: 116},
+      tuck: {label: 'tucked in', k: 'len', b: [0, 0.06], x: [0, 0.2], d: F => (F.plates ? F.plates.s * 0.14 : 0)},
+      up: {label: 'foot up, hanging', k: 'len', b: [0.05, 0.6], x: [0, 3], d: F => F.h0 * 2},
+      hy: {label: 'hip up', k: 'len', b: [-0.03, 0.05], x: [-0.3, 0.3], d: F => F.h0 * 0.04},
+      stride: {label: 'stride', k: 'len', b: [0.02, 0.8], x: [0, 1], d: (F, p) => Math.abs(p.dz || 0.5) * 0.9},
+      duty: {label: 'share of it down', k: 'k', b: [0.5, 0.8], x: [0.3, 0.95], d: 0.66},
+      pace: {label: 'full steps from', unit: 'm/s', k: 'k', b: [0.1, 1], x: [0.01, 4], d: 0.5}
     },
     build: (ctx, p) => {
+      if (p.style === 'tread') return platedLegs(ctx, p);
+      if (p.style === 'small') return platedStubs(ctx, p);
+      if (p.style === 'pace') return platedPace(ctx, p);
+      if (p.style === 'grip') return platedGrip(ctx, p);
+      if (p.style === 'swim' && ctx.F.plates) return platedSwim(ctx, p);
       const F = ctx.F,
         pal = ctx.pal,
         S = p.style,
@@ -3637,11 +3837,13 @@ const PARTS = {
       small:{clades:['hingeshells'],params:['fa','fb','fw','fy','ft','o0','o1','tc','sc','tk','sk']},
       hood:{clades:['hingeshells'],params:['kw','kl','kh','lift','o0','o1','tc','sc','tk','sk']},
       placed:{clades:['hingeshells'],params:['z0','z1','w','y','th','o0','o1','tc','sc','tk','sk']},
-      clam:{clades:['hingeshells'],params:['R','sx','sy','sz','y','ox','oy','o0','o1','tc','sc','tk','sk']}
+      clam:{clades:['hingeshells'],params:['R','sx','sy','sz','y','ox','oy','o0','o1','tc','sc','tk','sk']},
+      leaves:{clades:['hingeshells'],cores:['plated'],params:['n','R','z0','o0','o1','tc','sc','tk','sk']} // v11.511: the scuttle's (plated.js platedLeaves)
     },
     cost: 3,
     paired: true,
     params: {
+      n: {label: 'leaves', k: 'n', b: [6, 12], x: [4, 16], d: 8}, // as many again, smaller, in their gaps
       // back and small (v11.70.1: they had only the opening): in fractions of the body, so they follow it when the core changes — placed is the
       // same pair in metres, and stays where it is put. fa the front edge back from the body's front, fb the back edge (back: forward from the
       // tail; small: back from the front), fw the width of the body's, fy the height and ft the thickness of its height. hood: kw, kl, kh the
@@ -3666,9 +3868,9 @@ const PARTS = {
       sz: {label: 'stretch', k: 'k', b: [1, 2], x: [0.5, 4], d: 1.5},
       ox: {label: 'valve out', k: 'len', b: [0, 0.5], x: [0, 1], d: F => F.Rmax * 0.7},
       oy: {label: 'valve down', k: 'len', b: [-1, 0], x: [-2, 1], d: F => -F.Rmax * 1.25},
-      o0: {label: 'open at rest', k: 'k', b: [0, 0.6], x: [0, 1.2], d: (F, p) => (p.style === 'clam' ? 0.16 : 0.15)},
-      o1: {label: 'open by speed', k: 'k', b: [0, 0.5], x: [0, 1], d: (F, p) => (p.style === 'clam' ? 0 : 0.25)},
-      tc: {label: 'shut on the tell', k: 'k', b: [0, 1], x: [0, 1], d: (F, p) => (p.style === 'clam' ? 0 : 1)},
+      o0: {label: 'open at rest', k: 'k', b: (F, p) => (p.style === 'leaves' ? [0.8, 1] : [0, 0.6]), x: [0, 1.2], d: (F, p) => (p.style === 'leaves' ? 0.95 : p.style === 'clam' ? 0.16 : 0.15)},
+      o1: {label: 'open by speed', k: 'k', b: [0, 0.5], x: [0, 1], d: (F, p) => (p.style === 'leaves' ? 0.05 : p.style === 'clam' ? 0 : 0.25)},
+      tc: {label: 'shut on the tell', k: 'k', b: [0, 1], x: [0, 1], d: (F, p) => (p.style === 'clam' || p.style === 'leaves' ? 0 : 1)},
       sc: {label: 'shut on the strike', k: 'k', b: [0, 1], x: [0, 1], d: (F, p) => (p.style === 'clam' ? 1 : 0)},
       tk: {label: 'open on the tell', k: 'k', b: [0, 0.5], x: [0, 1], d: 0},
       sk: {label: 'open on the strike', k: 'k', b: [0, 0.5], x: [0, 1], d: 0}
@@ -3681,6 +3883,7 @@ const PARTS = {
           y = (F.hy || 0) + F.ht * 0.9 + H.h * (0.1 + p.kh * 0.5);
         return {top: (x, z) => (Math.abs(x) <= H.w * (p.kw * 0.5) && z >= zc - hl && z <= zc + hl ? y : null)};
       }
+      if (p.style === 'leaves') return {};
       if (p.style === 'clam') return {top: (x, z) => (Math.abs(x) <= p.R * p.sx * 2 && Math.abs(z) <= p.R * p.sz ? p.y : null)};
       const pl = p.style === 'placed',
         wv = pl ? p.w : F.w0 * p.fw,
@@ -3702,7 +3905,10 @@ const PARTS = {
         cy = F.cy || 0,
         V = p.style;
       let vv;
-      if (V === 'hood') {
+      if (V === 'leaves') {
+        const ease = easer(4), q = platedLeaves(ctx, p); // drawn down and lifted over a quarter of a second
+        vv = {set: (k, t, B) => q.set(ease(t, k), B && B.body)}; // and the soft body under them draws itself in
+      } else if (V === 'hood') {
         const Hd = new THREE.Group();
         Hd.position.set(0, (F.hy || 0) + ht * 0.9, zh - H.l * 0.3);
         g.add(Hd);
@@ -3751,14 +3957,14 @@ const PARTS = {
           }
       }
       return {
-        anim: (t, spd, st) => {
+        anim: (t, spd, st, B) => {
           const tell = st.tell || 0,
             strike = st.strike || 0;
           const br = spd < VALVE.still ? VALVE.lift * (0.5 + 0.5 * Math.sin(TAU * t / VALVE.p)) : 0; // v11.232: at rest the valves breathe — lifted and lowered over VALVE.p s (t is the creature's own clock, t0 on: out of step with its neighbours)
-          vv.set(st.soft ? 0 : (p.o0 + br + p.o1 * Math.min(1, spd * 0.5)) * (1 - p.tc * tell - p.sc * strike) + p.tk * tell + p.sk * strike); // st.soft (v11.66): clamped shut through the moult — the soft body hides inside (PLANET); v11.232: at a threat (a freezer) and in the moult's last hour too
+          vv.set(st.soft ? 0 : (p.o0 + br + p.o1 * Math.min(1, spd * 0.5)) * (1 - p.tc * tell - p.sc * strike) + p.tk * tell + p.sk * strike, t, B); // st.soft (v11.66): clamped shut through the moult — the soft body hides inside (PLANET); v11.232: at a threat (a freezer) and in the moult's last hour too
         },
         armour: V === 'small' ? 0.2 : V === 'clam' ? 0.1 : 0.4,
-        mass: V === 'clam' ? p.R * p.R * p.R * 0.4 : F.w0 * F.h0 * 0.1 * (V === 'hood' ? H.l : V === 'placed' ? p.z0 - p.z1 : L) * 1.2,
+        mass: V === 'leaves' ? p.R * p.R * p.R * 0.16 : V === 'clam' ? p.R * p.R * p.R * 0.4 : F.w0 * F.h0 * 0.1 * (V === 'hood' ? H.l : V === 'placed' ? p.z0 - p.z1 : L) * 1.2,
         area: F.w0 * F.h0 * 0.2
       };
     }
@@ -3769,12 +3975,23 @@ const PARTS = {
     reg:{
       sides:{clades:['hingeshells']},
       vertical:{clades:['hingeshells']},
-      rear:{clades:['hingeshells']}
+      rear:{clades:['hingeshells']},
+      oars:{clades:['hingeshells'],cores:['plated'],params:['np','z0','z1','f','tuck','ox','oy','oz','len','w','amp','lag','side','crest','cl','cw']} // v11.511: a row of hard paddles from under the plates' hems (plated.js)
     },
     cost: 4,
     paired: true,
     params: {
-      np: {label: 'flaps a side', k: 'n', b: [5, 13], x: [3, 20], d: 9},
+      f: {label: 'round', unit: '°', k: 'k', b: [100, 125], x: [60, 170], d: 112}, // oars: where the row is, degrees round from the back
+      tuck: {label: 'tucked in', k: 'len', b: [0, 0.03], x: [0, 0.2], d: F => (F.plates ? F.plates.s * 0.1 : 0)},
+      ox: {label: 'out', k: 'k', b: [0, 1], x: [-1, 1], d: 0.52},
+      oy: {label: 'down', k: 'k', b: [0, 1], x: [-1, 1], d: 0.85},
+      oz: {label: 'back', k: 'k', b: [0, 1], x: [-1, 2], d: 0.45},
+      lag: {label: 'lag along it', unit: 'rad', k: 'k', b: [0.5, 1.5], x: [0, 3.2], d: 1.05},
+      side: {label: 'lag of a side', unit: 'rad', k: 'k', b: [0, 1.6], x: [0, 3.2], d: 0},
+      crest: {label: 'fins on the back', k: 'n', b: [0, 10], x: [0, 16], d: 0},
+      cl: {label: 'their length', k: 'len', b: [0.03, 0.2], x: [0.01, 0.5], d: F => F.h0 * 0.5},
+      cw: {label: 'their width', k: 'len', b: [0.01, 0.1], x: [0.005, 0.3], d: F => F.h0 * 0.24},
+      np: {label: 'flaps a side', k: 'n', b: [4, 13], x: [3, 20], d: 9},
       z0: {label: 'first z', k: 'z', b: [-1, 2], x: [-4, 6], d: (F, p) => (p.style === 'rear' ? F.z0 - F.LT * 0.45 : F.z0 - F.LT * 0.05)},
       z1: {label: 'last z', k: 'z', b: [-3, 0], x: [-8, 4], d: F => F.z1 + F.LT * 0.05},
       px: {label: 'pivot out', k: 'len', b: [0, 0.3], x: [0, 2], d: (F, p) => (p.style === 'vertical' ? F.h0 : F.w0) * 0.35},
@@ -3786,6 +4003,7 @@ const PARTS = {
       amp: {label: 'amplitude', k: 'k', b: [0.2, 0.7], x: [0, 1.2], d: 0.5}
     },
     build: (ctx, p) => {
+      if (p.style === 'oars') return platedOars(ctx, p);
       const g = ctx.g,
         pal = ctx.pal,
         F = ctx.F,
@@ -3817,9 +4035,9 @@ const PARTS = {
   },
   weapon: {
     reg:{
-      claws:{clades:['hingeshells']},
+      claws:{clades:['hingeshells'],params:['x','y','z','len','w','pitch','yaw','n','snap','blade','armLen','h']},
       spears:{clades:['hingeshells']},
-      fold:{clades:['hingeshells']},
+      fold:{clades:['hingeshells'],params:['x','y','z','len','w','pitch','yaw','n','snap','blade','armLen','h']},
       whips:{clades:['hingeshells']},
       ram:{clades:['hingeshells'],params:[]}, // no geometry and no numbers: the blow is the head's, its strength combat.js RAM's (v11.70.1: left bare — a reach control moved the ram's derived reach 4.6 → 8.1)
       combs:{clades:['hingeshells'],params:['x','y','z','n','seg','teeth','tl','len','w']}
@@ -3846,7 +4064,15 @@ const PARTS = {
       pitch: {label: 'pitch', unit: '°', k: 'k', b: [-60, 60], x: [-180, 180], d: 0},
       yaw: {label: 'yaw', unit: '°', k: 'k', b: [-60, 60], x: [-180, 180], d: 0},
       n: {label: 'count', k: 'n', b: [3, 8], x: [1, 14], d: 5},
-      snap: {label: 'snap to the body', k: 'b', d: false}
+      snap: {label: 'snap to the body', k: 'b', d: false},
+      // on a plated body (v11.511): the spears are two folding blades, each on two arms from (sx in, sy up, sz behind) its hinge, which is at x, y, z; h the arms' half width; the whips grow from a jointed limb (the same three) and are r thick at the root
+      blade: {label: 'blade', k: 'len', b: [0.1, 0.4], x: [0.02, 0.8], d: F => F.LT * 0.36},
+      armLen: {label: 'its arms', k: 'len', b: [0.08, 0.34], x: [0.02, 0.6], d: F => F.LT * 0.25},
+      h: {label: 'their thickness', k: 'len', b: [0.005, 0.03], x: [0.002, 0.1], d: F => F.LT * 0.024},
+      sx: {label: 'root in', k: 'len', b: [0, 0.1], x: [-0.5, 0.5], d: F => F.H.w * 0.2},
+      sy: {label: 'root up', k: 'len', b: [-0.05, 0.05], x: [-0.3, 0.3], d: 0},
+      sz: {label: 'root behind', k: 'len', b: [0, 0.25], x: [0, 0.6], d: F => F.LT * 0.19},
+      r: {label: 'thick at the root', k: 'len', b: [0.004, 0.03], x: [0.001, 0.1], d: F => F.LT * 0.0125}
     },
     build: (ctx, p) => {
       const g = ctx.g,
@@ -3872,7 +4098,8 @@ const PARTS = {
         g.add(R);
         return R;
       };
-      if (W === 'claws')
+      if (F.plates && (W === 'claws' || W === 'fold')) for (const sx of [1, -1]) {if (ctx.bf && !ctx.fp) arms.push(platedClaws(ctx, p, root(sx), sx));}
+      else if (W === 'claws')
         for (const sx of [1, -1]) {
           const U = new THREE.Group();
           root(sx).add(U);
@@ -3907,6 +4134,7 @@ const PARTS = {
           Lw.add(new THREE.Mesh(merge(LP), MAT));
           arms.push({A: U, B: Lw, sx: sx, kind: 'claw'});
         }
+      else if (W === 'spears' && F.plates) for (const sx of [1, -1]) {if (ctx.bf && !ctx.fp) arms.push(platedBlades(ctx, p, root(sx), sx));}
       else if (W === 'spears')
         for (const sx of [1, -1]) {
           const S = new THREE.Group();
@@ -3957,6 +4185,7 @@ const PARTS = {
           );
           arms.push({A: A, B: B, sx: sx, kind: 'fold'});
         }
+      else if (W === 'combs' && F.plates) combs = ctx.bf && !ctx.fp ? platedCombs(ctx, p, y) : null;
       else if (W === 'combs') {
         combs = [];
         const ns = Math.max(1, Math.round(p.n)),
@@ -3985,6 +4214,10 @@ const PARTS = {
           C.add(new THREE.Mesh(merge(CP), ctx.mat));
           combs.push({C: C, sx: sx});
         }
+      } else if (W === 'whips' && F.plates) {
+        const n = Math.max(3, Math.round(p.n)), R = Math.hypot(p.x, y), phi = Math.atan2(p.x, y), ws = Array.from({length: n}, (_, k) => 2 * p.r * Math.pow(1 - (k / n) * 0.97, 1.15));
+        whips = armRing(g, 2, p.z, R, p.seg * n * ln, 2 * p.r, pal.flap, n, 0.02, {ks: 70, damp: 9, cosMax: 0.5, seg: (w0, w1, l, k) => {const e = ctx.far ? PLT.pixel / ctx.s : 0.004; return pltWhip(pal, Math.max(w0, e), k === n - 1 ? e : Math.max(w1, e), l, k, !!ctx.far);}, plan: [{phi: -phi, sp: 0.2, ws: ws}, {phi: phi, sp: 0.2, ws: ws}]});
+        if (ctx.bf && !ctx.fp) for (const sx of [1, -1]) pltRoot(ctx, [sx * (p.x - p.sx), y + p.sy, p.z - p.sz], [sx * (p.x - p.sx * 0.2), y - p.r * 0.8, p.z - p.sz * 0.22], [sx * p.x, y, p.z], p.r * 1.2);
       } else if (W === 'whips')
         whips = armRing(g, 2, p.z, p.x, L * 0.7 * ln, H.w * 0.09 * wd, pal.top, 5, 0.02, {
           ks: 70,
@@ -3996,11 +4229,17 @@ const PARTS = {
             {phi: 1.9, sp: 0.2}
           ]
         });
+      let lt = -1;
+      const still = easer(1.5); // it lies on the ground, and its whips with it (v11.511)
       const anim = (t, spd, st) => {
         const tell = st.tell || 0,
-          strike = st.strike || 0;
+          strike = st.strike || 0,
+          go = lt < 0 ? 1 : 1 - Math.exp(-5 * clamp(t - lt, 0, 0.1));
+        lt = t;
         if (!st.limb) for (const a of arms) { // limb: weapons.js has the limbs, and turns them itself
-          if (a.kind === 'claw') {
+          if (a.kind === 'blade') platedCarry(a, go, spd, tell, strike, st.low > 0 || st.soft > 0);
+          else if (a.kind === 'hand') pltHands(a, W, tell, strike);
+          else if (a.kind === 'claw') {
             a.A.rotation.x = -0.6 * tell + 0.8 * strike;
             a.A.rotation.y = a.sx * (0.4 * tell - 0.25 * strike);
             a.B.rotation.x = -0.5 * tell + 1.1 * strike;
@@ -4010,7 +4249,7 @@ const PARTS = {
             a.B.rotation.y = -a.sx * 2.6 * strike;
           }
         }
-        if (whips) ringPose(whips, st.limb ? 0 : 0.35 - 0.2 * tell - 0.3 * strike, st.limb ? 0 : 0.08 * (1 - strike), t * 0.9); // a whip in weapons.js's hands: its chain has its own spread and bend (wpnTurn)
+        if (whips) ringPose(whips, st.limb ? 0 : 0.35 - 0.2 * tell - 0.3 * strike, st.limb ? 0 : 0.08 * (1 - strike) * (1 - still(t, st.low || 0)), t * 0.9); // a whip in weapons.js's hands: its chain has its own spread and bend (wpnTurn)
         // the combs (v11.80.1, the person on a hingeshell curving: "the top part of the hingeshell comb does not sway with the hingeshell"): rigid
         // geometry in a group, so it cannot lag the way a chain does — it is swung at its root instead by the body's own turn and acceleration
         // (COMB_LAG, st.turn and st.acc from fx.js bodyPose, eased there), on top of the slow sweep it always had. A pair of long frontal appendages
@@ -4026,9 +4265,9 @@ const PARTS = {
       };
       return {
         anim: anim,
-        limbs: arms.length ? {style: W, arms: arms} : W === 'ram' ? {style: W, arms: arms, face: [H.w / 2, F.hy || 0, H.h, F.nose]} : whips ? {style: W, arms: arms, rig: whips} : null, // what weapons.js strikes with: the nodes that turn, and through them the drawn pieces; a ram's is the head's own front, half its width, its middle, its height and how far forward; a whip's is its chains
+        limbs: arms.length ? {style: W, arms: arms, rest: !F.plates ? null : W === 'spears' ? [PLB.rest, 0, 0] : PLH[W].rest} : W === 'ram' ? {style: W, arms: arms, face: [H.w / 2, F.hy || 0, H.h, F.nose]} : whips ? {style: W, arms: arms, rig: whips} : null, // what weapons.js strikes with: the nodes that turn, and through them the drawn pieces; a ram's is the head's own front, half its width, its middle, its height and how far forward; a whip's is its chains
         rig: whips,
-        reach: (W === 'spears' ? L * 0.45 : W === 'whips' ? L * 0.7 : W === 'combs' ? p.seg * p.n * 0.8 : H.l * 1.6) * ln,
+        reach: (F.plates && (W === 'claws' || W === 'fold') ? p.armLen + p.blade + p.z - F.nose : F.plates && W === 'spears' ? p.blade + p.z - F.nose : F.plates && W === 'whips' ? p.seg * Math.round(p.n) + p.z - F.nose : W === 'spears' ? L * 0.45 : W === 'whips' ? L * 0.7 : W === 'combs' ? p.seg * p.n * 0.8 : H.l * 1.6) * ln,
         area: W === 'ram' ? 0 : H.w * H.l * 0.1 * wd,
         filter: W === 'combs' ? 2 * Math.max(1, Math.round(p.n)) * p.seg * ln * p.tl : 0 // v11.85 (PLANKTON §11): the two combs' sieve — n segments of seg with teeth tl long, the plane each sweeps
       };
@@ -4144,7 +4383,7 @@ function compile(spec, s, pal, opt) {
     rigs = [],
     hit = F.hit.slice(),
     hitOwn = hit.map(h => h.own ? spec.parts.findIndex(p => p.kind === h.own) : -1), // which part each hit capsule belongs to (−1: the core); the covering is read off it (v11.54, COMBAT.md §2)
-    soft = spec.core.kind === 'coilbody' ? new THREE.Group() : null;
+    soft = core.soft ? new THREE.Group() : null;
   // the shelled ringmouths carry the soft body in its own group so it can withdraw (buildCoil); the shell mesh is added first
   const built = [],
     nCore = P.length,
@@ -4193,6 +4432,7 @@ function compile(spec, s, pal, opt) {
     rigs.unshift(rig);
     body = rig.mesh;
   } else body = new THREE.Mesh(merge(split ? P.slice(0, nCore) : P), mat);
+  const onPlates = F.plates && !F.plates.stiff ? pltOf(split ? P.slice(0, nCore) : P, F.plates) : null; // a hingeshell's body is its plates, each stiff (v11.511, plated.js): which of them each corner goes with
   if (soft) {
     soft.add(body);
     bf.add(soft);
@@ -4269,6 +4509,7 @@ function compile(spec, s, pal, opt) {
     if (p.kind === 'weapon' && (p.style === 'claws' || p.style === 'spears' || p.style === 'fold' || p.style === 'whips')) grip = {kind: 'claws', at: [0, y, p.z + (r.reach || 0) * 0.5]};
     else if (p.kind === 'mouth' && !grip && p.style !== 'rasp' && p.style !== 'slit' && p.style !== 'peck')
       grip = {kind: cl === 'slowbloods' ? 'jaw' : cl === 'hingeshells' ? 'claws' : 'arms', at: [0, y, p.z + (p.style === 'plates' && p.where === 'probe' ? p.plen : 0)]};
+    if (F.plates && p.kind === 'mouth' && p.where === 'probe' && grip && grip.kind === 'claws' && grip.at[2] === p.z + p.plen) grip.at[1] = y - p.dip * p.plen; // at the hose's end, which hangs
   });
   if (grip && grip.kind === 'arms' && !rigs.length) grip.kind = 'jaw'; // a beak with no arms to hold with bites like a jaw
   // The edge and the coverings (v11.54, COMBAT.md §2 — pass 1 of injury as states): what this body cuts with, and what each of its hit
@@ -4277,7 +4518,7 @@ function compile(spec, s, pal, opt) {
   // (hold, cut, point, crush). A covering is by clade — ringmouths skin, slowbloods hide (plate under `plates`), hingeshells plate (shell under
   // the big valves), drifters skin — and a shell part's own capsule is shell. gape: the mouth's radius at the world scale, what it can take whole.
   let edge = null, gape = 0;
-  const hasPlates = spec.parts.some(p => p.kind === 'plates'), bigValves = spec.parts.some(p => p.kind === 'valves' && (p.style === 'back' || p.style === 'hood' || p.style === 'placed'));
+  const hasPlates = spec.parts.some(p => p.kind === 'plates'), bigValves = spec.parts.some(p => p.kind === 'valves' && (p.style === 'back' || p.style === 'hood' || p.style === 'placed' || p.style === 'leaves'));
   for (const p of spec.parts) {
     if (p.kind === 'weapon') { if (p.style === 'spears') edge = 'point'; else if (p.style === 'claws' || p.style === 'fold' || p.style === 'whips') edge = 'claws'; else if (p.style === 'ram') edge = 'ram'; }
     else if (p.kind === 'mouth' && !edge) { if (p.style === 'beak' || p.style === 'blades') edge = p.style; else if (p.style === 'rasp') edge = 'rasp'; else if (p.style === 'plates') edge = 'shred'; else if (p.style === 'tentacles' || p.style === 'hole' || p.style === 'wedges') edge = p.edge || 'hold'; }
@@ -4298,7 +4539,8 @@ function compile(spec, s, pal, opt) {
     if (isFinite(F.nose)) { if (o.a[2] + o.r > F.nose) o.a[2] = F.nose - o.r; if (o.b[2] + o.r > F.nose) o.b[2] = F.nose - o.r; }
     return o;
   });
-  return {g: g, anim: anim, rigs: rigs, hit: hitF, hitOwn: hitOwn, built: built, F: F, grip: grip, edge: edge, cover: cover, gape: gape * s, pat: pat, frame: bf, body: body, cut: cut, far: core.light ? () => farForm(spec, s, pal) : null}; // frame, body (v11.53): the secondary motion scales and rolls the frame (fx.js bodyPose)
+  if (onPlates) pltBody(F.plates, body, onPlates, hitF);
+  return {g: g, anim: anim, rigs: rigs, hit: hitF, hitOwn: hitOwn, built: built, F: F, grip: grip, edge: edge, cover: cover, gape: gape * s, pat: pat, frame: bf, body: body, cut: cut, tall: null, far: core.light || spec.parts.some(p => PARTS[p.kind] && PARTS[p.kind].reg[p.style] && PARTS[p.kind].reg[p.style].light) ? () => farForm(spec, s, pal) : null}; // frame, body (v11.53): the secondary motion scales and rolls the frame (fx.js bodyPose)
 }
 // The far bake (creatures_ai.js spawn) of a body whose core has a light form (core.light; v11.506): the same animal at rest, built once for it with fewer
 // faces — no eyes, no teeth, nothing of a hand's breadth (ctx.far: what each core and part leaves out is its own to say). Every other kind's bake is its near body whole.
@@ -4585,7 +4827,7 @@ function deriveBody(spec0) {
   if (jet) thrust += Math.pow(F.volume, 2 / 3) * DERIVE_K.jet * (F.jetK || 1); // the jet: the mantle's volume per pulse, and the pulse rate falling as 1/length (a sac pulses feebly: jetK)
   thrust *= s2;
   if (spec.waste > 0) thrust *= 1 - DERIVE_K.waste * Math.min(1, spec.waste); // v11.74: a wasting body (spec.waste 0..1, a live spec's: line.js) has burnt that share of its muscle
-  const SA = SPINE[spec.core.kind], fm = SA ? spineForm(SA.knots(spec.core), SA.axis || 'z') : null; // v11.247: the shape's drag
+  const SA = SPINE[spec.core.kind], fm = SA ? spineForm(SA.knots(spec.core), SA.axis || 'z', SA.free) : null; // v11.247: the shape's drag
   if (fm && fm.form !== 1) cd *= fm.form;
   const drag = Math.max(DERIVE_K.dragMin, area * cd + FF.drag * s2); // v11.262: the fins' own drag (finForces) beside the body's
   const mode = F.mode === 'sail' ? 'sail' : flaps ? 'flap' : tail ? 'undulate' : jet ? 'jet' : legs ? 'walk' : 'drift';
@@ -4820,11 +5062,12 @@ function coatTab(clade, base, tab) {
 // jaw) keep their lightness where the class darkens; eyes, mouths and claws never move (PAL_FIXED, as palVariant). coatClassAt reads the
 // class off the ground's height, the water's depth and the fields; creatures_ai.js spawn caches a geometry per kind and class.
 const COAT_CHEM_KEYS = {hingeshells: ['top', 'belly', 'flap', 'plate', 'leg', 'valve', 'rim', 'shell', 'comb', 'gut'], ringmouths: ['shell', 'band'], slowbloods: [], drifters: []}; // ringmouths (v11.225, VARIETY §5): the shell takes the water's chemistry (PLANET), the flesh is the blood's
+const hueNear = (a, b) => a - b > 180 ? a - 360 : a; // v11.511: a hue as the one the short way round from b: a violet grey (the hook's, 288) blended straight to rust's 14 came out green
 const COAT_CLASSES = {
-  rust: (c, k) => [lerp(c[0], 14, 0.6), lerp(c[1], 0.55, 0.5), c[2] * 0.95],
-  lime: (c, k) => [lerp(c[0], 40, 0.5), c[1] * 0.55, lerp(c[2], 0.72, 0.3)], // seen 15 Sep 2026 at 0.45/0.78/0.5: the hose in the forest read bleached, a soft one; toned to a cream cast
+  rust: (c, k) => [lerp(hueNear(c[0], 14), 14, 0.6), lerp(c[1], 0.55, 0.5), c[2] * 0.95],
+  lime: (c, k) => [lerp(hueNear(c[0], 40), 40, 0.5), c[1] * 0.55, lerp(c[2], 0.72, 0.3)], // seen 15 Sep 2026 at 0.45/0.78/0.5: the hose in the forest read bleached, a soft one; toned to a cream cast
   sulfide: (c, k) => [c[0], c[1] * 0.5, PAL_PALE[k] ? c[2] * 0.75 : c[2] * 0.5],
-  mn: (c, k) => [lerp(c[0], 30, 0.3), c[1] * 0.4, PAL_PALE[k] ? c[2] * 0.8 : c[2] * 0.6],
+  mn: (c, k) => [lerp(hueNear(c[0], 30), 30, 0.3), c[1] * 0.4, PAL_PALE[k] ? c[2] * 0.8 : c[2] * 0.6],
   d: (c, k) => [c[0], c[1] * 0.9, PAL_PALE[k] ? c[2] * 0.9 : c[2] * 0.78], // the young suffix: fresh basalt, darker
   soft: (c, k) => [c[0], c[1] * 0.35, lerp(c[2], 0.86, 0.7)],
   shed: (c, k) => [c[0], c[1] * 0.6, PAL_PALE[k] ? c[2] * 0.9 : lerp(c[2], 0.7, 0.35)]
@@ -5010,42 +5253,51 @@ const SPECS = {
     ],
     behaviour: {role: 'hunter'} // v11.230: the coil role struck (the great hunts)
   },
+  // the ortho (v11.511, drawn again): a cone twisted like a horn, one ridge wound round it, and the head standing in its mouth. Two long arms and two strong short ones, all with hooks, make its spear
+  // (orthos.js), and two small ones feed the mouth. 8.5 m over all, 3 t (11 m and 6.2 t to then)
   ortho: {
     id: 'ortho',
     clade: 'ringmouths',
-    size: 8,
-    s: 1,
+    size: 6.3,
+    s: 0.79,
     coat: 'ortho',
-    core: {kind: 'coilbody', R: 0.7, z: 3.55, sx: 1, sy: 0.92, sz: 0.75, beat: [2, 1]},
+    core: {kind: 'coilbody', R: 0.55, z: 3.76, sx: 1, sy: 0.96, sz: 1.38, snout: 0.355, dip: 0.155, beat: [2, 1]},
     parts: [
-      {kind: 'shell', style: 'cone', L: 7.5, z0: 3.4, r0: 0.62, segs: 7, turns: 3.5},
-      {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.62, r: 0.04, sy: 0.82, y0: 0},
-      {kind: 'eyes', style: 'cluster', n: 5, y: 0.4, z: 3.85, R: 0.3, r: 0.1},
-      {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
+      {kind: 'shell', style: 'wound', L: 7.75, z0: 3.42, r0: 0.605, r1: 0.06, swell: 0.03, segs: 9, pitch: 2.9, pitch1: 1.25, ridge: 0.38, lean: 0.96, line: 1, twist: 3, cork: 0.33, brow: 0.16},
+      {kind: 'eyes', style: 'collar', n: 4, z: 3.9, R: 0.53, r: 0.042, sy: 0.96, y0: 0},
+      {kind: 'eyes', style: 'brow', n: 5, arc: 40, z: 4.2, R: 0.46, r: 0.062, sy: 0.96, y0: 0},
+      {kind: 'mouth', style: 'blades'},
       {
         kind: 'arms',
         style: 'cone',
-        each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}],
-        n: 8,
-        z: 3.95,
-        R: 0.38,
-        len: 2.2,
-        w: 0.22,
+        cut: 'flat',
+        hooks: 4,
+        each: [{phi: -1.05, len: 1, w: 1, sp: 0.3, curl: 0.8, mirror: true}, {phi: -1.99, len: 0.46, w: 1.15, R: 1.7, z: 0.5, segs: 2, sp: 0.85, curl: 1.75, hooks: 3, mirror: true}],
+        n: 4,
+        z: 3.9,
+        R: 0.41,
+        len: 2.75,
+        w: 0.245,
         segs: 4,
-        curve: 0.03,
+        taper: 0.84,
+        h: 0.95,
+        curve: 0,
         ks: 60,
         damp: 9,
-        s0: 0.3,
-        s1: 0.1,
-        a0: 0.16,
-        a1: 0.08,
+        s0: 0.2,
+        s1: 0,
+        a0: 0.1,
+        a1: 0.05,
         k0: 0.9,
         k1: 1.5
-      }
+      },
+      {kind: 'limb', style: 'finger', x: 0.15, y: -0.25, z: 4.2, yaw: 24, pitch: -24, len: 0.42, w: 0.1, curl: 0.35}
     ],
     hit: [
-      {a: [0, 0, -3.6], b: [0, 0, 3.4], r: 0.5},
-      {a: [0, 0, 3.4], b: [0, 0, 4.1], r: 0.6}
+      {a: [0, 0, 1.3], b: [0, 0, 3.1], r: 0.68}, // the shell in three, each near the last one's width: with two, a claw landed on the thick one where the thin one was nearer
+      {a: [0, 0, -1.1], b: [0, 0, 1.3], r: 0.56, own: 'shell'},
+      {a: [0, 0, -4], b: [0, 0, -1.1], r: 0.36, own: 'shell'}, // the twisted half: over the cone's own, for the corkscrew
+      {a: [0, 0, 3.1], b: [0, 0, 4.1], r: 0.53}
     ],
     behaviour: {role: 'hunter'}
   },
@@ -5056,41 +5308,93 @@ const SPECS = {
   plumb: {
     id: 'plumb',
     clade: 'ringmouths',
-    size: 11,
-    s: 1.35,
+    size: 7.15,
+    s: 0.665,
     coat: 'plumb',
-    core: {kind: 'coilbody', R: 0.66, z: 3.55, sx: 1, sy: 0.95, sz: 0.8, beat: [2, 1]},
+    core: {kind: 'coilbody', R: 0.69, z: 3.95, sx: 1, sy: 1, sz: 1.62, snout: 0.32, beat: [2, 1]},
     parts: [
-      {kind: 'shell', style: 'cone', L: 9.5, z0: 3.35, r0: 0.6, segs: 9, turns: 5},
-      {kind: 'eyes', style: 'collar', n: 10, z: 3.75, R: 0.6, r: 0.037, sy: 0.82, y0: 0},
-      {kind: 'eyes', style: 'cluster', n: 5, y: 0.38, z: 3.85, R: 0.28, r: 0.0685},
-      {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
+      {kind: 'shell', style: 'wound', L: 12.3, z0: 3.67, r0: 0.76, r1: 0.06, swell: 0.07, segs: 7, pitch: 3, pitch1: 1.35, ridge: 0.25, lean: 0.92, line: 1, twist: 2},
+      {kind: 'eyes', style: 'collar', n: 6, z: 4.38, R: 0.62, r: 0.072, sy: 1, y0: 0}, // it hangs nose-down and has no top: six alike, evenly round
+      {kind: 'mouth', style: 'blades'},
       {
         kind: 'arms',
         style: 'cone',
-        each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}],
-        n: 8,
-        z: 3.95,
-        R: 0.36,
-        len: 3.6,
-        w: 0.18,
-        segs: 5,
-        curve: 0.04,
+        cut: 'flat',
+        hooks: 4,
+        each: [{phi: 3.1416, len: 1, sp: 0.1, curl: 0.42}, {phi: -1.05, len: 1, sp: 0.12, curl: 0.46, mirror: true}, {phi: 0, len: 0.16, w: 0.74, R: 0.82, z: 0.42, segs: 2, sp: 0.5, curl: 1.3, hooks: 0}, {phi: -2.09, len: 0.16, w: 0.74, R: 0.82, z: 0.42, segs: 2, sp: 0.5, curl: 1.3, hooks: 0, mirror: true}],
+        n: 6,
+        z: 4.3,
+        R: 0.52,
+        len: 6.3,
+        w: 0.33,
+        segs: 4,
+        taper: 0.76,
+        h: 0.9,
+        curve: 0,
         ks: 55,
         damp: 9,
-        s0: 0.22,
-        s1: 0.1,
-        a0: 0.2,
-        a1: 0.08,
+        s0: 0.1,
+        s1: 0,
+        a0: 0.08,
+        a1: 0.05,
         k0: 0.6,
         k1: 1.5
       }
     ],
     hit: [
-      {a: [0, 0, -5.6], b: [0, 0, 3.4], r: 0.48},
-      {a: [0, 0, 3.4], b: [0, 0, 4.1], r: 0.58}
+      {a: [0, 0, 0], b: [0, 0, 3.4], r: 0.77},
+      {a: [0, 0, -3.5], b: [0, 0, 0], r: 0.54, own: 'shell'},
+      {a: [0, 0, -8.2], b: [0, 0, -3.5], r: 0.27, own: 'shell'},
+      {a: [0, 0, 3.4], b: [0, 0, 4.4], r: 0.66}
     ],
     behaviour: {role: 'ambush'}
+  },
+  // the gleaner (v11.511; the person, 1 Jan 2027: "I love the shell and the cousin … both the plain and rimmed cousins, I think they could both work as variants including ones WITH the spikey arm pieces"): the arrow's small
+  // cousin, 1.4 m over all and 40 kg, a scavenger of the reefs: it lives on what others leave. A body between three ribs of bone; two arms that pick, two that hold on, folded back along it as it swims, and two small ones that
+  // feed the mouth. Its forms are the kind's own (VARIETY, forms): plain; with a rim round the back of the head; and that one with the two lower ribs run on into long clawed arms
+  gleaner: {
+    id: 'gleaner',
+    clade: 'ringmouths',
+    size: 0.67,
+    s: 0.95,
+    coat: 'gleaner',
+    core: {kind: 'keeled', L: 1.06, R: 0.172, three: 1, bands: 1, beat: [1.8, 0.8]},
+    parts: [
+      {kind: 'shell', style: 'keels', high: 1.15, rim: 0, bars: false},
+      {kind: 'eyes', style: 'collar', n: 4, z: 0.315, R: 0.114, r: 0.013, sy: 1, y0: -0.03},
+      {kind: 'eyes', style: 'brow', n: 4, arc: 64, z: 0.355, R: 0.094, r: 0.01, sy: 1, y0: -0.04},
+      {kind: 'mouth', style: 'blades'},
+      {
+        kind: 'arms',
+        style: 'withdraw',
+        cut: 'flat',
+        each: [
+          {phi: -1.98, len: 1, w: 1, sp: 1.15, curl: 2.1, pin: true, hand: 0.095, work: [0.55, 2], shut: [1.75, -1.3], mirror: true},
+          {phi: -2.58, len: 0.88, w: 0.92, R: 1.12, z: -0.027, segs: 3, sp: 1.9, curl: -1, pin: true, hand: 0.072, work: [0.9, 1.5], shut: [2, -1], mirror: true},
+          {phi: -2.8, len: 0.28, w: 0.33, R: 0.9, z: 0.083, segs: 2, sp: 0.5, curl: 3.4, pin: true, work: [0.2, 3.8], shut: [-0.1, 3.6], mirror: true}
+        ],
+        n: 6,
+        z: 0.312,
+        R: 0.1,
+        len: 0.32,
+        w: 0.078,
+        segs: 4,
+        taper: 0.81,
+        h: 0.88,
+        curve: 0,
+        ks: 60,
+        damp: 9,
+        cosMax: 0.2,
+        s0: 0.3,
+        a0: 0.07,
+        draw: 0.08
+      }
+    ],
+    hit: [
+      {a: [0, 0, -0.5], b: [0, 0, 0.08], r: 0.15},
+      {a: [0, 0, 0.08], b: [0, -0.02, 0.32], r: 0.12}
+    ],
+    behaviour: {role: 'graze'}
   },
   // the quill (v11.227; CLADES, The radiation — the person, 23–24 Nov 2026: a shallow plumb, "the smaller cone vertical ring mouth"): the plumb's line
   // grown small in the weed forest, hung head-down among the stalks it matches — a stalk among stalks (Earth: the shrimpfish and the trumpetfish,
@@ -5099,20 +5403,43 @@ const SPECS = {
   quill: {
     id: 'quill',
     clade: 'ringmouths',
-    size: 1.8,
-    s: 0.3,
+    size: 0.92,
+    s: 0.155,
     coat: 'quill',
-    core: {kind: 'coilbody', R: 0.66, z: 3.55, sx: 1, sy: 0.95, sz: 0.8, beat: [2, 1]},
+    core: {kind: 'coilbody', R: 0.53, z: 3.9, sx: 1, sy: 0.96, sz: 1.9, snout: 0.34, dip: 0.1, beat: [2, 1]},
     parts: [
-      {kind: 'shell', style: 'cone', L: 9.5, z0: 3.35, r0: 0.55, segs: 9, turns: 4},
-      {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.58, r: 0.043, sy: 0.82, y0: 0},
-      {kind: 'eyes', style: 'cluster', n: 3, y: 0.36, z: 3.85, R: 0.26, r: 0.09},
-      {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
-      {kind: 'arms', style: 'cone', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, z: 3.95, R: 0.34, len: 4.2, w: 0.2, segs: 5, curve: 0.04, ks: 55, damp: 9, s0: 0.18, s1: 0.08, a0: 0.2, a1: 0.08, k0: 0.6, k1: 1.5}
+      {kind: 'shell', style: 'wound', L: 10.4, z0: 3.6, r0: 0.61, r1: 0.05, swell: 0.08, segs: 6, pitch: 3.6, pitch1: 1.9, ridge: 0.17, lean: 0.95, line: 1, twist: 1},
+      {kind: 'eyes', style: 'collar', n: 6, z: 4.24, R: 0.48, r: 0.06, sy: 0.96, y0: 0},
+      {kind: 'mouth', style: 'blades'},
+      {
+        kind: 'arms',
+        style: 'cone',
+        cut: 'flat',
+        each: [{phi: -1.2, len: 1, sp: 0.1, curl: 0.34, mirror: true}, {phi: -2.3, len: 0.36, w: 0.9, segs: 2, sp: 0.4, curl: 0.9, mirror: true}],
+        n: 4,
+        z: 4.25,
+        R: 0.36,
+        len: 4.2,
+        w: 0.2,
+        segs: 4,
+        taper: 0.8,
+        h: 0.9,
+        curve: 0,
+        ks: 55,
+        damp: 9,
+        s0: 0.1,
+        s1: 0,
+        a0: 0.1,
+        a1: 0.06,
+        k0: 0.6,
+        k1: 1.5
+      }
     ],
     hit: [
-      {a: [0, 0, -5.6], b: [0, 0, 3.4], r: 0.46},
-      {a: [0, 0, 3.4], b: [0, 0, 4.1], r: 0.56}
+      {a: [0, 0, 0.1], b: [0, 0, 3.4], r: 0.6},
+      {a: [0, 0, -2.9], b: [0, 0, 0.1], r: 0.42, own: 'shell'},
+      {a: [0, 0, -6.4], b: [0, 0, -2.9], r: 0.2, own: 'shell'},
+      {a: [0, 0, 3.4], b: [0, 0, 4.3], r: 0.5}
     ],
     behaviour: {role: 'ambush'}
   },
@@ -5455,93 +5782,91 @@ const SPECS = {
     behaviour: {role: 'hunter'}
   },
   // the raptor family (v11.9.1): five looks of one hingeshell body
+  // v11.511 (the person, 1 January 2027, of four ways of plating it: "I enjoy A for everything except B for the tread"): the same animal on plates of its own, 8.5 m over all with its blades (12.6 m of boxes before)
   sickle: {
     id: 'sickle',
     clade: 'hingeshells',
-    size: 5,
+    size: 3.4,
     s: 1,
     coat: 'sickle',
-    core: {kind: 'trunk', L: 9.5, n: 8, w0: 1.5, w1: 0.6, h0: 2.0, h1: 0.8, hw: 1.8, hh: 1.8, hl: 1.9, beat: [1.6, 0.8]},
+    core: {kind: 'plated', form: 'shield', n: 9, z1: 1.72, z2: -3.3, edge: 1, cl: 0.35, bend: 18, beat: [1.6, 0.8], out: [[-3.4, 0.14, 0.15, 0.13, 0.13], [-2.7, 0.28, 0.29, 0.24, 0.11], [-1.9, 0.43, 0.44, 0.34, 0.08], [-0.9, 0.53, 0.62, 0.44, 0.05], [0.1, 0.64, 0.76, 0.52, 0.03], [1, 0.68, 0.82, 0.56, 0.02], [1.8, 0.66, 0.76, 0.52, 0.02], [2.5, 0.57, 0.58, 0.4, -0.01], [3.1, 0.36, 0.29, 0.22, -0.09], [3.45, 0.16, 0.1, 0.08, -0.12]]},
     parts: [
-      {kind: 'eyes', style: 'rim', size: 0.1025},
-      {kind: 'mouth', style: 'plates', where: 'front'},
-      {kind: 'comb', n: 5},
-      {kind: 'tailplate', style: 'plates'},
-      {kind: 'keel'},
-      {kind: 'valves', style: 'small'},
-      {kind: 'flaps', style: 'vertical', np: 9},
-      {kind: 'weapon', style: 'spears'}
+      {kind: 'eyes', style: 'side', n: 2, z: 2.98, dz: 0.26, f: 90, df: 5, size: 0.045, size2: 0.036},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -0.2, z: 3.02, R: 0.13, snap: false},
+      {kind: 'comb', n: 3, y: -0.1, z: 3.42, w: 0.036, len: 0.34},
+      {kind: 'tailplate', style: 'plates', pz: -3.12, ph: 0.36, pl: 1.15},
+      {kind: 'flaps', style: 'oars', np: 9, z0: 1.45, z1: -2.55, f: 114, tuck: 0.17, ox: 0.52, oy: 0.85, oz: 0.45, len: 1.12, w: 0.5, amp: 0.34, crest: 8, cl: 0.86, cw: 0.4},
+      {kind: 'weapon', style: 'spears', x: 0.5, y: -0.32, z: 3.5, blade: 1.75, armLen: 1.2, h: 0.115, sx: 0.26, sy: 0.02, sz: 0.9}
     ],
     behaviour: {role: 'hunter'}
   },
+  // v11.511: 4 m over all with its spine (6.5 m before). The shield is the whole front of it, its corners drawn back, and the claws are folded up under it
   hood: {
     id: 'hood',
     clade: 'hingeshells',
-    size: 2,
-    s: 0.42,
+    size: 1.25,
+    s: 1,
     coat: 'hood',
-    core: {kind: 'trunk', L: 8.5, n: 7, w0: 3.0, w1: 1.2, h0: 0.9, h1: 0.5, hw: 2.6, hh: 0.9, hl: 1.8, beat: [1.6, 0.8]},
+    core: {kind: 'plated', form: 'shield', n: 7, z1: 0.24, z2: -1.1, edge: 0.3, cl: 0.12, bend: 26, horn: 2.2, beat: [1.6, 0.8], out: [[-1.15, 0.1, 0.095, 0.08, 0.05], [-0.8, 0.19, 0.155, 0.125, 0.04], [-0.35, 0.29, 0.225, 0.17, 0.03], [0.05, 0.37, 0.3, 0.215, 0.03], [0.22, 0.4, 0.33, 0.23, 0.038], [0.25, 0.86, 0.43, 0.19, -0.03], [0.6, 0.9, 0.455, 0.205, -0.015], [1, 0.82, 0.38, 0.17, -0.03], [1.3, 0.58, 0.215, 0.1, -0.06], [1.48, 0.28, 0.07, 0.04, -0.09]]},
     parts: [
-      {kind: 'eyes', style: 'under', size: 0.095},
-      {kind: 'mouth', style: 'plates', where: 'under'},
-      {kind: 'tailplate', style: 'spine'},
-      {kind: 'legs'},
-      {kind: 'valves', style: 'hood'},
-      {kind: 'flaps', style: 'rear', np: 7},
-      {kind: 'weapon', style: 'claws'}
+      {kind: 'eyes', style: 'side', n: 2, z: 1, dz: 0.13, f: 62, df: 3, size: 0.02, size2: 0.016},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -0.155, z: 0.9, R: 0.06, snap: false},
+      {kind: 'tailplate', style: 'spine', sz: -1.18, sl: 1.33, sr: 0.1},
+      {kind: 'legs', style: 'small', n: 4, z: 0.7, dz: -0.2, f: 118, tuck: 0.03, kx: 0.2, ky: -0.06, fx: 0.26, fy: -0.24, wl: 0.022},
+      {kind: 'flaps', style: 'oars', np: 7, z0: 0, z1: -1, f: 108, tuck: 0.03, ox: 0.9, oy: 0.35, oz: 0.6, len: 0.52, w: 0.27, amp: 0.38},
+      {kind: 'weapon', style: 'claws', x: 0.17, y: -0.09, z: 1.18, armLen: 0.68, blade: 0.74, h: 0.05, n: 3}
     ],
     behaviour: {role: 'hunter'}
   },
+  // v11.511: 2.4 m over all (4.5 m before): a narrow body behind the mouth on its hose, and a fan for a tail
   hose: {
     id: 'hose',
     clade: 'hingeshells',
-    size: 1.5,
+    size: 0.8,
     s: 1,
     coat: 'hose',
-    core: {kind: 'trunk', L: 2.4, n: 7, w0: 0.9, w1: 0.35, h0: 0.36, h1: 0.2, hw: 0.8, hh: 0.36, hl: 0.6, beat: [1.6, 0.8]},
+    core: {kind: 'plated', form: 'shield', n: 8, z1: 0.14, z2: -0.72, edge: 0.14, cl: 0.05, bend: 30, beat: [1.6, 0.8], out: [[-0.76, 0.06, 0.05, 0.045, 0.03], [-0.55, 0.1, 0.08, 0.06, 0.025], [-0.2, 0.15, 0.115, 0.08, 0.015], [0.08, 0.17, 0.135, 0.09, 0.01], [0.26, 0.16, 0.125, 0.085, 0], [0.42, 0.11, 0.085, 0.06, -0.01], [0.54, 0.065, 0.045, 0.04, -0.015]]},
     parts: [
-      {kind: 'eyes', style: 'valve', vs: 0.04, vs2: 0.03},
-      {kind: 'mouth', style: 'plates', where: 'probe'},
-      {kind: 'tailplate', style: 'fan'},
-      {kind: 'valves', style: 'back'},
-      {kind: 'flaps', style: 'sides', np: 9},
-      {kind: 'weapon', style: 'fold'}
+      {kind: 'eyes', style: 'side', n: 1, z: 0.4, dz: 0.06, f: 80, df: 3, size: 0.013, size2: 0.01},
+      {kind: 'mouth', style: 'plates', where: 'probe', y: -0.02, z: 0.48, R: 0.045, plen: 0.68, dip: 0.5, snap: false},
+      {kind: 'tailplate', style: 'fan', w: 0.16, l: 0.42, x: 0.02, dx: 0.05, y: 0.03, dy: 0.005, z: -0.74, dz: 0.015},
+      {kind: 'flaps', style: 'oars', np: 9, z0: 0.06, z1: -0.64, f: 106, tuck: 0.015, ox: 0.9, oy: 0.45, oz: 0.6, len: 0.3, w: 0.13, amp: 0.4},
+      {kind: 'weapon', style: 'fold', x: 0.085, y: -0.055, z: 0.42, armLen: 0.42, blade: 0.44, h: 0.026, n: 3}
     ],
     behaviour: {role: 'hunter'}
   },
+  // v11.511: 8 m over all with its whips (11.4 m before); no fins on its back, and no eye on a stalk
   lash: {
     id: 'lash',
     clade: 'hingeshells',
-    size: 3,
+    size: 2.1,
     s: 1,
     coat: 'lash',
-    core: {kind: 'trunk', L: 5.5, n: 8, w0: 1.1, w1: 0.45, h0: 0.9, h1: 0.4, hw: 1.1, hh: 0.9, hl: 1.1, beat: [1.6, 0.8]},
+    core: {kind: 'plated', form: 'shield', n: 11, z1: 1.05, z2: -2.85, edge: 0.42, cl: 0.25, bend: 30, beat: [1.6, 0.8], out: [[-2.9, 0.114, 0.116, 0.097, 0.043], [-2.425, 0.161, 0.161, 0.132, 0.036], [-1.882, 0.2, 0.198, 0.157, 0.026], [-1.203, 0.222, 0.235, 0.179, 0.017], [-0.524, 0.244, 0.261, 0.194, 0.01], [0.087, 0.252, 0.271, 0.202, 0.007], [0.63, 0.248, 0.261, 0.194, 0.007], [1.105, 0.225, 0.222, 0.165, -0.003], [1.5, 0.165, 0.13, 0.105, -0.035], [1.75, 0.085, 0.034, 0.03, -0.055]]},
     parts: [
-      {kind: 'eyes', style: 'crown', size: 0.1},
-      {kind: 'mouth', style: 'plates', where: 'under'},
-      {kind: 'comb', n: 5},
-      {kind: 'tailplate', style: 'spine'},
-      {kind: 'valves', style: 'small'},
-      {kind: 'flaps', style: 'sides', np: 9},
-      {kind: 'weapon', style: 'whips'}
+      {kind: 'eyes', style: 'side', n: 2, z: 1.6, dz: 0.15, f: 86, df: 5, size: 0.022, size2: 0.018},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -0.115, z: 1.53, R: 0.052, snap: false},
+      {kind: 'tailplate', style: 'spine', sz: -2.95, sl: 0.95, sr: 0.09},
+      {kind: 'flaps', style: 'oars', np: 10, z0: 0.8, z1: -2.25, f: 106, tuck: 0.03, ox: 1, oy: 0.18, oz: 0.62, len: 0.66, w: 0.18, amp: 0.36},
+      {kind: 'weapon', style: 'whips', n: 7, seg: 0.365, r: 0.05, x: 0.4, y: -0.2, z: 2.02, sx: 0.3, sy: 0.04, sz: 0.72}
     ],
     behaviour: {role: 'hunter'}
   },
+  // v11.511: 6.5 m over all (11 m before). One thick curved front, closed round under the chin, and everything else behind it
   ram: {
     id: 'ram',
     clade: 'hingeshells',
-    size: 4,
+    size: 2.4,
     s: 1,
     coat: 'ram',
-    core: {kind: 'trunk', L: 7.0, n: 6, w0: 2.4, w1: 1.0, h0: 1.6, h1: 0.7, hw: 2.8, hh: 1.5, hl: 2.2, beat: [1.6, 0.8]},
+    core: {kind: 'plated', form: 'ram', n: 7, z1: 0.95, z2: -2.5, edge: 0.7, cl: 0.25, bend: 16, lap: 1.2, beat: [1.6, 0.8], out: [[-2.6, 0.17, 0.16, 0.14, 0.12], [-2, 0.34, 0.3, 0.25, 0.1], [-1.1, 0.56, 0.5, 0.4, 0.06], [-0.1, 0.78, 0.72, 0.54, 0.03], [0.8, 0.95, 0.9, 0.66, 0], [1.6, 1.05, 1, 0.72, -0.02], [2.1, 1.07, 1, 0.76, -0.04], [2.42, 0.92, 0.84, 0.68, -0.06], [2.6, 0.7, 0.62, 0.52, -0.08], [2.7, 0.42, 0.38, 0.32, -0.09]]},
     parts: [
-      {kind: 'eyes', style: 'rim', size: 0.1},
-      {kind: 'mouth', style: 'plates', where: 'front'},
-      {kind: 'comb', n: 5, sieve: true},
-      {kind: 'tailplate', style: 'plates'},
-      {kind: 'legs'},
-      {kind: 'valves', style: 'back'},
-      {kind: 'flaps', style: 'sides', np: 7},
+      {kind: 'eyes', style: 'side', n: 2, z: 1.9, dz: 0.2, f: 84, df: 4, size: 0.035, size2: 0.028},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -0.74, z: 2.4, R: 0.15, snap: false},
+      {kind: 'comb', style: 'teeth', n: 10, x: 0.5, y: -0.7, z: 1.85, w: 0.035, len: 0.42, stag: 0.05, sieve: true},
+      {kind: 'tailplate', style: 'plates', pz: -2.48, ph: 0.55, pl: 1.3},
+      {kind: 'legs', style: 'small', n: 3, z: 0.6, dz: -0.5, f: 124, tuck: 0.08, kx: 0.3, ky: -0.12, fx: 0.36, fy: -0.5, wl: 0.045},
+      {kind: 'flaps', style: 'oars', np: 7, z0: 0.6, z1: -2.1, f: 110, tuck: 0.1, ox: 0.75, oy: 0.65, oz: 0.5, len: 1.05, w: 0.5, amp: 0.34},
       {kind: 'weapon', style: 'ram'}
     ],
     behaviour: {role: 'hunter'}
@@ -5713,150 +6038,183 @@ const SPECS = {
     hit: [{a: [0, -0.1, -2.2], b: [0, -0.1, 2.2], r: 1.0}],
     behaviour: {role: 'trap', floor: true}
   },
-  // hingeshells, walkers: the floor grazer that walks on land (buildScuttler)
+  // hingeshells, walkers: the floor grazer that walks on land. v11.511: 1.2 m over all (2 m before), and the person's pick as it was drawn ("the scuttle is perfect", 1 January 2027): hard leaves round one collar on its back, lifted to walk and
+  // pressed to the rock to hide; under them a small dark body on six legs, two broad scrapers before a small mouth. The one of the clade whose shell moves
   scuttle: {
     id: 'scuttle',
     clade: 'hingeshells',
-    size: 0.7,
-    s: 1.0,
+    size: 0.42,
+    s: 0.52,
     coat: 'scuttle',
-    core: {kind: 'shield', R: 0.5, sx: 1, sy: 0.45, sz: 1.4, y: 0.22, z: 0.02, ws: 7, hs: 4, hw: 0.62, hh: 0.16, hl: 0.42, hy: 0.2, hz: 0.68, tw: 0.4, th: 0.14, tl: 0.3, ty: 0.16, tz: -0.8, beat: [4, 4]},
+    core: {kind: 'plated', form: 'bare', n: 4, z1: 0.4, z2: -0.9, edge: 1, cl: 0.1, bend: 0, beat: [4, 4], out: [[-1.08, 0.052, 0.048, 0.04, 0.245], [-0.85, 0.19, 0.12, 0.09, 0.275], [-0.55, 0.33, 0.19, 0.13, 0.305], [-0.2, 0.43, 0.25, 0.16, 0.325], [0.15, 0.456, 0.264, 0.16, 0.325], [0.45, 0.396, 0.216, 0.14, 0.315], [0.7, 0.258, 0.128, 0.1, 0.295], [0.86, 0.12, 0.056, 0.06, 0.275]]},
     parts: [
-      {kind: 'eyes', style: 'arc', n: 5, x: 0.3, r: 0.18, y: 0.3, z: 0.7, arc: 51.6, size: 0.02, snap: false},
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.16, y: 0.27, z: 0.62, len: 0.14, size: 0.022, tilt: 21.8, splay: 21.8, thick: 0.85, snap: false},
-      {kind: 'comb', y: 0.08, z: 0.86, n: 5, w: 0.42, len: 0.2},
-      {kind: 'mouth', style: 'plates', where: 'under', y: 0.05, z: 0.5, R: 0.13, snap: false},
-      {kind: 'valves', style: 'placed', z0: 0.52, z1: -0.62, w: 1.02, y: 0.36, th: 0.1, o0: 0.04, o1: 0.2, tc: 0},
-      {kind: 'legs', style: 'rock', n: 3, x: 0.42, y: 0.14, z: 0.35, dz: -0.35, ll: 0.55, wl: 0.07, th: 0.06, splay: 31.5, yaw: 8.6, amp: 0.3, k0: 0.2, sk: 0.6}
+      {kind: 'eyes', style: 'side', n: 2, z: 0.845, dz: 0.08, f: 80, df: 5, size: 0.02, size2: 0.017},
+      {kind: 'comb', style: 'hoes', y: 0, z: 1, len: 1},
+      {kind: 'mouth', style: 'plates', where: 'front', y: 0.245, z: 0.835, R: 0.036, snap: false},
+      {kind: 'valves', style: 'leaves', n: 8, R: 1, z0: 0.1},
+      {kind: 'legs', style: 'pace', n: 3, z: 0.38, dz: -0.33, f: 110, tuck: 0, hy: 0, kx: 0.03, ky: -0.08, fx: 0.1, fan: 0.04, floor: -0.004, wl: 0.046, stride: 0.3, lift: 0.09, duty: 0.6, pace: 0.25}
     ],
-    hit: [{a: [0, 0.24, -0.9], b: [0, 0.24, 0.6], r: 0.32}],
+    hit: [{a: [0, 0.28, -0.72], b: [0, 0.28, 0.6], r: 0.34}],
     behaviour: {role: 'graze', floor: true}
   },
-  // hingeshells, walkers: the floor ambush (buildTrap) — buried to the eyestalks under its valves; the raptorial fold unfolds on the strike
+  // hingeshells, walkers: the floor ambush. v11.511: 3 m over all (4.8 m before). It lies in the sand with its back level with it: what is to be seen is two small eyes on stalks and two folded arms the colour of the sand, rust red on the
+  // side that shuts
   trap: {
     id: 'trap',
     clade: 'hingeshells',
-    size: 2,
-    s: 1.0,
+    size: 1.26,
+    s: 1.1,
     coat: 'trap',
-    core: {kind: 'trunk', L: 2.7, n: 6, z0: 1.0, y: -0.38, w0: 1.7, w1: 1.15, h0: 0.6, h1: 0.46, hw: 1.55, hh: 0.55, hl: 0.75, hy: -0.32, hz: -0.075, tw: 1.0, th: 0.34, tl: 0.5, ty: -0.42, tz: 0.05, beat: [1.6, 0.8]},
+    core: {kind: 'plated', form: 'shield', n: 7, z1: 0.1, z2: -1.2, edge: 0.55, cl: 0.3, bend: 0, beat: [1.6, 0.8], out: [[-1.3, 0.2, 0.07, 0.08, -0.3], [-1, 0.4, 0.13, 0.13, -0.27], [-0.6, 0.58, 0.19, 0.155, -0.26], [-0.1, 0.68, 0.22, 0.17, -0.26], [0.35, 0.7, 0.22, 0.165, -0.26], [0.7, 0.6, 0.19, 0.14, -0.25], [0.95, 0.4, 0.12, 0.08, -0.215], [1.08, 0.22, 0.07, 0.04, -0.19]]},
     parts: [
-      {kind: 'legs', style: 'placed', n: 4, x: 0.65, y: -0.5, z: 0.35, dz: -0.5, kx: 0.4, ky: 0.05, kz: 0, fx: 0.7, fy: -0.2, fz: 0.06, wl: 0.09},
-      {kind: 'comb', y: -0.22, z: 1.68, n: 5, w: 0.9, len: 0.36},
-      {kind: 'mouth', style: 'plates', where: 'front', y: -0.36, z: 1.68, R: 0.2, snap: false},
-      {kind: 'valves', style: 'placed', z0: 1.3, z1: -1.85, w: 1.8, y: -0.06, th: 0.07, o0: 0, o1: 0, tc: 0, tk: 0.3, sk: 0.15},
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.38, y: -0.55, z: 1.35, len: 0.75, size: 0.065, tilt: 0, splay: 0, thick: 0.9, rise: 0.35, snap: false},
-      {kind: 'weapon', style: 'fold', x: 0.48, y: -0.3, z: 1.55, len: 1.58, w: 1.08, pitch: 0, yaw: 0}
+      {kind: 'legs', style: 'small', n: 4, z: 0.1, dz: -0.28, f: 112, tuck: 0.06, kx: 0.2, ky: -0.02, fx: 0.34, fy: -0.08, wl: 0.05},
+      {kind: 'mouth', style: 'plates', where: 'front', y: -0.215, z: 1.06, R: 0.055, snap: false},
+      {kind: 'eyes', style: 'stalks', n: 1, x: 0.2, y: -0.36, z: 0.8, len: 0.33, size: 0.032, tilt: 12, splay: 14, thick: 1, sc: 'top', rise: 0.16, snap: false},
+      {kind: 'weapon', style: 'fold', x: 0.3, y: -0.09, z: 0.95, len: 1, w: 1, pitch: 0, yaw: 0}
     ],
-    hit: [{a: [0, -0.35, -1.9], b: [0, -0.35, 1.5], r: 0.6}],
     behaviour: {role: 'trap', floor: true}
   },
-  // hingeshells, walkers: the structure hunter (buildHook) — six long hooked legs, eight eyes in two rows; hangs under what it climbs
+  // hingeshells, walkers: the structure hunter. v11.511: 3.2 m over all, leg to leg (5.3 m before). It lies head down against a rock, spread on six long hooked legs, its back to the water; it lets go and falls on what goes by under it
   hook: {
     id: 'hook',
     clade: 'hingeshells',
-    size: 2.5,
-    s: 1.0,
+    size: 1.5,
+    s: 1,
     coat: 'hook',
-    core: {kind: 'trunk', L: 3.5, n: 7, z0: 1.6, w0: 0.44, w1: 0.32, h0: 0.48, h1: 0.3, hw: 0.58, hh: 0.52, hl: 0.62, hy: 0.02, hz: 0.04, beat: [1.6, 0.8]},
+    core: {kind: 'plated', form: 'shield', n: 8, z1: 0.62, z2: -1.05, edge: 0.34, cl: 0.16, bend: 0, lap: 1.3, beat: [1.6, 0.8], out: [[-1.1, 0.06, 0.06, 0.05, 0.02], [-0.8, 0.12, 0.11, 0.09, 0.01], [-0.3, 0.17, 0.16, 0.12, 0], [0.2, 0.2, 0.19, 0.14, 0], [0.6, 0.21, 0.2, 0.14, 0], [0.9, 0.17, 0.16, 0.12, -0.01], [1.12, 0.1, 0.08, 0.07, -0.03], [1.2, 0.06, 0.04, 0.04, -0.04]]},
     parts: [
-      {kind: 'eyes', style: 'rows', n: 4, rows: 2, x: 0.21, y: 0.17, z: 2.25, dy: -0.17, dz: 0.02, size: 0.06, size2: 0.04, snap: false},
-      {kind: 'spines', n: 3, r: 0.06, h: 0.3, z0: -1.95, dz: -0.1, y0: 0.3, dy: 0, rx: -1.1708, x: 0, col: 'joint', style: 'thorns'},
-      {kind: 'comb', y: -0.12, z: 2.26, n: 4, w: 0.4, len: 0.26},
-      {kind: 'mouth', style: 'plates', where: 'front', y: -0.16, z: 2.28, R: 0.11, snap: false},
-      {kind: 'valves', style: 'placed', z0: 1.45, z1: -1.6, w: 0.95, y: 0.26, th: 0.05, o0: 0.2, o1: 0, tc: 1},
-      {kind: 'legs', style: 'hang', n: 3, x: 0.3, y: 0.12, z: 1.35, dz: -1.3, kx: 1.5, ky: 0.95, kz: 0, kzk: 0.12, fx: 2.3, fy: 2.3, fz: 0, fzk: 0.05, wl: 0.11, hook: 0.35, wob: 0.06, swing: 0.35, drop: 1.7}
+      {kind: 'eyes', style: 'side', n: 4, z: 1.04, dz: 0.085, f: 78, df: 3, size: 0.033, size2: 0.02},
+      {kind: 'comb', n: 3, y: -0.02, z: 1.16, w: 0.012, len: 0.16},
+      {kind: 'mouth', style: 'plates', where: 'front', y: -0.05, z: 1.19, R: 0.045, snap: false},
+      {kind: 'legs', style: 'grip', n: 3, z: 0.5, dz: -0.5, f: 104, tuck: 0.04, hy: 0.03, kx: 0.72, ky: 0.24, fx: 1.42, fan: 0.62, floor: -0.3, up: 1.1, wl: 0.045, hook: 0.2, wob: 0.05},
+      {kind: 'tailplate', style: 'spine', sz: -1.14, sl: 0.34, sr: 0.05}
     ],
-    hit: [{a: [0, 0, -1.8], b: [0, 0, 2.1], r: 0.32}],
     behaviour: {role: 'ambush'}
   },
-  // hingeshells, walkers: the scavenger at the rim of the dark (buildPicker) — eight legs longer than the body, a proboscis that pecks
+  // hingeshells, walkers: the scavenger at the rim of the dark. v11.511: 2.4 m leg to leg (3.5 m before): eight legs, each four times as long as what they carry, a few small plates and a hose that pecks
   picker: {
     id: 'picker',
     clade: 'hingeshells',
-    size: 1.5,
-    s: 1.0,
+    size: 1.02,
+    s: 1.03,
     coat: 'picker',
-    core: {kind: 'trunk', L: 0.88, n: 4, z0: 0.43, w0: 0.16, w1: 0.16, h0: 0.14, h1: 0.14, hw: 0.15, hh: 0.15, hl: 0.16, hy: 0.11, hz: -0.07, beat: [2, 1]},
+    core: {kind: 'plated', form: 'small', n: 4, z1: 0.08, z2: -0.25, edge: 0.1, cl: 0.07, bend: 0, beat: [2, 1], out: [[-0.27, 0.03, 0.03, 0.025, 0.01], [-0.16, 0.062, 0.06, 0.04, 0], [-0.02, 0.085, 0.085, 0.05, -0.005], [0.1, 0.085, 0.08, 0.05, -0.005], [0.2, 0.06, 0.05, 0.035, -0.01], [0.27, 0.03, 0.02, 0.02, -0.015]]},
     parts: [
-      {kind: 'eyes', style: 'rows', n: 2, rows: 1, x: 0.05, y: 0.21, z: 0.44, size: 0.025, snap: false},
-      {kind: 'spines', n: 1, r: 0.05, h: 0.18, z0: -0.55, dz: 0, y0: 0.02, dy: 0, rx: -1.5708, x: 0, style: 'thorns'},
-      {kind: 'comb', y: 0.06, z: 0.52, n: 3, w: 0.18, len: 0.14},
-      {kind: 'mouth', style: 'peck', y: -0.02, z: 0.5, len: 0.55, r: 0.055, dip: 0.45, pk: 0.9, wob: 0.05},
-      {kind: 'valves', style: 'placed', z0: 0.42, z1: -0.42, w: 0.5, y: 0.08, th: 0.03, o0: 0.55, o1: 0, tc: 0},
-      {kind: 'legs', style: 'walk', n: 4, x: 0.3, y: 0, z: 0.32, dz: -0.22, kx: 0.85, ky: 0.55, kz: 0, fx: 1.45, fy: -0.525, fz: 0, fan: 0.4, kf: 1.3, ff: 2.2, wl: 0.05, root: 0.62, amp: 0.22, k0: 0.1, sk: 0.8}
+      {kind: 'eyes', style: 'side', n: 1, z: 0.19, dz: 0.03, f: 78, df: 4, size: 0.013, size2: 0.01},
+      {kind: 'mouth', style: 'peck', y: -0.025, z: 0.25, len: 0.34, r: 0.021, dip: 0.45, pk: 0.9, wob: 0.05},
+      {kind: 'tailplate', style: 'spine', sz: -0.28, sl: 0.2, sr: 0.026, st: 0.004},
+      {kind: 'legs', style: 'tread', n: 4, z: 0.12, dz: -0.09, f: 104, tuck: 0.02, hy: 0.01, kx: 0.52, ky: 0.36, fx: 1.1, fan: 0.72, floor: -0.357, wl: 0.022, stride: 0.42, lift: 0.12, duty: 0.62, pace: 0.5, step: 3, side: 1.57}
     ],
-    hit: [{a: [0, 0, -0.5], b: [0, 0, 0.5], r: 0.2}],
+    hit: [{a: [0, 0, -0.22], b: [0, 0, 0.2], r: 0.13}],
     behaviour: {role: 'graze', floor: true}
   },
-  // hingeshells, paddlers: the small forage (buildFlicker) — a swimming bean inside translucent valves; the abdomen snaps under on the escape
+  // hingeshells, paddlers: the small forage. v11.511: the same 0.3 m: three plates and a shield over a tail that hangs curled and is flung under it as it bolts. It is the one seen in hundreds: 150 faces and two small pieces that move
   flicker: {
     id: 'flicker',
     clade: 'hingeshells',
-    size: 0.108,
-    s: 0.271,
+    size: 0.105,
+    s: 0.1,
     coat: 'flicker',
     mat: 'glass',
-    core: {kind: 'bean', R: 0.12, sx: 0.7, sy: 0.9, sz: 1.5, y: -0.02, z: 0.05, ws: 7, hs: 5, gut: true, gw: 0.03, gl: 0.34, gy: 0.06, beat: [5, 0.3]},
+    core: {kind: 'plated', form: 'small', n: 3, z1: 0.35, z2: -0.75, edge: 0.36, cl: 0.2, bend: 0, beat: [5, 0.3], out: [[-0.8, 0.18, 0.15, 0.12, 0.02], [-0.45, 0.24, 0.23, 0.175, 0.03], [0.1, 0.27, 0.285, 0.22, 0.02], [0.6, 0.23, 0.24, 0.195, -0.02], [1, 0.15, 0.14, 0.13, -0.07], [1.25, 0.06, 0.04, 0.05, -0.1]]},
     parts: [
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.05, y: 0.04, z: 0.28, len: 0.09, size: 0.015, tilt: 73.3, splay: 59, thick: 0.85, sc: 'top', snap: false},
-      {kind: 'comb', y: 0.02, z: 0.28, n: 3, w: 0.06, len: 0.09},
-      {kind: 'legs', style: 'swim', n: 4, x: 0.06, y: -0.16, z: 0.16, dz: -0.08, ll: 0.15, wl: 0.016, th: 0.02, splay: 22.9},
-      {kind: 'valves', style: 'clam', R: 0.2, sx: 0.5, sy: 0.85, sz: 1.5, y: 0.14, ox: 0.085, oy: -0.15, o0: 0.16, o1: 0, tc: 0, sc: 1},
-      {kind: 'tailplate', style: 'abdomen', n: 3, w0: 0.14, dw: 0.03, seg: 0.12, curl: 0.12, y: -0.02, z: -0.28, amp: 0.1, flick: 1.4},
-      {kind: 'mouth', style: 'slit', y: -0.1, z: 0.18, R: 0.02, h: 0.012}
+      {kind: 'eyes', style: 'side', n: 1, z: 0.98, dz: 0.1, f: 82, df: 3, size: 0.05, size2: 0.04},
+      {kind: 'mouth', style: 'slit', y: -0.24, z: 0.85, R: 0.05, h: 0.045},
+      {kind: 'legs', style: 'swim', n: 3, x: 0.13, y: 0.04, z: 0.23, dz: -0.28, ll: 0.6, wl: 0.044, splay: 24},
+      {kind: 'tailplate', style: 'abdomen', n: 2, w0: 0.165, dw: 0.04, seg: 0.42, curl: 0.3, y: 0.03, z: -0.82, amp: 0.12, flick: 1.4}
     ],
-    hit: [{a: [0, 0, -0.4], b: [0, 0, 0.3], r: 0.14}],
     behaviour: {role: 'boid'}
   },
-  // hingeshells, walkers: the sediment-feeding giant (buildTread) — eight arched plates, nine eyes along the shield's rim, fourteen legs
+  // hingeshells, walkers: the sediment-feeding giant. v11.511 (the person: "B for the tread"): many narrow heavy plates and one great brow, its eyes in the dark under it, the body hung below on twenty-six legs; a rake of spines before its mouth
   tread: {
     id: 'tread',
     clade: 'hingeshells',
     size: 7,
     s: 1.0,
     coat: 'tread',
-    core: {kind: 'arches', n: 8, z0: 5.0, L: 1.7, w0: 5.0, w1: 2.4, h0: 1.35, h1: 0.75, y: -0.35, segs: 12, alt: true, hR: 2.9, hsy: 0.42, hsz: 0.75, hy: -0.15, hz: 5.4, tR: 1.2, tsy: 0.5, tsz: 0.9, ty: -0.6, tz: -8.7, beat: [1.4, 0.6]},
+    core: {kind: 'plated', form: 'brow', n: 15, z1: 3, z2: -9, edge: 2.1, cl: 0.7, bend: 14, beat: [1.4, 0.6], out: [[-9.2, 0.881, 0.674, 0.534, -0.19], [-7.25, 1.309, 0.985, 0.726, -0.21], [-4.568, 1.749, 1.318, 0.888, -0.25], [-1.642, 2.144, 1.629, 1.019, -0.29], [1.039, 2.407, 1.832, 1.1, -0.31], [3.234, 2.478, 1.88, 1.1, -0.31], [5.184, 2.407, 1.757, 1.019, -0.31], [6.769, 2.144, 1.407, 0.873, -0.31], [7.5, 1.727, 1.021, 0.743, -0.31]]},
     parts: [
-      {kind: 'eyes', style: 'arc', n: 9, x: 2.55, r: 2.0, y: -0.05, z: 5.4, arc: 71.6, size: 0.07, snap: false},
-      {kind: 'comb', style: 'teeth', n: 14, x: 1.69, y: -1.55, z: 5.2, w: 0.1, len: 1.0, stag: 0.15, rake: 14.3},
-      {kind: 'mouth', style: 'plates', where: 'under', y: -1.4, z: 5.9, R: 0.35, snap: false},
-      {kind: 'legs', style: 'march', n: 7, z: 3.9, dz: -1.5, kx: 1.25, ky: 0.55, fx: 1.55, floor: -2.45, inset: 0.5, wl: 0.4, amp: 0.26, k0: 0.15, sk: 0.7, lift: 0.18, step: 0.9, side: 0.45}
+      {kind: 'eyes', style: 'front', n: 10, x: 1.38, r: 0.8, y: 0, z: 6.13, arc: 64, drop: 0.9, size: 0.08},
+      {kind: 'comb', style: 'teeth', n: 13, x: 1.5, y: -0.5, z: 6.1, w: 0.105, len: 1.86, stag: 0.16, rake: 12.7},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -1.36, z: 5.05, R: 0.24, snap: false},
+      {kind: 'legs', style: 'tread', n: 13, z: 3, dz: -0.883, f: 118, tuck: 0.3, hy: 0.15, kx: 0.34, ky: 0, fx: 0.4, floor: -2.45, wl: 0.17, stride: 0.8, lift: 0.3, duty: 0.66, pace: 0.5, step: 0.9, side: 2.2}
     ],
-    hit: [{a: [0, -0.3, -8.5], b: [0, -0.3, 6.5], r: 2.2}],
     behaviour: {role: 'graze', floor: true}
   },
   // hingeshells, paddlers: the big filter feeder (buildComb) — frontal combs that sweep, a slow flap wave under raised valves, a tail fan
+  // v11.511: 13 m over all with its combs (17.9 m before): a long light body with wide paddles behind the two combs
   comb: {
     id: 'comb',
     clade: 'hingeshells',
-    size: 7,
-    s: 1.0,
+    size: 5,
+    s: 1,
     coat: 'comb',
-    core: {kind: 'trunk', L: 9.5, n: 9, z0: 4.5, w0: 2.5, w1: 0.9, h0: 1.15, h1: 0.45, hw: 2.4, hh: 1.1, hl: 2.0, hz: 0, nw: 1.8, nh: 0.8, nl: 1.0, ny: -0.05, nz: -0.1, beat: [0.9, 0.5]},
+    core: {kind: 'plated', form: 'shield', n: 12, z1: 2.5, z2: -4.2, edge: 0.5, cl: 0.2, bend: 22, beat: [0.9, 0.5], out: [[-4.3, 0.12, 0.1, 0.08, 0.05], [-3.4, 0.26, 0.19, 0.14, 0.04], [-2, 0.42, 0.3, 0.21, 0.03], [-0.5, 0.54, 0.38, 0.26, 0.02], [1, 0.6, 0.43, 0.28, 0.01], [2.4, 0.6, 0.42, 0.28, 0], [3.3, 0.48, 0.31, 0.22, -0.04], [4, 0.3, 0.17, 0.14, -0.08], [4.4, 0.17, 0.08, 0.07, -0.1]]},
     parts: [
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.7, y: 0.5, z: 6.2, len: 0.55, size: 0.08, tilt: 11.3, splay: 31, thick: 0.85, snap: false},
-      {kind: 'mouth', style: 'plates', where: 'under', y: -0.6, z: 5.0, R: 0.6, snap: false},
-      {kind: 'tailplate', style: 'fan', w: 1.8, l: 0.8, x: 0.9, dx: 0.3, y: 0.05, dy: 0.1, z: -5.3, dz: 0.55},
-      {kind: 'valves', style: 'placed', z0: 4.4, z1: -4.4, w: 2.2, y: 0.55, th: 0.1, o0: 0.15, o1: 0.2, tc: 0},
-      {kind: 'flaps', style: 'sides', np: 13, z0: 4.2, z1: -4.7, px: 1.0, py: -0.1, len: 2.4, w: 0.85, th: 0.08, rake: 0.3, amp: 0.4},
-      {kind: 'weapon', style: 'combs', x: 0.6, y: -0.3, z: 6.9, n: 3, seg: 1.7, teeth: 7, tl: 1.3, len: 1, w: 1}
+      {kind: 'eyes', style: 'side', n: 2, z: 3.9, dz: 0.2, f: 86, df: 4, size: 0.035, size2: 0.028},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -0.21, z: 3.6, R: 0.1, snap: false},
+      {kind: 'tailplate', style: 'fan', w: 0.5, l: 1.5, x: 0.05, dx: 0.15, y: 0.05, dy: 0.02, z: -4.25, dz: 0.06},
+      {kind: 'flaps', style: 'oars', np: 12, z0: 2.1, z1: -3.8, f: 102, tuck: 0.05, ox: 1, oy: 0.12, oz: 0.35, len: 1.75, w: 0.5, amp: 0.3, lag: 0.8},
+      {kind: 'weapon', style: 'combs', x: 0.3, y: -0.2, z: 4.2, n: 3, seg: 1.25, teeth: 7, tl: 1.05, len: 1, w: 1.5}
     ],
-    hit: [{a: [0, 0, -5.2], b: [0, 0, 7.2], r: 1.15}],
     behaviour: {role: 'wander'}
   },
   // ---------- v11.66: the hingeshell variety pass — five forms by mechanism (PLANET roster; CLADES, the tells) ----------
   // Written as the lab exports them (dense, the person's rule for new code); every one validated and previewed headless (test/preview.js).
   // paddlers: the comb's small relative in the lit, fed water — a filter-feeding swarmer the size of a forearm, its frontal combs sweeping; tells: stalked eyes, flap rows
-  sifter:{id:'sifter',clade:'hingeshells',size:0.193,s:0.321,coat:'sifter',core:{kind:'trunk',L:0.95,n:6,w0:0.3,w1:0.13,h0:0.24,h1:0.11,hw:0.3,hh:0.24,hl:0.3,beat:[2.6,1.3]},parts:[{kind:'eyes',style:'stalks',n:1,size:0.028},{kind:'mouth',style:'plates',where:'front'},{kind:'comb',n:3},{kind:'valves',style:'small'},{kind:'flaps',style:'sides',np:7,th:0.03},{kind:'weapon',style:'combs',n:3,seg:0.14,teeth:5,tl:0.1,w:0.8},{kind:'tailplate',style:'spine'}],behaviour:{role:'boid'}},
-  // walkers: the seep form — the picker's cousin on the diffuse vents' mats, plated where the picker is stilted, black by the sulfide it lives in, poison by its diet (combat.js POISON); tells: mouth under
-  cinder:{id:'cinder',clade:'hingeshells',size:1.2,s:1,coat:'cinder',core:{kind:'trunk',L:1.7,n:5,z0:0.75,w0:0.72,w1:0.5,h0:0.34,h1:0.24,hw:0.7,hh:0.34,hl:0.5,hz:0,beat:[2,1]},parts:[{kind:'eyes',style:'rows',n:3,rows:1,x:0.2,size:0.03},{kind:'comb',n:4},{kind:'mouth',style:'plates',where:'under'},{kind:'valves',style:'placed',th:0.06,o0:0.08,o1:0.15},{kind:'legs',style:'walk',n:4,x:0.4,y:-0.12,z:0.5,dz:-0.38,kx:0.42,ky:0.12,fx:0.7,fy:-0.42,wl:0.06,amp:0.25},{kind:'spines',n:3,r:0.05,h:0.16,z0:0.3,dz:-0.35,y0:0.2,x:0,rx:-1.3,col:'joint',style:'thorns'}],behaviour:{role:'graze',floor:true}},
-  // walkers: the surf-zone walker — the scuttle's exposure ecotype (SEAFLOOR §2): a low wide shield, short paddle legs, valves twice as thick, wedged on the rock the waves strike; tells: mouth under
-  wedge:{id:'wedge',clade:'hingeshells',size:0.9,s:1,coat:'wedge',core:{kind:'shield',R:0.55,sx:1.4,sy:0.28,sz:1.25,y:0.14,z:0,ws:8,hs:4,hw:0.9,hh:0.12,hl:0.42,hy:0.12,hz:0.62,tw:0.5,th:0.1,tl:0.25,ty:0.1,tz:-0.78,beat:[3.5,3]},parts:[{kind:'eyes',style:'arc',n:7,x:0.5,r:0.22,y:0.2,z:0.62,arc:60,size:0.022,snap:false},{kind:'comb',y:0.04,z:0.82,n:5,w:0.5,len:0.16},{kind:'mouth',style:'plates',where:'under',y:0.0,z:0.45,R:0.14,snap:false},{kind:'valves',style:'placed',z0:0.5,z1:-0.62,w:1.5,y:0.28,th:0.14,o0:0.03,o1:0.06,tc:1},{kind:'legs',style:'rock',n:4,x:0.62,y:0.08,z:0.38,dz:-0.26,ll:0.34,wl:0.07,th:0.06,splay:36,yaw:7,amp:0.28,k0:0.2,sk:0.6}],hit:[{a:[0,0.14,-0.75],b:[0,0.14,0.5],r:0.32}],behaviour:{role:'graze',floor:true}},
-  // walkers: the flats' burrower that is not the trap — feeding combs under the front, no weapon, the mouth under, on the sand the grazers pasture; tells: stalked eyes, mouth under
-  plough:{id:'plough',clade:'hingeshells',size:1.6,s:1,coat:'plough',core:{kind:'trunk',L:2.5,n:6,z0:1.05,y:-0.18,w0:1.15,w1:0.75,h0:0.48,h1:0.32,hw:1.05,hh:0.44,hl:0.6,hy:-0.18,hz:0,beat:[1.5,0.8]},parts:[{kind:'eyes',style:'stalks',n:2,x:0.28,y:0.02,z:1.25,len:0.22,size:0.032,tilt:20,splay:25,snap:false},{kind:'comb',style:'teeth',n:10,x:0.42,y:-0.46,z:1.3,w:0.03,len:0.28,stag:0.04,rake:15},{kind:'mouth',style:'plates',where:'under',y:-0.4,z:1.1,R:0.16,snap:false},{kind:'valves',style:'placed',z0:1.2,z1:-1.35,w:1.2,y:0.04,th:0.06,o0:0.05,o1:0.06,tc:1},{kind:'legs',style:'placed',n:4,x:0.55,y:-0.38,z:0.7,dz:-0.45,kx:0.32,ky:0.06,kz:0,fx:0.55,fy:-0.24,fz:0.04,wl:0.07}],hit:[{a:[0,-0.18,-1.5],b:[0,-0.18,1.2],r:0.5}],behaviour:{role:'graze',floor:true}},
+  // v11.511: the same length as before, 0.6 m: a short arched body, one stiff piece (bend 0), its two rows of paddles beating as one each
+  sifter:{id:'sifter',clade:'hingeshells',size:0.193,s:0.1,coat:'sifter',core:{kind:'plated',form:'small',n:4,z1:0.55,z2:-1.45,edge:0.35,cl:0.32,bend:0,beat:[2.6,1.3],out:[[-1.5,0.16,0.14,0.1,-0.09],[-0.9,0.3,0.34,0.2,-0.02],[-0.2,0.42,0.53,0.31,0.03],[0.5,0.46,0.55,0.33,0.035],[1.1,0.34,0.4,0.23,0],[1.55,0.16,0.14,0.12,-0.06]]},parts:[{kind:'eyes',style:'side',n:1,z:1.15,dz:0.1,f:84,df:3,size:0.045,size2:0.035},{kind:'mouth',style:'plates',where:'under',y:-0.16,z:1.2,R:0.09,snap:false},{kind:'flaps',style:'oars',np:4,z0:0.5,z1:-1.1,f:106,tuck:0.09,ox:0.8,oy:0.5,oz:0.5,len:0.8,w:0.42,amp:0.5},{kind:'weapon',style:'combs',x:0.16,y:-0.14,z:1.35,n:3,seg:0.55,teeth:3,tl:0.7,len:1,w:1.3},{kind:'tailplate',style:'spine',sz:-1.5,sl:1.57,sr:0.12}],behaviour:{role:'boid'}},
+  // hingeshells, walkers: the seep form — black by the sulfide it lives in, poison by its diet (combat.js POISON). v11.511: 1.2 m over all (2.3 m before): thick plates with the seep's pale crust grown on them, on eight short legs
+  cinder: {
+    id: 'cinder',
+    clade: 'hingeshells',
+    size: 0.62,
+    s: 1,
+    coat: 'cinder',
+    core: {kind: 'plated', form: 'shield', n: 5, z1: 0.2, z2: -0.44, edge: 0.36, cl: 0.2, bend: 0, lap: 1.7, crust: 3, beat: [2, 1], out: [[-0.5, 0.07, 0.05, 0.05, 0.02], [-0.38, 0.14, 0.1, 0.08, 0.01], [-0.15, 0.22, 0.16, 0.11, 0], [0.1, 0.25, 0.19, 0.12, 0], [0.3, 0.23, 0.17, 0.11, 0], [0.46, 0.15, 0.1, 0.08, -0.02], [0.55, 0.08, 0.04, 0.05, -0.04]]},
+    parts: [
+      {kind: 'eyes', style: 'side', n: 2, z: 0.45, dz: 0.05, f: 84, df: 3, size: 0.012, size2: 0.01},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -0.1, z: 0.45, R: 0.035, snap: false},
+      {kind: 'comb', n: 3, y: -0.03, z: 0.52, w: 0.009, len: 0.12},
+      {kind: 'legs', style: 'pace', n: 4, z: 0.22, dz: -0.17, f: 106, tuck: 0.03, hy: 0, kx: 0.1, ky: 0, fx: 0.2, fan: 0.12, floor: -0.25, wl: 0.028, stride: 0.2, lift: 0.06, duty: 0.6, pace: 0.3}
+    ],
+    behaviour: {role: 'graze', floor: true}
+  },
+  // hingeshells, walkers: the surf-zone walker, on the rock the waves strike. v11.511: 0.9 m over all (1.9 m before), and flat: its hems come down to the rock all round, so that a wave goes over it
+  wedge: {
+    id: 'wedge',
+    clade: 'hingeshells',
+    size: 0.43,
+    s: 0.97,
+    coat: 'wedge',
+    core: {kind: 'plated', form: 'shield', n: 6, z1: 0.13, z2: -0.36, edge: 0.28, cl: 0.14, bend: 0, flare: 0.06, beat: [3.5, 3], out: [[-0.46, 0.08, 0.03, 0.02, -0.075], [-0.34, 0.2, 0.07, 0.03, -0.07], [-0.15, 0.3, 0.105, 0.035, -0.066], [0.03, 0.335, 0.115, 0.035, -0.066], [0.18, 0.325, 0.105, 0.035, -0.068], [0.32, 0.24, 0.062, 0.03, -0.074], [0.42, 0.13, 0.02, 0.02, -0.082], [0.46, 0.06, 0.006, 0.012, -0.088]]},
+    parts: [
+      {kind: 'eyes', style: 'side', n: 2, z: 0.36, dz: 0.05, f: 82, df: 2, size: 0.011, size2: 0.009},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -0.085, z: 0.34, R: 0.03, snap: false},
+      {kind: 'legs', style: 'pace', n: 4, z: 0.17, dz: -0.13, f: 96, tuck: 0.05, hy: -0.01, kx: -0.03, ky: -0.015, fx: 0, fan: 0.05, floor: -0.118, wl: 0.026, stride: 0.12, lift: 0.03, duty: 0.6, pace: 0.2}
+    ],
+    behaviour: {role: 'graze', floor: true}
+  },
+  // hingeshells, walkers: the flats' burrower that is not the trap — no weapon, the mouth under, on the sand the grazers pasture. v11.511: 1.8 m over all (3.1 m before): its front is a ploughshare, low at the point, hollow at the flanks, and turns the sand
+  // to either side
+  plough: {
+    id: 'plough',
+    clade: 'hingeshells',
+    size: 0.93,
+    s: 0.94,
+    coat: 'plough',
+    core: {kind: 'plated', form: 'prow', n: 6, z1: 0.12, z2: -0.76, edge: 0.46, cl: 0.26, bend: 0, horn: 0.7, beat: [1.5, 0.8], out: [[-0.84, 0.1, 0.07, 0.06, -0.05], [-0.62, 0.2, 0.15, 0.1, -0.06], [-0.25, 0.31, 0.23, 0.13, -0.07], [0.05, 0.36, 0.26, 0.14, -0.08], [0.12, 0.5, 0.27, 0.14, -0.08], [0.45, 0.34, 0.19, 0.11, -0.12], [0.75, 0.15, 0.09, 0.07, -0.18], [0.94, 0.025, 0.016, 0.02, -0.23]]},
+    parts: [
+      {kind: 'eyes', style: 'side', n: 2, z: 0.36, dz: 0.06, f: 86, df: 2, size: 0.013, size2: 0.011},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -0.24, z: 0.42, R: 0.05, snap: false},
+      {kind: 'comb', style: 'teeth', n: 8, x: 0.13, y: -0.25, z: 0.44, w: 0.012, len: 0.1, stag: 0.03, rake: 15},
+      {kind: 'legs', style: 'pace', n: 4, z: -0.1, dz: -0.17, f: 108, tuck: 0.05, hy: 0, kx: 0.05, ky: -0.02, fx: 0.14, fan: 0.08, floor: -0.31, wl: 0.034, stride: 0.22, lift: 0.06, duty: 0.6, pace: 0.3}
+    ],
+    behaviour: {role: 'graze', floor: true}
+  },
   // paddlers: the sill relict (SEAFLOOR §3) — the hose's line stranded on the drowned summits as their island sank, larger, pale, its eyes small below the light and its comb large, the proboscis picking pickers off the rock; tells: stalked eyes, flap rows
-  relict:{id:'relict',clade:'hingeshells',size:4,s:1,coat:'relict',core:{kind:'trunk',L:7.0,n:8,w0:1.2,w1:0.5,h0:0.9,h1:0.4,hw:1.25,hh:0.9,hl:1.3,beat:[1.0,0.5]},parts:[{kind:'eyes',style:'stalks',n:1,x:0.38,len:0.28,size:0.07,tilt:15,splay:30},{kind:'mouth',style:'plates',where:'probe',plen:1.5,R:0.2},{kind:'comb',n:7,w:1.15,len:0.75},{kind:'valves',style:'back'},{kind:'flaps',style:'sides',np:11},{kind:'tailplate',style:'spine'}],behaviour:{role:'hunter'}},
+  // v11.511: 8 m over all (12.2 m before): the hose's old pale relative, its plates thick and standing out at the hems, its hose short and stout
+  relict:{id:'relict',clade:'hingeshells',size:2.6,s:1,coat:'relict',core:{kind:'plated',form:'shield',n:6,z1:1,z2:-2.3,edge:0.55,cl:0.25,bend:12,lap:2,under:0.66,flare:0.4,beat:[1,0.5],out:[[-2.4,0.2,0.17,0.12,0.08],[-1.8,0.42,0.33,0.2,0.06],[-1,0.66,0.5,0.27,0.03],[-0.1,0.82,0.62,0.31,0],[0.7,0.86,0.66,0.33,0],[1.3,0.8,0.6,0.3,-0.02],[1.9,0.58,0.4,0.22,-0.06],[2.4,0.3,0.19,0.13,-0.1]]},parts:[{kind:'eyes',style:'side',n:1,z:1.85,dz:0.2,f:84,df:4,size:0.03,size2:0.024},{kind:'mouth',style:'plates',where:'probe',y:-0.12,z:2.2,R:0.17,plen:1.3,dip:0.12,snap:false},{kind:'comb',n:4,y:-0.1,z:2.36,w:0.04,len:0.45},{kind:'flaps',style:'oars',np:9,z0:0.8,z1:-1.9,f:112,tuck:0.13,ox:0.7,oy:0.7,oz:0.5,len:0.7,w:0.28,amp:0.3},{kind:'tailplate',style:'spine',sz:-2.45,sl:1.95,sr:0.22}],behaviour:{role:'hunter'}},
   // drifters, bells: the pulser of the lit water (buildJelly) — colourless, eight arms hung loose that part round what swims through
   jelly: {
     id: 'jelly',

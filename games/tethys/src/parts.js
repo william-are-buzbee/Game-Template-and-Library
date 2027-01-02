@@ -43,6 +43,8 @@ const G={
     let v=0;for(let i=0;i<V.length;i+=3){const x=crs(sub(V[i],c),sub(V[i+1],c)),d=sub(V[i+2],c);v+=x[0]*d[0]+x[1]*d[1]+x[2]*d[2];} // wound to face out from its middle
     const f=(v<0)!==!!o.flip,P=[],C=[];for(let i=0;i<V.length;i+=3){const k=K[i/3];for(const p of f?[V[i],V[i+2],V[i+1]]:[V[i],V[i+1],V[i+2]]){P.push(p[0],p[1],p[2]);if(Array.isArray(k))C.push(k[0],k[1],k[2]);else C.push(k,k,k);}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g;},
+  // faces given outright, each corner in a colour of its own (v11.511, plated.js): make() gives {p, c}, asked for only when it is made, as skin's rings; base: the part's colour, which merge multiplies them by
+  faces:(make,base)=>{const B=make(),C=B.c,g=new THREE.BufferGeometry();for(let i=0;i<C.length;i++)C[i]/=Math.max(1e-3,base[i%3]);g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g;},
   // a quad a-b-c-d (each [x,y,z]) seen from both sides: four triangles, no index (the webs and the tail fans)
   quad:(a,b,c,d)=>{const g=new THREE.BufferGeometry(),P=[];const tri=(p,q,r)=>P.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2]);tri(a,b,c);tri(a,c,d);tri(c,b,a);tri(d,c,a);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;}
 };
@@ -123,7 +125,7 @@ const EYES={
   lip:0.72,wall:0.34 // the skin's colour on the lip, and on the wall of the socket inside it
 };
 // its outline from the skin in: [out, up] in radii, and what each ring of faces between two of them is (0 the lip, 1 the socket's wall, 2 the lens)
-const EYE_FORM={big:{p:[[1.32,-0.55],[1,0.13],[0.87,0.01],[0.5,0.1],[0,0.13]],k:[0,1,2,2],n:7},dish:{p:[[1.3,-0.5],[1,0.1],[0,0.05]],k:[0,2],n:5},cap:{p:[[1,-0.15],[0.94,0.38],[0.55,0.72],[0,0.82]],k:[2,2,2],n:5}};
+const EYE_FORM={big:{p:[[1.32,-0.55],[1,0.13],[0.87,0.01],[0.5,0.1],[0,0.13]],k:[0,1,2,2],n:7},dish:{p:[[1.3,-0.5],[1,0.1],[0,0.05]],k:[0,2],n:5},bead:{p:[[1.2,-0.3],[0,0.35]],k:[2],n:4},cap:{p:[[1,-0.15],[0.94,0.38],[0.55,0.72],[0,0.82]],k:[2,2,2],n:5}};
 const EYE_W=[1,1,1]; // an eye's colours are its geometry's own
 // an eye at (x,y,z) that looks along (dx,dy,dz), r its radius in the body's units. o: ctx (the scale and the coat); f: 'big', a chief one, or 'cap', a stalk's end
 function eye(P,o,x,y,z,dx,dy,dz,r,f){const R=Math.min(r,EYES.max/o.s),p=part(G.eye(R,f||(R*o.s>=EYES.big?'big':'dish')),x,y,z,EYE_W,{dir:V3(dx,dy,dz)});if(p.m)eyeTint(p,palk(o.pal,'top','mantle','flesh')||EYE_W,o.pal.eye);P.push(p);}
@@ -157,8 +159,9 @@ function armRing(parent,n,z,ringR,len,w,col,segs,curve,o){
     const pl=(o.plan&&o.plan[i])||{},sg=pl.segs>=1?Math.round(pl.segs):segs,dz=len*(pl.len||1)/sg;
     const phi=pl.phi!==undefined?pl.phi:i/n*TAU+(o.phase!==undefined?o.phase:Math.PI/n);
     const up=o.flat?[0,1,0]:o.down?[Math.cos(phi),0,Math.sin(phi)]:[-Math.sin(phi),Math.cos(phi),0];
-    const c=makeChain(sg,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z;c.ringR=ringR;c.curve=pl.curve!==undefined?pl.curve:curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;c.curl=pl.curl||0;
-    let ww=w*(pl.w||1);for(let k=0;k<sg;k++){const wk=pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:ww,sp=[part(G.box(wk,wk*(o.h||1),dz*1.06),0,0,dz/2,col,{c2:o.c2})];
+    const c=makeChain(sg,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z+(pl.z||0);c.ringR=ringR*(pl.R||1);c.curve=pl.curve!==undefined?pl.curve:curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;c.curl=pl.curl||0;c.pin=!!pl.pin;
+    const wa=k=>pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:w*(pl.w||1)*Math.pow(taper,k),nh=o.flatIn?(pl.hooks===undefined?o.flatIn.hooks:pl.hooks):0; // flatIn (v11.511): the arms with muscle on them (creatures_builders.js armPiece)
+    let ww=w*(pl.w||1);for(let k=0;k<sg;k++){const wk=pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:ww,sp=o.seg?o.seg(wk,wa(k+1),dz,k):o.flatIn?armPiece(o.flatIn.pal,pl.bone&&o.flatIn.pal.shell||col,wk,wa(k+1),dz,o.h||1,k===0,k===sg-1,Array.from({length:nh},(_,q)=>[lerp(0.53,0.9,(q+0.5)/nh)*sg-k,q%2?1:-1]).filter(q=>q[0]>=0&&q[0]<1),o.flatIn.far,pl.hand||0):[part(G.box(wk,wk*(o.h||1),dz*1.06),0,0,dz/2,col,{c2:o.c2})];
       // web: a quad between this arm and the mid-angle to each neighbour, at the arms' radial distance in the pose o.web.spread
       // (the arm's frame: y radial, x tangential); the halves of neighbouring arms meet in that pose and shear a little off it
       if(o.web){const wc=Math.cos(o.web.spread),ws=Math.sin(o.web.spread),hc=Math.sin(Math.PI/n),d0=(ringR+c.curve*dz*k)*wc+(c.z0+k*dz)*ws,d1=(ringR+c.curve*dz*(k+1))*wc+(c.z0+(k+1)*dz)*ws;sp.push(part(G.quad([-d0*hc,0,0],[d0*hc,0,0],[d1*hc,0,dz],[-d1*hc,0,dz]),0,0,0,o.web.c));}
@@ -185,7 +188,7 @@ function easer(rate){let v=0,lt=-1;return (t,target)=>{if(lt<0)v=target;else v+=
 function ringPose(rig,spread,amp,tf,sw){
   for(const c of rig.chains){
     const th=-(spread+(c.sp0||0)+amp*Math.sin(tf+c.ph+c.i*0.9)),ct=Math.cos(th),st=Math.sin(th),cp=Math.cos(c.phi),sp=Math.sin(c.phi),R=c.restL;
-    if(c.curl){ringCurl(c,R,ct,st,cp,sp,(sw||0)*Math.sin(tf*0.5+c.ph),rig.zoff||0);continue;} // an arm of its own bend (v11.261): the walk below; none, the closed forms as ever
+    if(c.curl||c.pin){ringCurl(c,R,ct,st,cp,sp,(sw||0)*Math.sin(tf*0.5+c.ph),rig.zoff||0);continue;} // an arm of its own bend (v11.261): the walk below; none, the closed forms as ever
     if(c.kind===0){for(let k=0;k<=c.n;k++){const y0=c.ringR+c.curve*c.dz*k,z0=c.z0+k*c.dz,y1=y0*ct-z0*st,z1=y0*st+z0*ct;R[k*3]=-y1*sp;R[k*3+1]=y1*cp;R[k*3+2]=z1+c.z+(rig.zoff||0);}}
     else if(c.kind===1){const ps=(sw||0)*Math.sin(tf*0.5+c.ph),cs=Math.cos(ps),ss=Math.sin(ps);
       for(let k=0;k<=c.n;k++){const zz=c.z0+k*c.dz,x=zz*ss,y=-zz*cs*st,z=zz*cs*ct;R[k*3]=x*cp+z*sp;R[k*3+1]=y+c.y0;R[k*3+2]=-x*sp+z*cp;}}
@@ -196,9 +199,9 @@ function ringPose(rig,spread,amp,tf,sw){
 // the last, toward the ring's axis (a ring) or down toward the floor (a flat ring) — positive curls in, as a grasp — then the pose's spread as
 // ringPose turns the straight arm. A hanging ring (kind 2) is not bent.
 function ringCurl(c,R,ct,st,cp,sp,ps,zoff){
-  let u=c.kind===0?c.ringR:0,v=c.z0;const n=c.n;
+  const r0=c.pin&&c.kind===0?c.ringR:0;let u=c.kind===0?c.ringR-r0:0,v=c.z0;const n=c.n; // pin (v11.511): the arm swings about its own root, not the ring's middle
   for(let k=0;k<=n;k++){
-    if(c.kind===0){const y1=u*ct-v*st,z1=u*st+v*ct;R[k*3]=-y1*sp;R[k*3+1]=y1*cp;R[k*3+2]=z1+c.z+zoff;}
+    if(c.kind===0){const y1=u*ct-v*st+r0,z1=u*st+v*ct;R[k*3]=-y1*sp;R[k*3+1]=y1*cp;R[k*3+2]=z1+c.z+zoff;}
     else if(c.kind===1){const cs=Math.cos(ps),ss=Math.sin(ps),x=v*ss,y=-v*cs*st+u*ct,z=v*cs*ct+u*st;R[k*3]=x*cp+z*sp;R[k*3+1]=y+c.y0;R[k*3+2]=-x*sp+z*cp;}
     else{const L=k*c.dz;R[k*3]=cp*c.ringR+st*L*cp;R[k*3+1]=c.y0-ct*L;R[k*3+2]=sp*c.ringR+st*L*sp;}
     if(k<n){const f=c.curl*(k+0.5)/n,cf=Math.cos(f),sf=Math.sin(f),a=c.kind===0?c.curve*c.dz:0,b=c.dz;u+=a*cf-b*sf;v+=a*sf+b*cf;}

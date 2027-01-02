@@ -208,7 +208,7 @@ with species per biome capped at eight — measured, not assumed.
 - **The stain of the place** (v11.67, grow.js `tintBy`, `TINT_CHEM`): PLANET's shell-colour rule read by the sessile life — a colour laid
   over the instance's tint by the fields at its base. Fresh basalt (`young`) rusts and darkens the animal forms (cover 0.55 at the field's
   full) and dulls the weeds with its iron (0.45); the vents' heat whitens and yellows toward the sulfur mats (0.7; the plume's iron-red
-  crown, the chimney and the limpet opt out, `chem:false`); the surf's shallow rock in clear poor water, where the lime rind lays its lime,
+  crown and the limpet opt out, `chem:false`); the surf's shallow rock in clear poor water, where the lime rind lays its lime,
   creams the shells (0.4; never a blade). Where the fields are ordinary the stain is null and the look is the one before.
 - **The progression rule** (v11.67, SEAFLOOR §2): the forest and the canopy — stipe, ladder, ribbon, bladder, and the tidewood — carry
   `young ≤ 0.45`. A flow decades old has crusts, turfs and rust, not a forest: kelp settles new lava within years, but a tall canopy takes
@@ -339,7 +339,7 @@ the trait that wins its spot. Earth appears there only as the proof.
 | **plume** (stalk re-read / rebuilt) | cup cluster + crown | 8 | 1–3 | bunches of white tubes with red crowns crowding every warm crack | the crown is red because blood that carries sulfide and oxygen both is iron blood — rust where iron meets oxygen, again; the tubes grow a metre a year (Riftia does) |
 | **hair** | branch (studs) | 8, on chimneys | — | tube colonies furring the chimney flanks | something lives on the wall itself at 80 °C on Earth; here too |
 | mat | | 8 | | white and sulfur-yellow around the field | |
-| chimney, limpet (exist) | | 8 | | geology and a grazer; keep | |
+| limpet (exists) | | 8 | | a grazer; keep (the black chimney is out, v11.511) | |
 
 ### The rim (ground within ±20 of −450) and the dark (11)
 

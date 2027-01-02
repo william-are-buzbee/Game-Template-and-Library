@@ -31,9 +31,10 @@ The first way is for its own food, the second, where there is one, for a body. *
 | soarer (not in the world yet) | small fish at the surface | tear | 4 cm | caught in the grasp arms, eaten on the wing in nips |
 | lurker | what passes its hole | swallow, tear | 90 cm | arms over the prey, under the web, gone; a grazer in pieces |
 | great | grazers, eels, ploughs | tear | 1.2 m | arms hold, the beak takes a piece at a time |
-| ortho | needles, darters, pickers whole; grazers | tear | 40 cm | the same, from a small beak: many small pieces |
-| plumb | anything under it; carrion | tear | 54 cm | drawn up on the arms into the ring |
-| quill | flickers whole, darters, needles | tear | 12 cm | the same, small |
+| ortho | needles, darters, pickers, arrows whole; grazers | tear | 32 cm | the same, from a small beak: many small pieces |
+| plumb | anything under it; carrion | tear | 31 cm | drawn up on the arms into the ring |
+| quill | flickers, darters whole; needles | tear | 6 cm | the same, small |
+| gleaner (v11.511) | what has died, and the scraps | tear | 7 cm | two arms hold a bit to the beak, a hand off the body, and it goes back for another |
 | rasp | the turf on the rock; carrion | rasp, rasp | 18 cm | the shell rocks as the disc works; a green puff; on a body, a pale patch and a thin cloud |
 | watcher | *a scavenger that looks first* | tear | 28 cm | two arms hold a bit up to the beak |
 | veil | the swarms | strain | 2.8 m | the net of arms closes on the grains and is wiped at the beak, an arm at a time |
@@ -72,7 +73,7 @@ The first way is for its own food, the second, where there is one, for a body. *
 | sailer, greatsailer | what touches the lines | swallow | — | hauled up the line to the float |
 | **Swarm** | — | — | — | it is the food: thinner where it has been eaten |
 
-The small mouths, then: the arrow (16 cm), the quill (12), the needle (10) and the hose (26) meet prey wider than their mouths. Each has an edge or a claw, and **tear** or **crush** is how it eats it. No
+The small mouths, then: the arrow (16 cm), the quill (6), the needle (10) and the hose (26) meet prey wider than their mouths. Each has an edge or a claw, and **tear** or **crush** is how it eats it. No
 animal on the list is left without a way.
 
 ## 3. A body

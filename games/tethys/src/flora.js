@@ -622,14 +622,6 @@ function boulderLite(near) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return merge([part(g, 0, 0, 0, W)]);
 }
-function chimneyGeo() {
-  return merge([
-    part(G.cyl(0.9, 1.7, 4, 7), 0, 2, 0, [0.22, 0.16, 0.12]),
-    part(G.cyl(0.5, 0.9, 4, 7), 0, 6, 0, [0.26, 0.18, 0.12]),
-    part(G.cyl(0.28, 0.5, 3, 6), 0, 9.5, 0, [0.3, 0.2, 0.1]),
-    part(G.cyl(0.32, 0.32, 0.4, 6), 0, 11, 0, [0.08, 0.04, 0.03])
-  ]);
-}
 function limpetGeo() {
   return merge([part(G.cone(0.25, 0.32, 5), 0, 0.16, 0, W)]);
 }
@@ -1559,7 +1551,7 @@ const FLORA = [
     },
     loopB
   ),
-  species('plume', {mat: MATV, tints: [[1, 1, 1], [0.96, 0.94, 0.92]], s: [0.7, 1.6], per: 110, env: {heat: [0.3, 1]}, field: 0.03, maxSlope: 1.4, chem: false}, plumeB), // the vents; chem:false (v11.67): the sulfur stain would wash the crown's iron-blood red, the thing to see
+  species('plume', {mat: MATV, tints: [[1, 1, 1], [0.96, 0.94, 0.92]], s: [0.7, 1.6], per: 110, env: {h: [-6000, -60], heat: [0.3, 1]}, field: 0.03, maxSlope: 1.4, chem: false}, plumeB), // the vents; chem:false (v11.67): the sulfur stain would wash the crown's iron-blood red, the thing to see
   species(
     'seep',
     {mat: MATV, tints: [[1, 1, 1], [0.9, 0.9, 0.92]], s: [0.8, 1.5], per: 70, env: {sub: [0.3, 1]}, chemo: [-14, 6], field: 0.02, maxSlope: 1.4},
@@ -1633,7 +1625,7 @@ const FLORA = [
   // mats
   species('beard', {mat: MATV, tints: RUSTB, s: [0.7, 1.8], per: 200, env: {h: [-150, -3], young: [0.5, 1], sub: [0.55, 1]}, maxSlope: 1.6}, beardB),
   species('iron', {mat: MATV, tints: RUSTB, s: [0.7, 1.8], tilt: true, sx: [0.8, 1.3], per: 22, env: {h: [-150, -10], young: [0.5, 1]}}, ironB),
-  species('mat', {mat: MATV, tints: [[1, 1, 0.95], [1, 0.95, 0.55], [0.95, 0.9, 0.75]], s: [0.8, 1.6], per: 260, env: {heat: [0.18, 1]}, field: 0.03, maxSlope: 1.6}, matB([0.95, 0.94, 0.8])), // sulfur: white and yellow round the vents
+  species('mat', {mat: MATV, tints: [[1, 1, 0.95], [1, 0.95, 0.55], [0.95, 0.9, 0.75]], s: [0.8, 1.6], per: 260, env: {h: [-6000, -60], heat: [0.3, 1]}, field: 0.03, maxSlope: 1.6}, matB([0.95, 0.94, 0.8])), // sulfur: white and yellow round the vents (v11.511: from 0.3 of heat; to then from 0.18, which is iron water's, region.js RV)
   species('greymat', {mat: MATV, tints: [[0.6, 0.6, 0.62], [0.5, 0.5, 0.5], [0.42, 0.4, 0.42]], s: [0.8, 1.6], per: 220, chemo: [-400, -2], field: 0.03, maxSlope: 1.6}, matB([0.8, 0.8, 0.82])), // under a basin's chemocline: grey and black, and nothing else (v11.96: none round ours; the vents' and the carcass falls' mats are DEEP §4's; to v11.95 under the -450 everywhere)
   // the reds (TAXA): a rind, the light's floor and the reef's glue. rind paints the slope's rock red-purple from the greens' edge to −150;
   // limerind is the same crust laying lime in the bright pounded water of the crest and the skerries (pink; a real reef's crest is this,
@@ -1678,25 +1670,6 @@ const FLORA = [
   species('climbj', {mat: MATRI, tints: GREENT, per: 0, lc: LANDC.climbj}, climbJB), // the root-climber
   species('climbr', {mat: MATRI, tints: GREENT, per: 0, lc: LANDC.climbr}, climbRB), // and the rosette climber
   {
-    id: 'chimney',
-    geo: chimneyGeo(),
-    mat: MAT,
-    col: [
-      {a: [0, 0, 0], b: [0, 4, 0], r: 1.3},
-      {a: [0, 4, 0], b: [0, 11, 0], r: 0.6}
-    ],
-    tints: [
-      [1, 1, 1],
-      [1.1, 0.9, 0.8]
-    ],
-    s: [0.8, 3],
-    tilt: true,
-    per: 44,
-    env: {heat: [0.45, 1]},
-    vent: true,
-    chem: false // v11.67: a chimney is black sulfide, not the mats' sulfur
-  },
-  {
     id: 'limpet',
     geo: limpetGeo(),
     mat: MAT,
@@ -1706,7 +1679,7 @@ const FLORA = [
     ],
     s: [0.7, 1.8],
     per: 260,
-    env: {heat: [0.3, 1]},
+    env: {h: [-6000, -60], heat: [0.3, 1]},
     chem: false // v11.67: a vent grazer's shell is black sulfide (PLANET), never the mats' yellow
   },
   // structures (big: drawn by the far layer for the whole world, placed by far.js bigsFor; a cell registers only their collision)

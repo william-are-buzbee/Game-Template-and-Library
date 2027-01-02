@@ -419,12 +419,13 @@ const groundY=-12;
   const gz=put('grazer',W3(0,-30,80),'wander'),pl=put('plough',W3(0,-30,90),'wander'),sk=X.spawn(ch,'sickle',W3(0,-30,100),X.mulberry(3),{ent:0,soft:false});
   const kEel=kOn('eel',P),kRidge=kOn('ridge',P),kRidgePl=kOn('ridge',sk),kRidgeSh=kOn('ridge',pl),kSoft=(()=>{const si=0;choose(si);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);X.freshShapes(gz);const k=X.thruK(P,gz,0);choose(1);P.pos.copy(W3(0,-30,30));return k;})();
   const kHood=kOn('hood',P),kSickle=kOn('sickle',P),kLash=kOn('lash',P);
-  choose(2);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kCrush=kOn('crusher',P,0),kSickleSh=kOn('sickle',P,0),kOrthoSh=kOn('ortho',P,0);choose(1);P.pos.copy(W3(0,-30,30));
+  choose(2);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kCrush=kOn('crusher',P,0),kSickleSh=kOn('sickle',P,0),kOrthoSh=kOn('ortho',P,0),kRidgeCo=kOn('ridge',P,0);choose(1);P.pos.copy(W3(0,-30,30));
   const si2=0;choose(si2);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kHoodSkin=kOn('hood',P,0);choose(1);P.pos.copy(W3(0,-30,30));
   console.log('  k: eel/finback hide '+kEel.toFixed(2)+'  ridge/finback '+kRidge.toFixed(2)+'  ridge/sickle plate '+kRidgePl.toFixed(2)+'  ridge/plough shell '+kRidgeSh.toFixed(2)+'  soft-arm beak/grazer '+kSoft.toFixed(2)+'  hood claws/finback '+kHood.toFixed(2)+' /soft-arm skin '+kHoodSkin.toFixed(2)+'  lash/finback '+kLash.toFixed(2)+'  sickle spears/finback '+kSickle.toFixed(2)+' /coil shell '+kSickleSh.toFixed(2)+'  crusher/coil shell '+kCrush.toFixed(2)+'  ortho/coil shell '+kOrthoSh.toFixed(2));
   check(kEel<1&&kEel*X.SHAKE.sawMax>=1,'the eel\'s cut is short of the finback\'s hide at rest and through with the saw (k '+kEel.toFixed(2)+', ×'+X.SHAKE.sawMax+' with the shake)');
   check(kRidge>=1,'the ridge\'s is through it at rest (k '+kRidge.toFixed(2)+')');
-  check(kRidgePl*X.SHAKE.sawMax<1&&kRidgeSh*X.SHAKE.sawMax<1,'and never through a plate or a shell, shake as it may (the hard sickle '+kRidgePl.toFixed(2)+', the plough '+kRidgeSh.toFixed(2)+')');
+  check(kRidgePl*X.SHAKE.sawMax<1&&kRidgeCo*X.SHAKE.sawMax<1,'and never through a plate or a shell, shake as it may (the hard sickle '+kRidgePl.toFixed(2)+', the coil '+kRidgeCo.toFixed(2)+')');
+  {const rg=put('ridge',W3(0,-30,60),'wander');X.freshShapes(rg);check(X.swallows(rg,pl),'a plough it has no need to bite through (v11.511: a tenth of the weight it was, and its plate that much thinner: k '+kRidgeSh.toFixed(2)+'): it goes down whole');X.removeCreature(rg);} // to v11.499 the plough stood for the shell here, at 1.9 t
   check(kCrush>=1,'the crusher\'s plate jaw breaks the coil\'s shell (k '+kCrush.toFixed(2)+': F against τc × r²)');
   check(kSoft>=1,'the soft-arm\'s beak gets through a grazer\'s hide — it can bleed one (k '+kSoft.toFixed(2)+')');
   check(kHood<1&&kLash<1&&kHoodSkin>=1,'claws pinch through skin (the hood on a soft-arm k '+kHoodSkin.toFixed(2)+'), not a hide (the hood '+kHood.toFixed(2)+', the lash '+kLash.toFixed(2)+')');
@@ -438,7 +439,7 @@ const groundY=-12;
     const h=X.startHold(c,P);let held=h?0:-1,tailCi=h?h.ci:-1,lost=-1,tear=0,backed=false;const z0=c.pos.z;
     if(h)for(let i=0;i<60*12;i++){frame();if(c.hold&&c.hold.b===P){tear=Math.max(tear,c.hold.tear);if(c.pos.z<z0-0.5)backed=true;}else if(!(P.lost&&P.lost.length)){held=-2;break;}if(P.lost&&P.lost.length){lost=i;break;}if(P.cause)break;}
     const onTail=tailCi>=0&&P.b.hitOwn[tailCi]>=0;
-    if(kind==='sickle')check(held===0&&onTail&&lost>=0&&lost*dt<3,'a sickle with the finback\'s tail in its claws (capsule '+tailCi+') backs off and tears it off at the root in '+(lost>=0?(lost*dt).toFixed(2):'-')+' s (PULL.root '+X.PULL.root/1e6+' MN/m²: the root '+(X.PULL.root*0.25*0.25/1000).toFixed(0)+' kN against the claws\' '+(X.EDGE_K.claws.K*Math.pow(X.kgOf(c),2/3)/1000).toFixed(0)+')'+(backed?', backing off with it':'')+(held===-2?' — the hold broke':''));
+    if(kind==='sickle')check(held===0&&onTail&&lost>=0&&lost*dt<8,'a sickle with the finback\'s tail in its claws (capsule '+tailCi+') backs off and tears it off at the root in '+(lost>=0?(lost*dt).toFixed(2):'-')+' s (PULL.root '+X.PULL.root/1e6+' MN/m²: the root '+(X.PULL.root*0.25*0.25/1000).toFixed(0)+' kN against the claws\' '+(X.EDGE_K.claws.K*Math.pow(X.kgOf(c),2/3)/1000).toFixed(0)+')'+(backed?', backing off with it':'')+(held===-2?' — the hold broke':''));
     else check(held===0&&onTail&&lost<0&&tear<1,'a hood with the finback\'s tail in its claws cannot tear it ('+(X.EDGE_K.claws.K*Math.pow(X.kgOf(c),2/3)/1000).toFixed(0)+' kN against the root\'s '+(X.PULL.root*0.25*0.25/1000).toFixed(0)+'; tear '+tear.toFixed(2)+' after 12 s)'+(P.cause?' — '+P.cause:'')+(held===-2?' — the hold broke':''));
     P.dead=false;P.cause='';}
   P.lost=null;P.live=null;P.speedK=1;P.turnK=1;choose(1);

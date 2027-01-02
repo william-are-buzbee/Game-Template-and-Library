@@ -17,16 +17,16 @@ const CAM_BODY={at:1.04,per:1.79,share:2.47,least:3}; // v11.75: the third-perso
 // An ability is a part's (v11.75): each of the game's abilities tied to the part that makes it physically possible, in this order — the first that fits
 // is Q, and a body with none of them has none. ink: the mantle, or the cups (the ink sac is an organ of the jet's cavity); stun: a tail that swings (the finback's blow);
 // withdraw: a coiled soft body with a shell wide enough to pull into (the shell's aperture at least the body's radius); ram: the ram's blow (combat.js
-// RAM, the world's rule for the striker); shut: the valves clamped (the hingeshells' hinge, PLANET: clamped shut when threatened — the covering reads
-// shell under them, combat.js coverAt, and the body is still; not invulnerable, the edge decides). The three roster players keep exactly the one they had
+// RAM, the world's rule for the striker); shut: the plates drawn down (the scuttle's valves; PLANET: clamped shut when threatened — the covering reads
+// shell, combat.js coverAt, and the body is still; not invulnerable, the edge decides). The three roster players keep exactly the one they had
 const ABILITIES=[
   {id:'ink',part:'the jet',fits:sp=>sp.core.kind==='mantle'||sp.core.kind==='cups'}, // v11.506: the cups are a pump with a cavity as the mantle is
   {id:'stun',part:'the tail',fits:sp=>sp.parts.some(p=>p.kind==='tail'&&p.style!=='stub')},
-  {id:'withdraw',part:'the shell',fits:sp=>sp.core.kind==='coilbody'&&sp.parts.some(p=>p.kind==='shell'&&(p.style==='coil'?p.R1:p.r0)>=(sp.core.R||0))},
+  {id:'withdraw',part:'the shell',fits:sp=>sp.core.kind==='keeled'||sp.core.kind==='coilbody'&&sp.parts.some(p=>p.kind==='shell'&&(p.style==='coil'?p.R1:p.style==='wound'?p.r0*(1-WOUND.thick):p.r0)>=(sp.core.R||0))},
   {id:'ram',part:'the ram',fits:sp=>sp.parts.some(p=>p.kind==='weapon'&&p.style==='ram')},
-  {id:'shut',part:'the valves',fits:sp=>sp.parts.some(p=>p.kind==='valves')}
+  {id:'shut',part:'the plates',fits:sp=>sp.core.kind==='plated'||sp.parts.some(p=>p.kind==='valves')} // v11.511: a plated body draws its limbs in under its plates and holds them down; nothing on it shuts but that
 ];
-const LEGS_BACK=['placed','walk','hang','march'],LEGS_AWK=0.55; // v11.78: the leg styles built to step backward — jointed pairs. v11.79 (the person, 22 Sep 2026: "any pair of legs should be able to back up as long as it makes sense … if your back legs don't work you can't use your front very well, but you could probably try"): a paddle row (rock, swim) and the raptors' rear pairs back too, awkwardly, at LEGS_AWK of a jointed pair's rate
+const LEGS_BACK=['placed','walk','hang','march','tread'],LEGS_AWK=0.55; // v11.78: the leg styles built to step backward — jointed pairs. v11.79 (the person, 22 Sep 2026: "any pair of legs should be able to back up as long as it makes sense … if your back legs don't work you can't use your front very well, but you could probably try"): a paddle row (rock, swim) and the raptors' rear pairs back too, awkwardly, at LEGS_AWK of a jointed pair's rate
 function legsBackOf(spec){let sp;try{sp=fillSpec(spec);}catch(e){return 0;}let k=0;for(const p of sp.parts)if(p.kind==='legs')k=Math.max(k,LEGS_BACK.indexOf(p.style)>=0?1:LEGS_AWK);return k;} // the best backing any pair of its legs can manage, 0 if it has none
 function abilitiesOf(spec){let sp;try{sp=fillSpec(spec);}catch(e){return [];}return ABILITIES.filter(a=>a.fits(sp)).map(a=>a.id);} // every ability the body has, in the table's order (fillSpec: the registry's defaults where the spec is silent)
 function bodyKind(spec){return spec.clade==='ringmouths'?(spec.core&&spec.core.kind==='coilbody'?'coiled':'arms'):'other';} // the kind of body a spec is (v11.309; presetFor's to v11.308): a coiled ringmouth, another ringmouth, anything else — combat.js PLAYER_GRIP, the crusher's preyClade

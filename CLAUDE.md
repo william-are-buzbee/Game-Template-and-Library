@@ -46,7 +46,9 @@ These are the repository standard (`docs/standard.md`); `main` is locked by the 
   machine is split across several (`"shards": n` in its package.json: `<name>-1` … `<name>-n` run its tests, each
   given `SHARD=k/n`, which its test script must honour — Tethys's does), and browser tests too slow for one the same way
   (`"smokeShards": n`: `<name>-browser-1` … `-n` each build and run `npm run smoke` with `SHARD=k/n` — Tethys's
-  `test/browsers.js` honours it; `docs/decisions.md` 30).
+  `test/browsers.js` honours it; `docs/decisions.md` 30). Slow browser tests that only some files can break are a group
+  (`"smokeGroups"`), left out of a pull request that changes none of those files and run on every merge: Tethys's three over the
+  clouds. The pull request says so, and `main`'s run is read after its merge (`docs/decisions.md` 36).
 - **The pull request says** what changed and why, what was checked and what was looked at, and what the person should
   try on the preview: which game, which keys, what to look for. Say plainly what could not be checked from a session.
   A change to anything that runs every frame or at load also says **what it cost**, measured before and after (below, and

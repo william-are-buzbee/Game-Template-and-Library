@@ -134,6 +134,7 @@ function solidPush(p,pad,vel,extra,noPad,own){ // own (v11.52): only extra's has
         }
       }
     }
+    if(LU_O!==null&&!own&&!extra&&luPush(p,pad,vel))moved=true; // v11.511: the lava's own, which grow (pillows.js)
     if(CC.on&&ccBody(p,pad,vel))moved=true; // v11.501: the column coast's (columns.js)
     if(!moved)break;any=true;
   }
@@ -244,7 +245,7 @@ function resolveBodies(list){
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,cy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0,-1],wd:1,gw:null,bend:null,of:null,lie:0,out:-1,side:1,back:false,hole:null,elbow:0,clasp:false,jaw:0,gape:0,shut:false}; // of: the chain it is part of or hangs from; lie, out, side, back, hole: how it lies in its hole (longback.js; kind 4 are its chains). v11.506: elbow: the joint that is a hinge and bends one way only (0: none; `up` is then the hinge's own line, and the arm's back square to it); clasp: its last link is two leaves that open by jaw, rad (or by gape, what the pose itself asks: a strike at nothing); shut: they have closed on something
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,pin:false,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,cy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0,-1],wd:1,gw:null,bend:null,of:null,lie:0,out:-1,side:1,back:false,hole:null,elbow:0,clasp:false,jaw:0,gape:0,shut:false}; // of: the chain it is part of or hangs from; lie, out, side, back, hole: how it lies in its hole (longback.js; kind 4 are its chains). v11.506: elbow: the joint that is a hinge and bends one way only (0: none; `up` is then the hinge's own line, and the arm's back square to it); clasp: its last link is two leaves that open by jaw, rad (or by gape, what the pose itself asks: a strike at nothing); shut: they have closed on something
 }
 // A body behind its head (sign −1: the eel's) bends where its head turned (v11.496; the person, 1 Jan 2027: it "needs to have unguiliform swimming (whatever is where you use your whole body to move) in order to be
 // effective at turning"). Its rest was straight behind the head and its spring drew it there, so a turn swung the whole length round behind the head: a ring 15 m and more across for 9 m of animal. Now the turn stays
@@ -278,7 +279,7 @@ const SWAY=0.5;
 // velocity its chains take whole, SIM.dv; the turn and the stroke still lag by SWAY. Every other rig's hold is 0, as before.
 const SIM={shapes:[],self:null,ch:null,vx:0,vy:0,vz:0,hold:0,take:0,jump:false,dvx:0,dvy:0,dvz:0,dR:new Float64Array(9)},JOINT_SOFT=0.2; // the joint limit's ramp width in cos: 0.55 -> 0.75 is 57 -> 41 degrees
 const CPT={x:0,y:0,z:0},CHAIN_V=40,SKIN_V=8; // CHAIN_V: m/s a chain's point moves at about its root, at most; SKIN_V (v11.507): one of a whole body in one skin past the way it goes: put against a rock its tail was thrown about by its own joints
-function chainGround(x,z,y){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?CC.on?ccStand(x,z,y,ch.h(x,z)):ch.h(x,z):floorAt(x,z,y);}
+function chainGround(x,z,y){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?CC.on?ccStand(x,z,y,ch.h(x,z)+ogUp(x,z)):ch.h(x,z)+ogUp(x,z):floorAt(x,z,y);}
 function simChain(c,e,s,dt){
   const P=c.pts,V=c.vel,R=c.restL,n=c.n;if(dt<1e-4)return;
   // rest in world; the rest's own velocity (the body moving, the swim pose) is what the drag is measured against, so a
@@ -345,6 +346,7 @@ function simChain(c,e,s,dt){
 // A rig: the chains of one mesh plus the skin — per vertex, the segment it belongs to and its offset from that segment's
 // origin in the segment's rest frame. Skinning is in the owner's local frame (points converted once per segment).
 const RIG_STUMP=1; // a dropped arm (combat.js autotomy): this many segments stay as the stump; the rest collapse to its end and grow back as c.grow runs 0..1 (v11.57)
+const RIG_STILL=0.0004; // m: a rig no point of which has moved by as much since it was drawn is not drawn anew
 const ELBOW_STUMP=0.4; // v11.506: of an arm with an elbow, whose first link is half of it, no more than this share of that link; it is a whole upper arm again before the forearm comes
 function rigSkin(rig,e){
   const s2=e[0]*e[0]+e[1]*e[1]+e[2]*e[2],tx=e[12],ty=e[13],tz=e[14];
@@ -360,6 +362,7 @@ function rigSkin(rig,e){
       const f=(seg+k)*12;F[f]=xx;F[f+1]=xy;F[f+2]=xz;F[f+3]=yx;F[f+4]=yy;F[f+5]=yz;F[f+6]=zx;F[f+7]=zy;F[f+8]=zz;F[f+9]=LP[i];F[f+10]=LP[i+1];F[f+11]=LP[i+2];if(on){ux=yx;uy=yy;uz=yz;}}
     if(c.gone){const keep=Math.min(n,RIG_STUMP+Math.round((c.grow||0)*(n-RIG_STUMP)));if(c.elbow&&keep===RIG_STUMP){const q=ELBOW_STUMP+(1-ELBOW_STUMP)*Math.min(1,(c.grow||0)*2*(n-RIG_STUMP)),f=seg*12,i=keep*3;for(let h=0;h<3;h++){F[f+6+h]*=q;LP[i+h]=LP[h]+(LP[i+h]-LP[h])*q;}}for(let k=keep;k<n;k++){const f=(seg+k)*12;for(let q=0;q<9;q++)F[f+q]=0;F[f+9]=LP[keep*3];F[f+10]=LP[keep*3+1];F[f+11]=LP[keep*3+2];}} // a dropped arm (combat.js autotomy, v11.55): the stump stays, the rest collapses to its end and grows back (v11.57)
     seg+=n;if(c.clasp){const l=(seg-1)*12;for(let q=0;q<2;q++){const f=(seg+q)*12,a=(c.on?c.jaw:Math.max(c.jaw,c.gape))*(q?-0.55:0.45),ca=Math.cos(a),sa=Math.sin(a);for(let h=0;h<3;h++){F[f+h]=F[l+h];F[f+3+h]=F[l+3+h]*ca-F[l+6+h]*sa;F[f+6+h]=F[l+6+h]*ca+F[l+3+h]*sa;F[f+9+h]=F[l+9+h];}}seg+=2;}} // the clasp's two leaves: the last link's own frame, each turned its share of the opening about the hinge's line at the wrist
+  {const W=rig.was,n=seg*12,e=RIG_STILL/Math.sqrt(s2);if(W===null||W.length!==n)rig.was=F.slice(0,n);else{let i=0;while(i<n&&Math.abs(F[i]-W[i])<e)i++;if(i===n)return;W.set(F.subarray(0,n));}} // v11.511: as it was last drawn: nothing is worked out and nothing sent (a whip or a tail that lies on the ground)
   if(rig.flat!==null)lkFlat(rig.flat,F,pos,nor); // one skin over many links (longback.js)
   else for(let v=0,nv=SG.length;v<nv;v++){const f=SG[v]*12,i=v*3,lx=LO[i],ly=LO[i+1],lz=LO[i+2],nx=LN[i],ny=LN[i+1],nz=LN[i+2];
     pos[i]=F[f]*lx+F[f+3]*ly+F[f+6]*lz+F[f+9];pos[i+1]=F[f+1]*lx+F[f+4]*ly+F[f+7]*lz+F[f+10];pos[i+2]=F[f+2]*lx+F[f+5]*ly+F[f+8]*lz+F[f+11];
@@ -384,7 +387,7 @@ function makeRig(segs,mat,chains){
   const geo=new THREE.BufferGeometry();
   const pa=new THREE.Float32BufferAttribute(fp,3),na=new THREE.Float32BufferAttribute(fn,3);pa.setUsage(THREE.DynamicDrawUsage);na.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('position',pa);geo.setAttribute('normal',na);geo.setAttribute('color',new THREE.Float32BufferAttribute(fc,3));
-  const rig={geo:geo,mesh:new THREE.Mesh(geo,mat),chains:chains,lo:fp.slice(),ln:fn.slice(),sg:fs,flat:null,solid:true}; // flat: the points of a skin that runs over the joints (longback.js lkPoints)
+  const rig={geo:geo,mesh:new THREE.Mesh(geo,mat),chains:chains,lo:fp.slice(),ln:fn.slice(),sg:fs,flat:null,solid:true,was:null}; // was: every segment's frame as it was last drawn (rigSkin); flat: the points of a skin that runs over the joints (longback.js lkPoints)
   rig.mesh.frustumCulled=false;
   return rig;
 }

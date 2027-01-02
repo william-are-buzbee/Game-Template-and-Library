@@ -36,6 +36,12 @@ export interface Workspace {
    * browser tests too slow for one machine. Each runs `npm run smoke` with SHARD=k/n, and the smoke script runs only its k-th part.
    */
   smokeShards?: number;
+  /**
+   * package.json's "smokeGroups": browser tests a pull request may leave out. By a group's name, the files it watches, relative to
+   * the workspace (one ending in `/` is a folder). A pull request that changes none of them runs the browser tests with the group's
+   * name in SMOKE_SKIP (tools/lib/jobs.ts), and the smoke script leaves it out. On main every group runs.
+   */
+  smokeGroups?: Record<string, string[]>;
 }
 
 /**
@@ -80,6 +86,7 @@ export function workspaces(): Workspace[] {
         ...(pkg.card ? { card: pkg.card as Card } : {}),
         ...(Number.isInteger(pkg.shards) && pkg.shards > 1 ? { shards: pkg.shards as number } : {}),
         ...(Number.isInteger(pkg.smokeShards) && pkg.smokeShards > 1 ? { smokeShards: pkg.smokeShards as number } : {}),
+        ...(pkg.smokeGroups ? { smokeGroups: pkg.smokeGroups as Record<string, string[]> } : {}),
       });
     }
   }

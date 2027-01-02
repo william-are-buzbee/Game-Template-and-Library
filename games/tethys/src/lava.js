@@ -83,6 +83,7 @@ function nlBuild(b){const rg=mulberry(b.seed^0x1a7a),M=rbMesh(),S=[],lt=b.lt||1,
   else if(b.v===2){nlSlab(M,rg,S,0,0,0,b.r,b.th,b.a,b.tip,t);if(b.two)nlSlab(M,rg,S,Math.cos(b.a+1.5)*b.r*0.35,-b.th*1.05,Math.sin(b.a+1.5)*b.r*0.35,b.r*b.two*1.1,b.th*0.8,b.a,0.02,nlTone(rg,0.9*lt));}
   else if(b.v===3)for(const q of b.B)nlRock(M,rg,S,q[0],q[1]+q[3]*0.22,q[2],q[3],nlTone(rg,lt));
   else if(b.v===4)for(const q of b.B)nlPillow(M,rg,S,q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],nlTone(rg,lt));
+  else if(b.v===8)luBuild(M,rg,S,b);
   else if(b.v===5)F=nlArch(M,rg,S,b.l,b.a,b.w,b.top,b.low,b.th,t);
   else if(b.v===7)lfShell(M,rg,S,b);
   else if(b.v===6)nlRoof(M,rg,S,b.A,b.Z,b.ea,b.eb,b.dk,nlTone(rg,lt));

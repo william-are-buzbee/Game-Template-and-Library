@@ -203,6 +203,42 @@ The person, 31 Dec 2026, with eight photographs (Staffa and its cave, the Carsai
 
 **Not done.** The other places on the photographs that this is not: a hillside of bent columns, an arch, a cobble beach at the foot. Nothing nests on the ledges. No spray where a sea breaks on it beyond what every rock has. The game casts no shadow of one column on the next at a low sun, so at dusk a side that turns to it is lit though its neighbour stands in the way.
 
+## Built: the hot springs (v11.511)
+
+The person, 1 Jan 2027, of four kinds of vent under water: *"As for the vents discussion, hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4."* This is the first of the four: hot springs by the shore. The other three (chimneys of rust at 70 to 80 m, gardens of rust down the flank, one place where the lava itself comes out under water) are to read the same field.
+
+**Where.** (-15883, 23646), the south-west shore of m171, the youngest live volcano (0.97 million years, 150 m high), 210 m of it along the shore, 8 to 28 m down. Nobody placed it; the rule below did.
+
+**Why there.** Three things have to meet (region.js `VT`, `vtArm`):
+
+1. **Magma near.** A volcano that is still building has it under its middle. Its heat is taken to fall off with the distance from there as a bell curve, 3 km wide.
+2. **A way up.** The crack its last eruption came by, which runs down one of its two rift arms. How fresh it is the lava on top of it tells: whole for lava under 30 years old, nothing past 125.
+3. **Sea water over it,** and not too deep: 4 to 30 m, or the gas stays in the water and there is no white water to see.
+
+Of the three live volcanoes one has all three, on one arm of its two. The big island's arms are as fresh, and 24 km from its magma. m165's are near enough, and their last flow is 160 years old. The same table will find another wherever the same things meet in another world.
+
+**What the field is** (`vtHeat`, into `FI.heat`, 0 to 1; 0 everywhere since v11.280). Cracks first: one in line with the rift arm, 120 m long, and four short ones beside it along the shore, each turned a little from it, as the ground over a dike breaks. On the cracks the mouths, 8 to 19 m apart, strongest at a crack's middle and nothing at its ends. Three of them are great and stand 48 m apart or more; the rest are a fifth to two thirds of them. The field at a point is the most of three: a mouth's, a few metres across; its crack's, 5 m; and the warm ground's round both, 19 m.
+
+**What the heat does to the ground,** from the cold in. Under 0.04 nothing. From there to 0.09 the reef and the weed stop (world.js `VTR`), and what is left is bare black lava, with no lime on it, for the water is sour. From about 0.25 the crust (vents.js `VTG`): smooth sheets of the white threads that live on sulphur, with a soft ragged edge and bare ground between, as at Milos and Panarea; from 0.44, near the mouths, dull yellow, and rust in it.
+
+**The crust is ground.** The first try laid it as flakes and loose blocks, and from 12 m it was a heap of stones and from 60 m broken glass that glowed. It is a skin, so it is the ground's own colour and nothing on it, a pixel at a time in the ground's own shader, as the line between sand and rock is. Every point of the ground carries its heat (`aFarC`'s fourth number, which was spare), and the ground is asked every 1.1 m where it is warm. Its paint is dark and red, for 15 m of water lays green on it: on paper dirty, down there chalk. The column is to be the brightest thing in sight and the crust the second.
+
+**What is seen of it** (vents.js), in the order it was made:
+
+1. **From over the sea:** pale milk on dark water, three places with a bright head each and a trail that thins down the current for 60 to 150 m. There is no edge to it, and it is not foam: it is part of the water's own colour, under its shine. Over a mouth the face is domed a little, by its slope alone.
+2. **Under the sea:** a column of milk from each great mouth up to the face, widening as it climbs, billowing; the milk lying under the face, with the light in it; short pale columns over the middling mouths that give out on the way; and strings of bubbles over all of them.
+3. **At the mouths, and only there, something cut** (`vtBuild`): a low cone round a dark throat, a step under it, and shelves that lap outward and down, each grown out from under the last, 9 to 12 pieces at a great mouth and 1 to 3 at another, none over a metre high. What the water carries sets where it meets the cold, so it builds from the mouth outward. Every side leans out as it goes down and ends half a metre under the ground, so none has an underside to show.
+
+4. **On the land** where the same crack comes ashore: thin steam, leaning far over with the wind, gone in twenty metres, and half as tall again on a still day. From low over the sea the milk itself cannot be seen past a few hundred metres (at 500 m and 3 m up it lies at less than half a degree, a line thinner than the picture's own), so the steam is what tells a boat where to go.
+
+**One flow moves all of it** (`ventFlow`): the steady current along the shore, the tide's stream, and the wind's drag on the top. So the columns lean the way the trails go, and both turn with the tide.
+
+**In the milk you see milk:** the water's clearness falls to a seventh in the heart of it (`ventHaze`). What lights the milk has come through water, so a low sun's orange leaves it pale and not yellow (`vtL`).
+
+**What the heat does by itself to what lives there** (nothing new was made to live there, and nothing is hurt yet). The cinder comes, three of them, since its row asks for a heat of 0.06 and up. The picker could be there a third of the time; the ortho's row for vents comes to three in a thousand. The basker would have had a tenth of an animal at 24 m down, which was wrong, and its row is now the deep's. No body is warmed: above 60 m the sea's temperature is one number (`TEMP.top`, 27 degrees) and the heat is read only under that (`tempAt`), so an arrow over a mouth is as warm as one off it.
+
+**Not done.** No harm from the heat or the sour water, which is the person's to ask for. No name, no sign on the map. The bare ring has smooth ground with nothing on it, as the bare ground has everywhere.
+
 ## Built: the ground drawn as ground (v11.400)
 
 The person, 27 Dec 2026, shown their own five places without slabs and without grain: *"I actually really enjoy the smoothed out and new looking underwater areas"*; *"it's going to feel like a scuba diving game now"*. On grain: *"the grain is simply looking odd for this game, so we best just leave it off for now."*
@@ -334,3 +370,86 @@ Agreed 27 Dec 2026 (*"As for 1 and 2, yes. I agree"*): the shelf, the small clif
 - Limestone in air is all new sand and rubble: no atoll stands high enough today to have caves and pits.
 - Green sand (Papakōlea's) needs a cone at the shore: with step 3's vents.
 - The coats of the animals (`coatClassAt`) read their own classes, not this rule. To bring together when play reads the ground.
+
+## Built: the rust chimneys (v11.511, the first group)
+
+The second of the four kinds of vent (the person's words are above). One group at (-15964, 23786), 70 to 80 m down, where the reef's foot ends on m171's black lava: a leader 4.3 m to its highest horn, heap and all, two lower stands 6 and 7 m from it, 2.5 and 2.9 m, and one that fell, 6 m off. Nobody placed it: it is on the same crack as the hot springs, 160 m from their middle and 50 m below them.
+
+**Why there, in one rule.** It is the springs' crack; **how deep it opens decides what comes out of it** (region.js `RV`, `vtSeep`). Above some 30 m the gas leaves the water, and that is the milk. Under some 60 m the weight of the sea holds the gas in, so there is nothing white and no smoke: the water has come a long way through the rock, has left its sulphur in it, seeps out hot and not boiling (36 degrees against the sea's 25), and carries iron. Iron water rusts where it meets the sea, and sets at once. So each mouth builds a tube round itself, and it grows. The further down the crack, and the older the crack, the weaker the seep: that is the rust gardens, and they are to ask the same question of the same crack.
+
+**The same field** (`rvHeat`, into `FI.heat`): 0.28 at most, at a stand's foot, and so under the 0.3 from which everything that lives on sulphur begins; a faint warmth along the crack; and 11 m round all of it enough (0.1) to stop the reef. So from the outside in: reef, a bare black ring, a little mat, chimneys.
+
+**A stand is one thing** (rust.js `rvBuild`, block record k 14), as they are off Panarea at the same depth: a heap, wider than it is tall, of a few round lumps run into one dark skin (`rvLump`); on each lump a spire, four to six of them, short and thick, at different heights and leans, every other one with a pointed horn to its lip, and none near the middle one's height; and knobs on its sides, most of them on the low side. The spires grew in stages, so they thicken to each lip they once ended in and come out of it narrower. Seven sides to a spire, twelve to the heap; 1,119 faces to the leader, 626 and 571 to the lesser two, 598 to the fallen one. The heap spreads downhill, and its foot goes half a metre into the ground at every corner. The first try was nine tapered posts in five stands down the slope, each alone: they read as stumps, or as teeth. The second had spires half as tall again and two thirds as thick, over an upright hole with an even rim in every heap: two small castles.
+
+**The hole** is where the water first came out, and the leader alone has one: low, lopsided, wider than it is tall, two of the heap's columns wide and one of its bands high. It has no rim. Its brow is a lump of the heap itself, pushed out over it, with the rust running off that in two tips; inside, one end is shallow and the other goes in under the brow, out of sight.
+
+**Most mouths have grown shut** (`shut`), a blunt rusted tip where the rim was: two or three to a stand are open. With all of them open, any two of a size side by side were a pair of eyes, and the 2.3 m stand from above, with the heap's corners outside them, an owl. So of two mouths that can be seen together and are within half as wide again of each other (`RVB.like`), the later one is shut. test/vents.js looks for eyes from 217 ways round each stand: 52 pairs before, none now. The warm water and the flakes come from the open ones only.
+
+**Turned together.** A band of a skin is turned to face outward as one (`side`), and no corner of a spire stands behind the ones under it. Turned face by face, a sliver in a fold showed its back, and the water could be seen through some of the necks; test/vents.js looks at each from all round for that.
+
+**An outline first.** There is little light at 75 m. From the slope beside them they stand black against the open water, and the leader is what is seen from 40 m.
+
+**The one that fell:** a low heap with the stump of it, a small spire grown since, and from it down the slope the three lengths it broke in, sunk to their middles, their broken ends open.
+
+**The rust drapes.** It starts at a lip and runs down in tongues like wax (`band`): so many whole bands of faces to a tongue, and then the one triangle that hangs from the edge above, so that each ends at the edges of faces and no line goes round. The one that runs down the low side is broken, its upper part in one column of the heap and its lower in the next, for whole it was two flat faces. Brightest at the lip, duller the further down, and black rock between. On the heap it runs from the foot of a spire and from under a knob. It is not lit to save it. Red is weaker at 75 m and not gone in this sea: the daylight that gets there has kept about 0.65 of its red against its blue (the sea's own table, atmosphere.js `SPECTRAL`), and 10 m more of water to the eye takes 8 in a hundred. Paint of four parts red to one and a half of green is therefore a dull orange from 10 m, and from 40 m only its dark is left. After dark the lips are a pale brown, which is what blue light makes of rust.
+
+**The mats** are the ground's own colour, as the springs' crust is (`rvGround`, asked by vents.js `vtGround` under 46 m), with the same soft ragged edge, and about a third of a lip's light: no lighter than the bare rock, and told from it by their hue. They gather at each heap's foot and run a little way down the slope, where what falls out of the water goes. What makes their edge ragged is held under what the crack alone is warm by, so there is never a spot of them anywhere else. They are what lives on the iron itself.
+
+**The water over them** is warm and clear. It is seen by what it bends (`RV_WARM`): the picture behind it, a few pixels off, and a little light and dark in thin wisps going up. Nothing else is drawn of it, and on the low setting, which keeps no copy of the picture to bend, nothing at all. In it a few flakes of rust that did not stay, rising, carried down the current, sinking (`RV_FLK`). Both are made within 95 m of the eye and under water, and moved wholly in the vertex shader.
+
+**What lives there:** the mats. By its own row the cinder may come (from 0.06), and the place is so small that it is 0.07 of an animal; nothing else answers to 0.28. The white and yellow tufts of the sulphur mats (flora.js `mat`) began at 0.18 and would have grown here; they begin at 0.3 now.
+
+**The old chimney is out** (flora.js's `chimney`, 11 m, and its plume of grey points and its light, chunks.js `addPlume`): it was a black smoker, and there are to be none. It had grown nowhere since v11.280.
+
+**The rest of them, not built.** One group only, until it has been seen (`RV.at` names it: the rule itself has no list). Asked of every arm of the three live volcanoes, the same question finds the crack 74 m down in six places, two to a volcano, and lets a group stand in five:
+
+| volcano, side | where | slope | lava, years | nearest land |
+|---|---|---|---|---|
+| m171, south-south-west: built | -15965, 23787 | 33° | 37 | 210 m |
+| m171, north-north-east | -14734, 21696 | 20° | 200 | 280 m |
+| m165, north-north-east | -54087, 2571 | 12° | 144 | 500 m |
+| m165, south-south-west | -55386, 5740 | 15° | 156 | 630 m |
+| m168, south-south-east | -14390, 10275 | 24° | 17 | 260 m |
+| m168, north-north-west: none | -25705, -39481 | 71°: a wall | 48 | 100 m |
+
+The limit is 40 degrees (`RV.steep`, `rvMay`). Built on even slopes to see: to 42 a heap stands as a heap; at 46 it is a tongue down a wall and its hole a slot. The four that are not built have not been looked at. They are listed in BACKLOG.md, for when the person says so.
+
+## Built: the rust gardens (v11.511, the first one)
+
+The third of the four kinds of vent. One garden at (-15984, 23792), 81 to 98 m down, just below m171's rust chimneys: some 400 m² of soft rust in five ragged patches, 35 m across and 22 down the slope.
+
+**The cause is the chimneys' own** (region.js `OG`, `ogMake`, `ogHeat`, into the same `FI.heat`). The crack goes on down the flank, and the water that has come that far through cold rock is only warm and builds no mouth: it oozes, and its iron rusts where it is. Ground that is pulled apart tears in short lines, each beginning beside the last, so there are three tears (`cr`) and not one line. The crust lies thickest in the hollow along a tear, and hangs downhill from there in tongues of 3 to 11 m, for what settles out of slow water settles down the slope. 0.2 of heat at most: less than a chimney's foot (0.28), and under the 0.3 from which anything lives on sulphur. Round all of it is the bare black ground that the chimneys have.
+
+**The ground under it is soft, and what one sees of it is cut.** The ground itself is raised, in low cushions with creases between (`swell`) and four steps where the crust has crept downhill (`steps`, `ogRise`): 1.2 m at the most, where the two come together. On that lies a sheet of flat pieces (garden.js `ogSkin`, `OGS`), each one colour out of five (`OGP`: a dark film, rust, two ochres, a dull yellow), about 0.7 by 0.9 m, and four for one toward the edge. Whether there is a piece, and which colour, is asked once, at its middle (`ogOn`: the heat, ragged by a noise that runs down the slope), so the crust ends in a broken line of pieces with a few lying off by themselves, and no colour fades into another.
+
+**The wet look is in the shapes.** The pieces belong to lobes (`ogLobe`), 1.6 to 2.9 m wide and 3 to 5 long, each begun at a place of its own, thickest toward its round low end, lapping over the one below it, as wax does that ran and set. Inside a lobe the pieces share their corners and make one sheet. Where a lobe ends a darker face stands, 0.08 to 0.45 m high, and those are all the lines there are: two lobes that meet at nearly one height are made one there (`hair`), for a lower lip is a line thinner than a pixel. A corner near a lobe's edge is moved on to it, and a long side there has a corner more, or the edge is a saw or straight; of a lobe that the others have all but covered nothing is shown, or a splinter looks out. Up to four pieces that have no crust of their own with crust all round them are covered with the rest (`ogIs`): a black hole in the thick of it is a nick, and no edge.
+
+**It was paint first, and that was wrong.** The first one was the ground's own colour, fading over half a metre and more, with folds drawn in the shader. It had no edge at any distance: a photograph of something blurred, on a screen where everything else is sharp. Before that, cut, these failed: cushions in chains (potatoes), ledges (claws), round pads (pancakes), lips along the steps (driftwood), clumps like moss (nuggets), and after it pieces that did not share their corners (roof slates). One sheet is what worked, as it did for the mats.
+
+**Its knobs** (`ogBuild`): nine clumps of one to three, 0.24 to 1.25 m, in the thick of the rust, where a chimney began and never grew; the lowest only just break through it. 66 faces each. Sheet and knobs are block records (k 15) in the cell's one mesh of rock, the sheet in tiles of four pieces by three so that none takes long to cut: some 10,300 faces in all. Each tile cuts only its own; what it shares with the next, a corner or a lobe, whichever comes first works out and keeps.
+
+**What one sees is what one stands on.** The sheet lies up to 0.6 m over the ground. As the pieces are cut they write their own height into a net of 0.2 m (`ogNet`), and everything that asks where the ground is adds it (`ogUp`: chunks.js `groundAt`, `floorAt`; physics.js `chainGround`). The crust lies on the ground as it is drawn, straight between the points it was asked at, and not on the ground as it is, which is under its own mesh in every hollow (`ogGr`): the black came through it where the slope was round.
+
+The ground's shader has nothing of the garden in it: the heat a garden gives the world is held under what the chimneys' mats begin at (`cap`).
+
+**Its colour is stronger in the code than on the screen.** At 85 m the sea has taken most of the red, and an ochre with more than half as much green as red turns olive there. So the pieces are nearly pure orange, and what stands in its own shade, the lobes' ends and the knobs, has less green yet.
+
+**Nothing has fallen on it**: no loose stone and no fallen block is put where the crust is (chunks.js, far.js; `ogFine`).
+
+## Built: lava under the sea (v11.511, one place)
+
+The fourth kind of vent. At (-16086, 23436) on m171, mouth at 43 m, a heap 24 m long and 22 across down a flank of 39 degrees, 370 m round the volcano from the rust chimneys.
+
+**Where and why** (region.js `LU`, `luPlace`). From where the arm's crack lies under 44 m of sea, along the flank to either side at that depth, no nearer than 110 m and no farther than 420, to where it falls away steepest and a heap can still stand (0.55 to 0.84 metres in a metre). The ground is a tongue of its own, 3.3 m up at the most (`luHeat`), and round it is bare black ground. Nothing of the springs' white and yellow or the chimneys' rust lies there, for nothing has had the time (`vtSkin`).
+
+**The heap is still** (pillows.js `luLay`, `luPillow`; block k 12, v 8). 459 pillows, 0.3 to 1.4 m across, 13,723 faces. Most are in 26 long strings: each comes out of the end of the one before it through a narrow neck, and lies on what is there already, sunk into it, for both were soft. One string in three stops half way. Out of one in five a small one broke through its side. What failed first: rows of them (potatoes), strings that stood on each other's backs (logs), and, at the picture stage, 250 of up to 3 m, which were boulders. A pillow has nothing on its under side, and what came to lie under all the rest is taken away, so the small ones cost little more than the large did. Under half of those over 0.7 m have a dead crack along the back: drawn in from both sides, dark down to where it closed.
+
+**What moves** is nine strings of five more, on top (`luStrings`), and all of a pillow is its place in one round of nine minutes (`luAt`): nothing is kept and nothing starts in front of anybody. Three strings are at work at a time, on the low setting two, for each needs one of the pool's lights. A pillow comes out bare and glowing, has gone dark red by the time there is a skin on it, and then the skin splits. It is 13 s in growing, a new one comes out of it after 12, and its cracks are dark 10 s after. A minute after its last one a string goes down into the heap, 5 cm a second, as what is under it gives; then its turn comes again. They are solid (`luPush`, called by physics.js `solidPush`): a round bar each, as long and as thick as it is now. Never for a cell that is being planted.
+
+**The line.** A pillow that moves is two meshes: the skin, in three plates that do not quite meet, and inside it the same shape, lit by nothing but itself. The plates have an edge as thick as the skin is, and the cracks run out at the root and on the side toward the slope, or one sees past a plate through the back of the next. What one sees between the plates is the heat. Cold, it is as dark as any cleft. Never yellow and never white. From some 20 m on a crack is thinner than a pixel, and the screen shows it or not, by chance. So there it is a line of its own (`luLine`), 1.25 pixels wide and as much darker as it is wider than the crack: the same light in all, near and far. The most of it at 60 m is a red spot.
+
+**The glow** is the pool's own lights, one for each string at work, and the halo they have in water, the same from wherever it is seen. When a string is done its light goes out before the next one's comes on.
+
+**The water** is one low bank of milk (`luBank`), 2 m deep over the pillows, thinning upwards and to all sides, and going with the current. It is the springs' material with one more case in it (vents.js `vtColumn`), worked out along the ray, so there is no surface for anything to cut an edge in. What it costs: a fish between the eye and the bank, when the eye is in the bank itself, is as milky as what is behind it. Upright columns, as the springs have, were a curtain here. The shimmer is the chimneys'.
+
+**The heat** is the water's (`luWarm`), read by `tempAt` and by nothing else. `tempAt` read nothing above 60 m until now, so it has a case for this one place. It hurts nobody, and as the sea is 27 degrees there and no animal is quicker for more, it changes nothing either.

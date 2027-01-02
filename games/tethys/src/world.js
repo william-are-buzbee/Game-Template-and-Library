@@ -674,7 +674,7 @@ function islandH(R,x,z,o,plx,plz){
   let tStep=tAll*tS;if(T.tw){const u=tS*64,i=u<64?u|0:63,f=u-i,a=T.tw[i]+(T.tw[i+1]-T.tw[i])*f,b=T.tl[i]+(T.tl[i+1]-T.tl[i])*f;tStep=tAll*(b+(a-b)*expoW);}
   let h=hb-tStep;
   // the rift arms: low broad ridges of younger flows from the summit out (v11.280: ours' collapse, dikes, fissure and seeps struck with ours, TETHYS.md)
-  let young=0,heat=0; // heat 0 until vents are generated (TETHYS.md, the one-offs)
+  let young=0,heat=0; // heat 0 here: a record has none of its own; a live volcano's is sample()'s (v11.511, region.js VT)
   const AG=R.land&&R.land.ag?R.land.ag:null;let age=AG?AG[0]:6+Math.log10(Math.max(R.age,1e-3)); // v11.294: the ground's age (AGE above): a land's base, or a record's own
   let gone=0,lime=0; // v11.396: the metres of volcano gone from over this ground; its limestone
   let fa=false,ageR=0,lfin=0,aaL=0,vcut=0,hsL=0,cK=0,cQ=0,uL=2; // v11.295, the relief's (AGE.rl, below): flowAge ran here (fa); the age of the flow under the last flows (ageR: the mosaic's, a rift's, an overflow's); the last flow's weight (lfin) and kind's draw (aaL); the valley's cut (vcut); the caldera's floor (cK) and a scar's (cQ) weights; the share of the land's radius (uL)
@@ -977,6 +977,7 @@ function sample(x,z,out){
   let nlK=false,nlN=0,nlS=0,nlU=0,nlB=0;if(NL.on&&NL_OFF===0&&LF_C!==null&&x>LF_B[0]&&x<LF_B[2]&&z>LF_B[1]&&z<LF_B[3]){const L=lfHere(x,z);if(L.length){const g=lfAt(L,x,z,h);if(g.k>0){nlK=true;nlN=g.n;nlU=0.94;nlB=1;hSmooth+=0.5*(g.h-h);h=g.h;young=lerp(young,0.8,g.n);age=lerp(age,1.2,Math.max(g.n,g.m));wth=lerp(wth,1.2,Math.max(g.n,g.m));}}} /* v11.492: the lava falls (region.js LF), and what ran on from them; a delta lies over its end */
   if(nlL!==null&&nlL.n>0){const g=nlAt(nlL,x,z,h);if(g.k>0){if(nlN<g.n||!nlK){nlN=g.n;nlU=g.sub;nlB=g.bare;}nlK=true;nlS=g.sand; /* taken out at once: the reef's place, below, may ask for the ground again */ hSmooth+=0.5*(g.h-h);h=g.h;young=lerp(young,0.8,g.n);age=lerp(age,g.age,g.n);wth=lerp(wth,g.age,g.n);}}
   let ccK=0;if(CC.on&&CC_OFF!==1&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]){const g=ccAt(x,z,h);if(g>h){const k=smooth(0,4,g-h);hSmooth=lerp(hSmooth,g,k);h=g;ccK=1;young*=1-k;const o=lerp(CC.age,CC.soil,smooth(0,6,h));age=lerp(age,o,k);wth=lerp(wth,o,k);gone*=1-k;lime*=1-k;if(k>0.5)ws=-1e4;}} // v11.501: the column coast (region.js CC): the turf on it, and the mass inside it. It cooled on land, so it is no pillow lava, though the open sea's floor is where half of it stands
+  let vtK=0;if(x>VT_B[0]&&x<VT_B[2]&&z>VT_B[1]&&z<VT_B[3]){heat=vtHeat(x,z)*smooth(2,-1,h);if(heat>0){vtK=smooth(VTR.bare[0],VTR.bare[1],heat);if(VT_M!==0)h+=VT.mound[0]*VT_M*smooth(-1,-3,h);young=lerp(young,0.7,vtK);lime=lerp(lime,-0.5,vtK);}} // v11.511: a live volcano's heat in the sea (region.js VT): bare new lava, for the sour water leaves no lime on it and no crumbs between, and a low mound at a mouth
   // ---- the conditions ----
   const f=out||new Float32Array(NF),light=smooth(-150,-10,h);
   const flow=clamp((lerp(0.4,0.2+0.6*upW,isl)*(0.55+0.45*shelfEdge)+0.8*pass)*(1-0.85*lag),0,1); // v11.58: the wake fades to the basin's steady 0.4 past the island (v11.102: the sill's gap and its jet, 0.95, went with the sill)
@@ -992,9 +993,9 @@ function sample(x,z,out){
   sub=Math.max(sub,rimK); // bare rock: the rim band (v11.280: and to v11.279 ours' dikes' crests and the collapse's blocks)
   if(h>0.5)sub=Math.max(sub,0.3);
   if(nlK){const q=h<-2?nlN>0.3?1:0:nlN;sub=lerp(lerp(sub,0.12,nlS),nlU,q);lime=lerp(lerp(lime,NL.pale,nlS),-0.5-0.5*nlB,q); /* under water sand or black, nothing between: half of each is neither, and drew a brown line along the foot */} // v11.492: lime under 0 is new lava (FI)
-  if(ccK&&h<0)sub=Math.max(sub,0.92);
+  if(ccK&&h<0)sub=Math.max(sub,0.92);if(vtK>0)sub=lerp(sub,1,vtK);
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
-  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*(nlK?w*(1-nlN):w);if(up>0){h+=up;if(!(lime<0))lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands (v11.492: a lime under 0 is new lava, and stays it)
+  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*(nlK?w*(1-nlN):w)*(1-vtK);if(up>0){h+=up;if(!(lime<0))lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands (v11.492: a lime under 0 is new lava, and stays it)
   let os=0;if(h<OS.band[0]&&h>OS.band[1]&&OS.on&&!OS_OFF&&NL_OFF===0){os=osPlace(x,z);if(os>0){const g=osLand(h,x,z,os);h=g.h;if(!(lime<0))lime=Math.max(lime,g.lime);sub=lerp(sub,g.sub,g.k);}} // v11.446: the shore of the last ice age: its cliff, its platform, its reef's lime
   if(RB.on&&!RB_OFF&&NL_OFF===0&&h<RF.top&&(os>0||h>-RB.d[1]-6&&reefPlace(x,z)>0)){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
@@ -1034,9 +1035,12 @@ function gzTile(i,j){const key=rbKey(i,j);let C=GZ_C.get(key);if(C!==undefined)r
 // how much of the grass is gone at a spot, 0 to 1
 function gzCrop(x,z){const N=GZ.n,u=x/GZ.g,v=z/GZ.g,a=Math.floor(u),b=Math.floor(v),q=(a,b)=>{const i=Math.floor(a/N),j=Math.floor(b/N),C=gzTile(i,j);return C?C[(b-j*N)*N+a-i*N]:0;};return lerp(lerp(q(a,b),q(a+1,b),u-a),lerp(q(a,b+1),q(a+1,b+1),u-a),v-b);}
 function reefNear(x0,z0,x1,z1){if(!RF.on)return false;const B=RF.sq;for(let j=Math.floor(z0/B);j*B<=z1;j++)for(let i=Math.floor(x0/B);i*B<=x1;i++)if(reefSq(i,j)>=0)return true;return false;} // whether any of a box may have one
+// what heat does to the ground, from and to: bare: nothing that lives by light or eats it grows (and the water has eaten the lime and the sand's crumbs: bare lava); the crust over that is the ground's colour, vents.js VTG
+const VTR={bare:[0.035,0.085]};
+const coolK=ht=>ht>0?1-smooth(VTR.bare[0],VTR.bare[1],ht):1; // how much of what lives by light, or eats it, is left
 const reefRaw=l=>l<0?smooth(-0.95,-0.6,l)/(1-RF.young[2]):1; // v11.492: new lava (FI.lime under 0): none where it is too steep, too loose or too raw; on a tongue's back as much as on old rock (over what its youth takes, reefOld)
 const reefClear=nut=>smooth(RF.nut[0],RF.nut[1],nut)*smooth(RF.rich[0],RF.rich[1],nut),reefOld=yg=>1-RF.young[2]*smooth(RF.young[0],RF.young[1],yg);
-const reefEnv=f=>reefClear(f[FI.nut])*smooth(RF.hard[0],RF.hard[1],f[FI.sub])*reefOld(f[FI.young])*reefRaw(f[FI.lime]),reefLit=(d,f)=>{const G=RF.green,R=RF.red,S=RF.surf;return Math.max(smooth(G[0],G[1],d)*smooth(G[3],G[2],d)*(1-(1-S[0])*smooth(S[2],S[1],d)*smooth(0.2,0.75,f[FI.expo])),RF.redK*smooth(R[0],R[1],d)*smooth(R[3],R[2],d));}; // how well a reef does: by the water, the ground and its age; by the light and the waves
+const reefEnv=f=>coolK(f[FI.heat])*reefClear(f[FI.nut])*smooth(RF.hard[0],RF.hard[1],f[FI.sub])*reefOld(f[FI.young])*reefRaw(f[FI.lime]),reefLit=(d,f)=>{const G=RF.green,R=RF.red,S=RF.surf;return Math.max(smooth(G[0],G[1],d)*smooth(G[3],G[2],d)*(1-(1-S[0])*smooth(S[2],S[1],d)*smooth(0.2,0.75,f[FI.expo])),RF.redK*smooth(R[0],R[1],d)*smooth(R[3],R[2],d));}; // how well a reef does: by the water, the ground and its age; by the light and the waves
 // who has the clear water (v11.449, CORAL.md "Kelp and coral share"; the person, 29 Dec 2026: "I agree with 3 on the clear water as well"). A weed eats what the water brings it, and clear water brings little: it can live there only where the current runs and comes up the slope from the rich deep, under the depth the reef does best at, as the kelps of Earth's clear tropical seas do. Down there the two are about even, and whoever has a stand keeps it: a forest shades the coral out, and a reef leaves a stalk no hold
 // d: from the first depth a forest may have a place to the second, and back between the last two; size: a stand's, and its edge's, by the noise's frequency; at: from where in the noise to where it is the weed's; flow, nut: how far the current and the water's food move that
 const KW={on:true,d:[19,29,55,62],size:[1/270,1/70],at:[0.53,0.59],flow:[0.36,0.9],nut:[0.48,0.35]};
@@ -1357,8 +1361,8 @@ function wopenAt(d){const c=WOPEN[0][1].slice();for(let i=1;i<WOPEN.length;i++){
 const VEIL_K={floor:24,reach:100,near:8};
 const WOPEN_GLSL='vec3 wopen(float d){vec3 c=vec3('+WOPEN[0][1].map(v=>v.toFixed(4)).join(',')+');'+WOPEN.slice(1).map((e,i)=>'c+=vec3('+e[1].map((v,k)=>(v-WOPEN[i][1][k]).toFixed(4)).join(',')+')*smoothstep('+WOPEN[i][0].toFixed(1)+','+e[0].toFixed(1)+',d);').join('')+'return c;}';
 function waterColor(s,out){const c=wcolAt(-s.h);
-  const f=s.f,tb=f[FI.turb]*0.45,ht=f[FI.heat]*0.6,o=out||[0,0,0];
-  o[0]=lerp(lerp(c[0],0.16,tb),0.09,ht);o[1]=lerp(lerp(c[1],0.40,tb),0.06,ht);o[2]=lerp(lerp(c[2],0.36,tb),0.05,ht);return o;}
+  const tb=s.f[FI.turb]*0.45,o=out||[0,0,0]; // v11.511: a hot spring's water is pale by what heat does to `turb`; to v11.511 it was browned here, a smoker's, and nothing was hot
+  o[0]=lerp(c[0],0.16,tb);o[1]=lerp(c[1],0.40,tb);o[2]=lerp(c[2],0.36,tb);return o;}
 // ---------- the plankton (v11.81, PLANKTON.md §3–4, §7; pass 1 of §13) ----------
 // The water's own life as a field, never organisms: a standing stock C in mg/m³ of pigment, the product of where (the column, from the
 // world's fields) and how deep (the vertical shape, from the light and the nutricline), in three pigment kinds (TAXA: the open ocean's
