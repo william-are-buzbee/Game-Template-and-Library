@@ -1,4 +1,4 @@
-// jet.js — the jet (v11.NNN; the person, 2 Jan 2027: "Jet propulsion could feel better")
+// jet.js — the jet (v11.512; the person, 2 Jan 2027: "Jet propulsion could feel better")
 //
 // To v11.511 a jet was a clock: while the sprint was held a push came every half second, each like the last, spread over 0.18 s on top of a steady swim at the full pace, and the
 // body was drawn by a second clock of its own (player.pulse, falling at 2 a second). So the first squeeze was no stronger than the tenth, the speed hummed between 6.6 and 9.2 m/s

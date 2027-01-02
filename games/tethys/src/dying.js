@@ -1,4 +1,4 @@
-// dying.js — the player's death, as it is seen (v11.NNN; the person, 2 Jan 2027: "Allow player to actually be visually gulped down when eaten"; "Fix player
+// dying.js — the player's death, as it is seen (v11.512; the person, 2 Jan 2027: "Allow player to actually be visually gulped down when eaten"; "Fix player
 // camera during death, where you are visibly still alive after and the fish swims off after biting you")
 //
 // To v11.511 a death was the screen going black over an animal still swimming: its stroke, its eyes and the mouse's hand on the camera went on, what had killed it lost interest in

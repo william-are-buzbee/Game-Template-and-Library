@@ -520,7 +520,7 @@ function bledOut(o){const by=lastWounder(o);
 // one point cloud for all the blood in the water (like the snow, atmosphere.js: a size and an alpha per point through the same points
 // patch, lit like the snow and by the player's light); each point drifts with the current and the flow round the bodies, spreads, and fades
 const BL_N=Q.tier==='low'?240:480,blP=new Float64Array(BL_N*3),blPG=new Float32Array(BL_N*3),blV=new Float32Array(BL_N*3),blC=new Float32Array(BL_N*3),blS=new Float32Array(BL_N*2),blL=new Float32Array(BL_N),blA=new Float32Array(BL_N);let blNext=0,blLive=0;
-// v11.NNN (the person watches their own death now, and a few paces off): a cloud and not a slab. To v11.511 a point grew by 0.27 m a second to a metre and a half across, each as dark as it had begun, and a wound's all lay in one
+// v11.512 (the person watches their own death now, and a few paces off): a cloud and not a slab. To v11.511 a point grew by 0.27 m a second to a metre and a half across, each as dark as it had begun, and a wound's all lay in one
 // place. Now it is a third of a metre at the most, and it is the cloud that grows: each goes its own slow way (blW) and is the thinner the longer it has been out
 const BLPT={size:[0.45,0.8],grow:0.22,most:1.15, // of blM.size (0.3 m): at the start, what a second adds, the most
   out:0.3,dark:0.6,thin:0.9}; // m/s its own way at first, less as it goes; how dark one is at first, and how fast it thins: 1/(1 + this × s). A cloud is dark where many of them are

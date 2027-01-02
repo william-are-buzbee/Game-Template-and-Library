@@ -495,7 +495,7 @@ const groundY=-12;
   for(const k of ['ridge','ortho']){const r=run(k,true,20);console.log('    tail gone (speedK '+r.speedK.toFixed(2)+'), crawling: '+say(k,r));
     check(r.taken>=0&&r.laps<1,'the '+k+' finishes a finback crawling without its tail, not orbiting it ('+(r.taken<0?'not taken in 20 s':r.taken.toFixed(1)+' s')+', '+r.laps.toFixed(2)+' laps)');}
 }
-// v11.NNN: the blood is a cloud and not a slab, now that the player's own death is watched: no square of it outgrows a third of a metre, and each is the thinner the longer it is out
+// v11.512: the blood is a cloud and not a slab, now that the player's own death is watched: no square of it outgrows a third of a metre, and each is the thinner the longer it is out
 {const p=W3(0,-6,30);X.bloodBurst(p,60,'slowbloods');let w=0,a1=0,a3=0,n=0;const mean=()=>{let s=0,k=0;for(let i=0;i<X.BL_N;i++)if(X.blS[i*2+1]>0){s+=X.blS[i*2+1];k++;}n=k;return k?s/k:0;};
   for(let i=0;i<300;i++){X.updateBlood(dt);if(i===5)a1=mean();if(i===120)a3=mean();for(let k=0;k<X.BL_N;k++)if(X.blS[k*2+1]>0)w=Math.max(w,X.blS[k*2]*X.blM.size);}mean();
   check(w>0.25&&w<=0.35&&a3<a1*0.5&&n===0,'the blood: a square is '+w.toFixed(2)+' m at the most, its dark goes from '+a1.toFixed(2)+' to '+a3.toFixed(2)+' in 2 s, and it is gone after 5');}

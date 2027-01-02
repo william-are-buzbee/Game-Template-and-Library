@@ -158,7 +158,7 @@ function hurtPlayer(dmg,from){
   if(from){T4.copy(P.pos).sub(from).normalize();P.vel.addScaledVector(T4,7);}
 }
 function die(cause,by,act){ // v11.55: a placed act (combat.js killBy) — swallowed, opened, skewered, crushed, the nerve cord; the slot's animal is dead (the person, 15 Sep 2026): its world kept, the menu, a new animal on continue
-  const P=player;if(P.dead)return;if(crvSafe()){if(cause!=='old'&&cause!=='spent'){releaseAll(P);P.hold=null;P.held=0;for(const c of creatures)if(c.target===P)dropTarget(c,20);}return;} /* v11.376: unhurt, nothing ends it */crvStop();camNote();P.dead=true;P.cause=cause||'';P.bleed=0;P.blood=0;P.eaten=0;P.wounds=null;P.paraT=0;P.stungT=0;releaseAll(P);if(!dyeBegin(by,act))fadeEl.style.opacity=1;const slot=curSave; /* v11.NNN: the death is seen first (dying.js), and the dark falls at its end */ // camNote (save.js, v11.47.2): the title screen opens from the spot you died in
+  const P=player;if(P.dead)return;if(crvSafe()){if(cause!=='old'&&cause!=='spent'){releaseAll(P);P.hold=null;P.held=0;for(const c of creatures)if(c.target===P)dropTarget(c,20);}return;} /* v11.376: unhurt, nothing ends it */crvStop();camNote();P.dead=true;P.cause=cause||'';P.bleed=0;P.blood=0;P.eaten=0;P.wounds=null;P.paraT=0;P.stungT=0;releaseAll(P);if(!dyeBegin(by,act))fadeEl.style.opacity=1;const slot=curSave; /* v11.512: the death is seen first (dying.js), and the dark falls at its end */ // camNote (save.js, v11.47.2): the title screen opens from the spot you died in
   dyeWait(()=>{if(slot&&curSave!==slot)return;if(curSave&&mode==='play'){slotDeath(P.cause);return;} // v11.74: a death is the slot's it happened in — a new game started inside the fade (seen driving the look by hand) must not be ended by it // a slot: the death is written and the menu comes back (save.js); without one (the tests, the lab) the respawn as before
     P.pos.copy(spawnPos);P.vel.set(0,0,0);P.inkT=0;P.bleed=0;P.blood=0;P.wounds=null;P.hold=null;P.held=0;P.camAbove=false;P.camFlipT=0;snapMed=true;P.wet=true;P.sub=1;for(const c of creatures){if(c.target===player)dropTarget(c);}camera.position.copy(P.pos).add(V3(0,2,8));setTimeout(()=>{fadeEl.style.opacity=0;P.dead=false;},500);});
 }
@@ -212,7 +212,7 @@ function updateSplashes(dt){
     const y=waveH(r.x,r.z),sc=r.r0*(1+1.0*(1-Math.exp(-r.t/1.5))),op=0.6*(1-k)*(1-k);r.up.position.y=y+RES_UP;r.dn.position.y=y-RES_DN;r.up.scale.set(sc,1,sc);r.dn.scale.set(sc*1.2,1,sc*1.2);r.up.material.opacity=op;r.dn.material.opacity=op*0.7;if(r.ring){const rk=Math.min(1,r.t/3),rs=r.r0*(1+3.2*rk);r.ring.position.y=y+RES_UP+0.02;r.ring.scale.set(rs,1,rs);r.ring.material.opacity=0.5*(1-rk)*(1-rk);}} // the ring runs out to four times the patch over three seconds // the patch doubles over ~4 s and fades by the square, riding the wave
 }
 function updatePlayer(dt){
-  const P=player,C=P.clade;if(dyeing())return; // v11.NNN: what is dead is a body in the water (dying.js dyeStep)
+  const P=player,C=P.clade;if(dyeing())return; // v11.512: what is dead is a body in the water (dying.js dyeStep)
   P.cd=Math.max(0,P.cd-dt);P.biteCD=Math.max(0,P.biteCD-dt);P.inkT=Math.max(0,P.inkT-dt);P.hurtT=Math.max(0,P.hurtT-dt);
   if(crvSafe())crvKeep(P);if(CRV.mv&&!P.dead){crvStep(dt);return;} // v11.376 (creative.js)
   if(!P.dead&&!P.away&&C&&eaterK(P).hunter&&hungerTick(P,dt))return; // the stomach (v11.73): the ledger's clock on the player's line kind, and starvation is a death like any other. v11.75: a body whose founder hunts nothing (a grazer) feeds off the model as the world's grazers do — no clock, as they have none. v11.85: a body with a sieve is a hunter of the swarms (ecoOf) and runs the clock
@@ -272,7 +272,7 @@ function updatePlayer(dt){
   const gl=FX.glide&&!walker&&sub>=0.5&&!still?FX.glideK:0,ak=C.accel*(brake?lerp(STEER.brake,GLIDE.brake,gl):moving?1:Math.pow(GLIDE.coast,gl)); // v11.502: let go of, it glides
   if(walker){const k=1-Math.exp(-WALK.acc*dt);P.vel.x=lerp(P.vel.x,T2.x,k);P.vel.z=lerp(P.vel.z,T2.z,k);if(sub>=0.5)P.vel.y=lerp(P.vel.y,T2.y,k);else P.vel.y-=GRAV*(1-sub)*dt; // along the slope; on the strand gravity holds it down
     if(my>0&&!still&&P.vel.y<=0.1){P.vel.y=sub>=0.5?WALK.hop:(C.jump||5);P.hopT=0.3;}} // the hop off the floor, the jump on the strand
-  else if(jetting)jetSwim(P,C,bf,th,spd/C.speed*(dirK?al:1),rev,T2.y-move.y*spd,sub,dt); // v11.NNN (jet.js): under the jet it is thrown and glides, and the fins are still
+  else if(jetting)jetSwim(P,C,bf,th,spd/C.speed*(dirK?al:1),rev,T2.y-move.y*spd,sub,dt); // v11.512 (jet.js): under the jet it is thrown and glides, and the fins are still
   else if(sub>=0.999)P.vel.lerp(T2,1-Math.exp(-ak*dt));
   else{
     P.vel.lerp(T2,1-Math.exp(-ak*sub*dt));P.vel.y-=GRAV*(1-sub)*dt;P.vel.multiplyScalar(1-0.12*(1-sub)*dt);
@@ -352,7 +352,7 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   const fwd=T3.set(-sy*cp,sp,-cy*cp); // the heading's direction: where the camera's arm runs back from, and (dipped) where it looks — its up is composed at the look, below
   const arm=camArm(C),lift=arm*CAM_LIFT; // the third-person arm and how far above the body's line it sits — a share of the arm, so a 21 m sickle is looked down on as much as a 3 m finback (v11.79: 1.4 m flat put the camera on the body's own axis, "positioned exactly behind … like I was driving a racecar")
   if(P.fp){const nose=(P.b&&P.b.F?P.b.F.nose*P.g.scale.x:C.size)+FP_AHEAD;T2.copy(bp).addScaledVector(bodyFwd(P,T1),nose);} // at the nose, along the body
-  else{T2.copy(bp).addScaledVector(fwd,-arm).addScaledVector(UP,lift);if(FX.jet&&FX.camFx&&P.jt.back>0.001)T2.addScaledVector(bodyFwd(P,T1),-P.jt.back); /* v11.NNN: left behind by a throw, and catching up (jet.js) */if(P.fl.on)T2.addScaledVector(P.vel,CAM_FLY); /* v11.371: the camera eases after the body at 8/s, an eighth of a second behind: at a dive's 40 m/s the body left the frame */ // v11.48: CAM_K.arm from the readout's tuner
+  else{T2.copy(bp).addScaledVector(fwd,-arm).addScaledVector(UP,lift);if(FX.jet&&FX.camFx&&P.jt.back>0.001)T2.addScaledVector(bodyFwd(P,T1),-P.jt.back); /* v11.512: left behind by a throw, and catching up (jet.js) */if(P.fl.on)T2.addScaledVector(P.vel,CAM_FLY); /* v11.371: the camera eases after the body at 8/s, an eighth of a second behind: at a dive's 40 m/s the body left the frame */ // v11.48: CAM_K.arm from the readout's tuner
   const ch=floorAt(T2.x,T2.z,T2.y)+1.0;if(T2.y<ch)T2.y=ch;}
   // camAbove is which side the camera's natural spot is on, with hysteresis: it flips CAM_FLIP past the wave and never within CAM_DWELL of
   // the last flip (a wave passing the spot is not a reason to change the light). Since v11.42 it drives only the light's crossfade, the sound

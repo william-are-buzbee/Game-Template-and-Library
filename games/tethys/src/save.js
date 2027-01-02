@@ -280,12 +280,12 @@ function injuriesLoad(rec){const P=player;P.armsLost=Math.max(0,+rec.arms||0);P.
 // the slot's animal is dead (v11.55, COMBAT.md §9). Since v11.69 (LINEAGE §4.5): the death is written to the life and the slot, and you continue
 // as the nearest living child of this life (line.js lineNext: an unhatched clutch counts, and the world runs on to its hatch). None, and the
 // save is over (the person, 20 Sep 2026: "There is no grace"): the slot is written ended, the menu says so, and continue refuses it.
-function slotDeath(cause){const s=curSave;if(!s||mode!=='play')return;(s.deaths||(s.deaths=[])).push({cause:cause||'',day:+(DYE.h0/DAY_H).toFixed(1),playT:Math.round(DYE.pt)}); // v11.NNN: the day it died on, not that on which it had been seen to the end (dying.js)
+function slotDeath(cause){const s=curSave;if(!s||mode!=='play')return;(s.deaths||(s.deaths=[])).push({cause:cause||'',day:+(DYE.h0/DAY_H).toFixed(1),playT:Math.round(DYE.pt)}); // v11.512: the day it died on, not that on which it had been seen to the end (dying.js)
   const L=lineCur();if(L){L.died=r3(DYE.t0);L.cause=cause||'';}
   const x=lineNext(player.pos);if(x){lineContinue(x,cause);return;}
   s.over=true;saveJob=null;const rec=saveRecord();slotPut(rec);if(profileDirty)profileSave();worldLeave();curSave=null;unlock();
   const shot=camNow();playerDrop();mode='menu';menuCam(shot);menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();
-  worldHold(()=>{fadeEl.style.opacity=0;});menuNote((cause||'dead')+'. no young: the line ends');if(DYE.left)shadowPut(rec);} // left (v11.NNN): the page is going with it
+  worldHold(()=>{fadeEl.style.opacity=0;});menuNote((cause||'dead')+'. no young: the line ends');if(DYE.left)shadowPut(rec);} // left (v11.512): the page is going with it
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){dyeLeave();saveNow();}});
 addEventListener('pagehide',()=>{dyeLeave(true);saveNow();saveShadow();});addEventListener('beforeunload',()=>{saveShadow();});
 document.addEventListener('pointerlockchange',()=>{if(mode==='play'&&!document.pointerLockElement)saveSoon();}); // the first esc from locked play frees the pointer (the browser keeps that esc): save there (v11.47.1) — in slices since v11.196; a close right after is pagehide's, which saves at once

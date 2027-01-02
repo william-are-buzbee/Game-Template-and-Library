@@ -350,7 +350,7 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
     L.die('the test: killed soft, no young');X.saveRefresh();const r3=X.rec(id3);check(X.mode==='menu'&&r3&&r3.over===true,'killed soft with no child: the save is over');
     check(X.contRec()===null&&X.mcontShown()===false,'and continue is not there: nothing to continue (v11.213, the person: "If you died, no continue")');}
 }
-// ---- the death, seen (v11.NNN, dying.js): what is dead is a body of its own build, limp, and the page that goes while it is being seen has the death in its record. The timers wait here, as a page's do ----
+// ---- the death, seen (v11.512, dying.js): what is dead is a body of its own build, limp, and the page that goes while it is being seen has the death in its record. The timers wait here, as a page's do ----
 {const D=global.__dy,L=global.__line,P=X.player,now=global.setTimeout,Q=[],ls=global.localStorage,M={};global.setTimeout=f=>{Q.push(f);return Q.length;};
   global.localStorage={getItem:k=>k in M?M[k]:null,setItem:(k,v)=>{M[k]=String(v);},removeItem:k=>{delete M[k];}};
   const seen=(C,moult)=>{X.startNew(C);for(let i=0;i<300&&L.held();i++)__step(1);const h=L.groundAt(P.pos.x,P.pos.z);P.pos.y=h+2.5;P.vel.set(0,0,0);P.sub=1;if(moult){L.setT(L.moultAt(L.cur().moults+1)+1);L.tick(0.5);}
