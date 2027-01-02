@@ -1,4 +1,4 @@
-// plated.js — the hingeshells' body (v11.NNN). The person, 1 January 2027: "they are just these segmented insectoid like underwater creatures. They are more
+// plated.js — the hingeshells' body (v11.511). The person, 1 January 2027: "they are just these segmented insectoid like underwater creatures. They are more
 // rigid and have closed circulation and such"; "the hingeshells need no gimmick". To here every one of them was a row of boxes under a board on the back.
 // One body for the clade, set by numbers (creatures_spec.js, the `plated` core): an outline, a shield for a head, and behind it n plates, each an arch from
 // hem to hem that lies over the front of the next. Under them the soft trunk, dark at the sides, and out from under the hems the limbs. The plates do not

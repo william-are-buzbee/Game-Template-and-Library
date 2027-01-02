@@ -33,7 +33,7 @@ const put=(kind,x,z,up)=>{const c=X.spawn(ch,kind,X.V3(x,X.groundAt(x,z)+(up||1)
 // ---- 1. the valves ----
 console.log('the valves');
 {clearAll();const diff=(a,b)=>a.reduce((m,v,i)=>Math.max(m,Math.abs(v-b[i])),0),pose=b=>{const r=[];b.g.traverse(o=>{o.updateMatrix();r.push(...o.matrix.elements);});return r;};
-  // the breath alone: the pose of a body that breathes against that of its twin that does not, the rest of them (the legs' clock) the same, at the top of a breath. v11.NNN: two bodies taken through the same six seconds, for the
+  // the breath alone: the pose of a body that breathes against that of its twin that does not, the rest of them (the legs' clock) the same, at the top of a breath. v11.511: two bodies taken through the same six seconds, for the
   // leaves are drawn down and lifted over a quarter of one; and how far any piece is moved, turned or drawn in, where it was the turn alone: leaves round a collar do not turn on a hinge, they come down together
   const br=X.VALVE.lift,at=(spd,soft)=>{const B=[br,0].map(l=>{const b=D.scuttle.build(),st={tell:0,strike:0,soft:soft};X.VALVE.lift=l;for(let i=0;i<=X.VALVE.p*75;i++)b.anim(i/60,spd,st);X.VALVE.lift=br;return pose(b);});return diff(B[0],B[1]);},b1=at(0);
   check(b1>0.05,'at rest a scuttle\'s leaves breathe: the whole rim of them '+b1.toFixed(3)+' of their height lower at the breath\'s top (every '+X.VALVE.p+' s)');
@@ -84,7 +84,7 @@ console.log('the strike');
   check(k>=0,'a starving sickle takes on the player 25 m off ('+s.state+')');
   let top=0,gone=-1,near=1e9,last=0;frames(60*25,i=>{s.biteT=1e9;gx=Math.max(gx,s.pos.x+16);P.pos.set(gx,y,SZ);P.vel.set(3,0,0);top=Math.max(top,Math.hypot(s.vel.x,s.vel.z));const gap=s.pos.distanceTo(P.pos);if(gap<near-X.HINGE.gain){near=gap;last=i/60;}if(s.state!=='chase'){gone=i/60;return true;}}); // its strikes held off (biteT): the pursuit alone
   check(top<=D.sickle.speed*1.08,'no sprint: '+top.toFixed(1)+' m/s at the most in pursuit, its speed '+D.sickle.speed.toFixed(1)+' (burst and coast; its strike\'s own lunge is '+D.sickle.strike.speed+')');
-  gone-=last;check(gone>=X.HINGE.chase-0.5&&gone<X.HINGE.chase+1,'with no strike begun, it lets the player go '+gone.toFixed(1)+' s after it last came a metre nearer (HINGE.chase '+X.HINGE.chase+')'); // v11.NNN: to then from the chase's start, and what it was coming up on got away
+  gone-=last;check(gone>=X.HINGE.chase-0.5&&gone<X.HINGE.chase+1,'with no strike begun, it lets the player go '+gone.toFixed(1)+' s after it last came a metre nearer (HINGE.chase '+X.HINGE.chase+')'); // v11.511: to then from the chase's start, and what it was coming up on got away
   s.state='chase';s.target=P;s.cool=0;s.chaseT=0;s.missN=X.HINGE.misses;P.pos.set(s.pos.x+8,y,SZ);hold();frames(2);
   check(s.state!=='chase'&&s.missN===0,'a hunt its strikes have missed '+X.HINGE.misses+' times it gives up ('+s.state+'; its count back to 0)');
   const r=X.spawn(ch,'ridge',X.V3(SX,y,SZ+30),Math.random,{ent:-1});r.state='chase';r.target=P;r.missN=5;r.chaseT=20;r.hunger=1;P.pos.set(r.pos.x+8,y,r.pos.z);hold();frames(2);
@@ -105,7 +105,7 @@ console.log('the hook');
   {const fp=X.V3(),fn=X.V3(),w=X.mulberry(5);for(let q=0,ok=false;q<40&&!ok;q++){const it=X.perchFind(rk,rk.x0+20+w()*80,rk.z0+20+w()*80,fp,fn);let r;do r=it.next();while(!r.done);ok=r.value;if(ok)X.perchOn(h,fp,fn);}check(h.perch!==null,'among rock there is a face for it');}
   const h0=h.home.clone();h.hunger=0.9;h.cool=0;const mv=frames(60*(X.HOOK.give+15),()=>{P.pos.set(RX+300,h0.y,RZ);hold();return h.state==='return';});
   const fl=X.groundAt(h.home.x,h.home.z),over=h.home.y-fl,dd=Math.hypot(h.home.x-h0.x,h.home.z-h0.z);
-  // v11.NNN: its post is a face of rock now, where there is one (perchSpot), and it lies on that: as far off as the legs of it want, and the rock is there
+  // v11.511: its post is a face of rock now, where there is one (perchSpot), and it lies on that: as far off as the legs of it want, and the rock is there
   const on=h.perch!==null,hi=X.HOOK.face[1]+2,lw=0.5,far=dd<=X.HOOK.step[1]+X.HOOK.far+0.01&&dd>=1-0.01;
   check(on&&mv>=0&&far&&over>=lw-0.01&&over<=hi+0.01,'hungry at night with nothing passing, after '+(mv/60).toFixed(0)+' s it climbs to another post '+dd.toFixed(0)+' m off, '+over.toFixed(1)+' m over the floor, '+(on?'on a face of rock':'in the open'));
   const at=k=>X.V3().copy(h.home).addScaledVector(h.perch,k),hit=(p,r)=>X.groundAt(p.x,p.z)+r>p.y||X.solidPush(p,r,null,rk,true,true),face=()=>{let k=0;while(k<1.5&&!hit(at(-k),0.05))k+=0.05;return k;};
@@ -115,7 +115,7 @@ console.log('the hook');
     check(o.perch!==null||up<X.bodyClear(o.def)+0.4,'with nothing to hold it does not hang: 14 s on it is '+up.toFixed(1)+' m over the floor'+(o.perch!==null?', on a face':''));}
   X.removeCreature(h);}
 
-// v11.NNN: a coat the place's water shifts goes toward that water's colour the short way round the wheel: the hook's violet grey went to rust by way of green, on the rock it hides on
+// v11.511: a coat the place's water shifts goes toward that water's colour the short way round the wheel: the hook's violet grey went to rust by way of green, on the rock it hides on
 {const gap=(a,b)=>Math.abs(((b-a)%360+540)%360-180),bad=[];let n=0;for(const k in X.SPECS){const sp=X.SPECS[k],p=typeof sp.coat==='string'?X.PAL[sp.coat]:sp.coat;if(!p)continue;
   for(const q of X.COAT_CHEM_KEYS[sp.clade]||[])if(Array.isArray(p[q]))for(const [cls,to] of [['rust',14],['lime',40],['mn',30]]){const a=X.rgb2hsl(p[q]),b=X.rgb2hsl(X.coatChem(p,cls,sp.clade)[q]);if(a[1]<0.01||b[1]<0.01)continue;n++;if(gap(a[0],b[0])+gap(b[0],to)>gap(a[0],to)+1)bad.push(k+'.'+q+' '+cls+' '+a[0].toFixed(0)+' to '+b[0].toFixed(0));}}
   check(n>300&&!bad.length,'no coat takes a colour that is neither its own nor its water\'s ('+n+' asked'+(bad.length?'; '+bad.slice(0,4).join(', '):'')+')');}
@@ -132,7 +132,7 @@ console.log('the flats');
     check(ok>=30,'at low water ('+X.TIDE.toFixed(1)+' m) '+ok+' of '+n+' of its wanders are on the wet sand just above the waterline');
     X.setClock(high);let ok2=0;for(let i=0;i<40;i++){X.setWander(sc);const g=X.groundAt(sc.wander.x,sc.wander.z);if(g>=X.TIDE+X.TIDEW.band[0])ok2++;}
     check(ok2===0,'at high water ('+X.TIDE.toFixed(1)+' m) none ('+ok2+')');
-    let sub0=1;const outs=[],WALK=130/D.scuttle.speed; /* as long as it takes it to walk 130 m: 90 s for the old one, which went half as fast again on longer legs (v11.NNN) */for(let sd=1;sd<=6;sd++){Math.random=X.mulberry(sd);X.simSeed(sd); // v11.506: six times, each on a stream of its own, and half of them at the least: in 90 s it is out in six draws of ten, in the version before too, and the one draw this took went by what had been built ahead of it
+    let sub0=1;const outs=[],WALK=130/D.scuttle.speed; /* as long as it takes it to walk 130 m: 90 s for the old one, which went half as fast again on longer legs (v11.511) */for(let sd=1;sd<=6;sd++){Math.random=X.mulberry(sd);X.simSeed(sd); // v11.506: six times, each on a stream of its own, and half of them at the least: in 90 s it is out in six draws of ten, in the version before too, and the one draw this took went by what had been built ahead of it
       X.setClock(low);sc.state='wander';sc.wanderT=0;sc.pos.set(fx,X.groundAt(fx,fz)+0.6,fz);sc.vel.set(0,0,0);P.pos.set(fx+60,-6,fz);hold();frames(2,()=>{P.pos.set(fx+60,-6,fz);hold();});sub0=Math.min(sub0,sc.sub);let out=-1;frames(60*WALK,i=>{P.pos.set(fx+60,-6,fz);hold();if(sc.sub<0.5&&out<0)out=i/60;return out>=0;});outs.push(out);}
     const got=outs.filter(o=>o>=0).length;check(sub0>0.9&&got>=3,'and walks up out of the water onto them in '+got+' of '+outs.length+' tries of '+WALK.toFixed(0)+' s (in it to start: '+sub0.toFixed(2)+'; out at '+outs.map(o=>o>=0?o.toFixed(0):'not').join(', ')+' s)');
     X.removeCreature(sc);}}

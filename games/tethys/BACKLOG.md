@@ -177,7 +177,7 @@ In the person's order. What each means in full is in their words below the line;
 2. **The eel.** *"make it look less like a complete earth rip-off"*; it swims and turns with its whole body (v11.496). Body picked: the slate one.
 3. **Every animal believable**, which became every animal drawn again (*"we should do a redesign for every creature in the game"*; *"Redo anything you see"*). BODIES.md has the picks and the sizes (*"That proposed size change looks good to me"*).
    The order: arrow and eel; the shelled ones and the reef's cousin of the arrow; the hingeshells (*"no gimmick"*, nothing that opens); the big ringmouths; the big grazers; the drifters; then the empty niches, the watcher first
-   (*"I have a feeling the watcher might be useful then"*). Built: the arrow, the eel, the shelled ones with the gleaner, and all seventeen hingeshells (v11.NNN). Next: the big ringmouths. Mouths need a cutting edge in some clades, filter feeders none; no cartoon; each beside a person and a real animal.
+   (*"I have a feeling the watcher might be useful then"*). Built: the arrow, the eel, the shelled ones with the gleaner, and all seventeen hingeshells (v11.511). Next: the big ringmouths. Mouths need a cutting edge in some clades, filter feeders none; no cartoon; each beside a person and a real animal.
 4. **The game's colours, looked over as one.** *"Objects, are they all a correct coherent color pallete? … does the game look coherent relative to Earth given Tethys' conditions? … Do any areas visually stand out … decide if our oceans are too green,
    if our sunsets are too orange"*. Known already: dusk is too orange on the basalt wall; the undersides of roofs go olive.
 5. **Vents.** Agreed 1 Jan (*"hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4"*): hot springs by the shore, rust chimneys, rust gardens, one place of lava under water. No black smokers.
@@ -191,8 +191,8 @@ In the person's order. What each means in full is in their words below the line;
 
 *"As for the vents discussion, hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4."*
 
-1. **Built, v11.NNN. Hot springs by the shore** (ROCKS.md, "Built: the hot springs"): one shore, and the rule gives no other.
-2. **Built, v11.NNN, one group of five. Rust chimneys** (ROCKS.md, "Built: the rust chimneys"). The other four wait for the person to say go, once they have seen the first; nobody has looked at their ground yet. To spread them is to name them in region.js `RV.at` (volcano, arm), or to drop that list; the rule stands them, by the crack's depth, its age and a slope under 40 degrees:
+1. **Built, v11.511. Hot springs by the shore** (ROCKS.md, "Built: the hot springs"): one shore, and the rule gives no other.
+2. **Built, v11.511, one group of five. Rust chimneys** (ROCKS.md, "Built: the rust chimneys"). The other four wait for the person to say go, once they have seen the first; nobody has looked at their ground yet. To spread them is to name them in region.js `RV.at` (volcano, arm), or to drop that list; the rule stands them, by the crack's depth, its age and a slope under 40 degrees:
 
 | | `RV.at` | where | slope |
 |---|---|---|---|
@@ -202,8 +202,8 @@ In the person's order. What each means in full is in their words below the line;
 | m165, south-south-west | `['m165',1]` | -55386, 5740 | 15° |
 | m168 (the big island), south-south-east | `['m168',0]` | -14390, 10275 | 24° |
 
-3. **Built, v11.NNN, one of them. Rust gardens** (ROCKS.md, "Built: the rust gardens"), down the slope from the first chimneys. Each of the other four groups could have one: name it in region.js `OG.at`. They wait with the chimneys, for the person to say go.
-4. **Built, v11.NNN, one of it. Lava under the sea** (ROCKS.md, "Built: lava under the sea"), one place, on m171's west flank. Another is a line in region.js `LU.at`, and the code for a second at once (`LU_S` is one).
+3. **Built, v11.511, one of them. Rust gardens** (ROCKS.md, "Built: the rust gardens"), down the slope from the first chimneys. Each of the other four groups could have one: name it in region.js `OG.at`. They wait with the chimneys, for the person to say go.
+4. **Built, v11.511, one of it. Lava under the sea** (ROCKS.md, "Built: lava under the sea"), one place, on m171's west flank. Another is a line in region.js `LU.at`, and the code for a second at once (`LU_S` is one).
 
 ## K. Caves, all over the game (the person, 2 January 2027; not begun)
 

@@ -6,6 +6,8 @@
 //   node test/browsers.js            every run, in order (what `npm run smoke` is locally)
 //   SHARD=k/n node test/browsers.js  the k-th of n parts: the runs dealt longest first to the part with the least, by their seconds below
 //   DRY=1 …                         the runs it would make, and their seconds, without making them
+//   SMOKE_SKIP=sky …                without the runs of that group (below: a run's fourth, `in`). CI sets it on a pull request that changed none of the files the group watches
+//                                   (package.json's "smokeGroups", tools/lib/jobs.ts; docs/decisions.md, 36); on main nothing is left out. v11.511
 // Every run in the part runs even when one fails; exit 1 if any did.
 // test/horizon_page.js goes first on its machine, a view a machine: twice in a row on main (28 Nov 2026) its part's machine was lost under it (once "the runner
 // has received a shutdown signal" mid-run, once no log at all after 55 minutes), the other parts green, and it was memory. To 31 Dec 2026 each view had its
@@ -25,17 +27,22 @@ const MIXES=Object.keys(PLACES).filter(n=>n!=='at').concat(['vent']);
 const GPU_S={forest:241,atoll:276,open:302,coast:324,wood:219,shore:341,canopy:310,high:343,glide:229,peak:372};
 const RUNS=Object.keys(PLACES).map(p=>[['test/gpu.js','--check'],{ONLY:p},GPU_S[p]||300])
   .concat([[['test/sound.js','--check'],{ONLY:'shots,noise,beds'},79]],MIXES.map(p=>[['test/sound.js','--check'],{ONLY:'mix',PLACES:p,JOBS:'1'},p==='vent'?1:85]))
-  .concat(['high','low'].flatMap(t=>[[['test/motion.js','--check'],{TIER:t,ONLY:'ring'},t==='high'?1153:377],...(t==='high'?[['deck',1324],['horizon',234],['body',1175],['bars,rise',411]]:[['deck,horizon,body',579],['bars,rise',146]]).map(([o,sec])=>[['test/motion.js','--check'],{TIER:t,ONLY:o},sec])])) // v11.356 (REGRESSIONS.md): the bugs that come back, flown on both tiers; 200 and 250 s here, CI's guessed ×2.5 until a CI run says; v11.359 the body with the deck and the horizon (+110 s here); v11.368 high's three apart: together 1,992 s on CI at v11.367, 38 minutes for their part of 45; v11.392 `rise` with the bars
+  .concat(['high','low'].flatMap(t=>[[['test/motion.js','--check'],{TIER:t,ONLY:'ring'},t==='high'?1153:377].concat(t==='high'?[{in:'sky'}]:[]),...(t==='high'?[['deck',1324],['horizon',234],['body',1175],['bars,rise',411]]:[['deck,horizon,body',579],['bars,rise',146]]).map(([o,sec])=>[['test/motion.js','--check'],{TIER:t,ONLY:o},sec].concat(t==='high'&&(o==='deck'||o==='body')?[{in:'sky'}]:[]))])) // v11.356 (REGRESSIONS.md): the bugs that come back, flown on both tiers; 200 and 250 s here, CI's guessed ×2.5 until a CI run says; v11.359 the body with the deck and the horizon (+110 s here); v11.368 high's three apart: together 1,992 s on CI at v11.367, 38 minutes for their part of 45; v11.392 `rise` with the bars
   .concat([[['test/flatten.js','--check'],{},220]]) // v11.361 (test/flatten.js): no if that Windows runs both ways but the known ones; a boot a tier, the streaming undrawn as test/gpu.js's (66 s in a session; 90 frames drawn while it streamed passed CI's 450 s)
-  .concat([[['test/boot.js'],{},292],[['test/wcache_page.js'],{},187],[['test/layers_page.js'],{},1],[['test/three187.js'],{},387],[['test/depth_page.js'],{},1380]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},280,'first'])); // three187: 211 s on CI on 23 Dec 2026, not November's 93, whose kill at 300 s a slow machine passed twice; horizon_page a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
+  .concat([[['test/boot.js'],{},292],[['test/wcache_page.js'],{},187],[['test/layers_page.js'],{},1],[['test/three187.js'],{},387],[['test/depth_page.js'],{ONLY:'wood'},623],[['test/depth_page.js'],{ONLY:'canopy'},326],[['test/depth_page.js'],{ONLY:'deck,far,sheet'},491]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},280,{first:true}])); // three187: 211 s on CI on 23 Dec 2026, not November's 93, whose kill at 300 s a slow machine passed twice; horizon_page a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
 const SH=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');
 if(process.env.SHARD&&!(SH&&+SH[1]>=1&&+SH[1]<=+SH[2])){console.error('SHARD is k/n with 1 <= k <= n, not '+process.env.SHARD);process.exit(1);}
-let mine=RUNS;
-if(SH){const n=+SH[2],load=new Array(n).fill(0),part=new Map(),first=RUNS.filter(r=>r[3]==='first');
+const is=(r,k)=>r[3]&&r[3][k],name=r=>r[0].join(' ')+(r[1].TIER?' (TIER='+r[1].TIER+')':'')+(r[1].ONLY?' (ONLY='+r[1].ONLY+(r[1].PLACES?' PLACES='+r[1].PLACES:'')+')':'')+(r[1].HZ!==undefined?' (HZ='+r[1].HZ+')':'');
+// what each run takes on CI, the most of five runs there (test/seconds.json, v11.511); the number beside a run is only for one not in it yet
+const SEC=require('./seconds.json').browser;for(const r of RUNS)r[2]=SEC[name(r)]||r[2];
+const SKIP=(process.env.SMOKE_SKIP||'').split(',').filter(Boolean);for(const g of SKIP)if(!RUNS.some(r=>is(r,'in')===g)){console.error('SMOKE_SKIP: no run is in '+g);process.exit(1);}
+const left=RUNS.filter(r=>SKIP.includes(is(r,'in'))),DUE=RUNS.filter(r=>!left.includes(r));
+let mine=DUE;
+if(SH){const n=+SH[2],load=new Array(n).fill(0),part=new Map(),first=DUE.filter(r=>is(r,'first'));
   first.forEach((r,i)=>{part.set(r,i%n+1);load[i%n]+=r[2];}); // a part each, and the first thing it runs
-  for(const r of RUNS.slice().sort((a,b)=>b[2]-a[2])){if(part.has(r))continue;let k=0;for(let i=1;i<n;i++)if(load[i]<load[k])k=i;load[k]+=r[2];part.set(r,k+1);}
-  mine=RUNS.filter(r=>part.get(r)===+SH[1]);mine=mine.filter(r=>r[3]==='first').concat(mine.filter(r=>r[3]!=='first'));}
-const name=r=>r[0].join(' ')+(r[1].TIER?' (TIER='+r[1].TIER+')':'')+(r[1].ONLY?' (ONLY='+r[1].ONLY+(r[1].PLACES?' PLACES='+r[1].PLACES:'')+')':'')+(r[1].HZ!==undefined?' (HZ='+r[1].HZ+')':'');
+  for(const r of DUE.slice().sort((a,b)=>b[2]-a[2])){if(part.has(r))continue;let k=0;for(let i=1;i<n;i++)if(load[i]<load[k])k=i;load[k]+=r[2];part.set(r,k+1);}
+  mine=DUE.filter(r=>part.get(r)===+SH[1]);mine=mine.filter(r=>is(r,'first')).concat(mine.filter(r=>!is(r,'first')));}
+if(left.length)console.log('left out, as nothing they watch changed ('+SKIP.join(', ')+'; they run on main): '+left.map(name).join('; '));
 console.log('browser tests'+(SH?' (part '+SH[1]+' of '+SH[2]+', SHARD)':'')+': '+mine.map(name).join('; '));
 if(process.env.DRY){console.log('  (DRY: the list only; ~'+mine.reduce((a,r)=>a+r[2],0)+' s on CI)');process.exit(0);}
 // A run that hangs (28–29 Nov 2026: horizon_page three times on main, its part's machine lost under it or still running at 55 minutes, green on

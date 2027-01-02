@@ -250,7 +250,7 @@ function* rocksGen0(i,j){
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,RK_F); // v11.396
       const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;
-      if(ogFine(x,z))continue; // v11.NNN: no loose block on a rust garden's crust (region.js OG), which would have grown over it
+      if(ogFine(x,z))continue; // v11.511: no loose block on a rust garden's crust (region.js OG), which would have grown over it
       if(h>=LROCK.h0)continue; // v11.470: the land has a rule of its own (landRocks); asked last, so the sea's blocks are drawn from the stream as they were
       L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)],ru:false});
     }

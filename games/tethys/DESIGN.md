@@ -2213,7 +2213,7 @@ The mouth's chains (`mouthArms` marks `c.mouth`) and the arms are each drawn to 
 **The edge's work (v11.93, COMBAT.md §10 pass C).** **The verdict is physics** (`EDGE_K`, `COVER_T`, `thruK`, `thruOf`): an edge is through a covering
 when F × σ ≥ τ × r — F = `K` × M^(2/3) the holder's force in newtons (K per kg^(2/3): cut 85, point 85, hold 85, crush 170, beak 150, claws 1300,
 shred 40, rasp 20, ram 0), σ its sharpness (`s`: point 6, beak 5, cut 3, rasp 1.5, shred 1, claws 0.1, hold and ram 0), τ the covering's `cut`
-toughness (skin 25e3, hide 100e3, plate 1.8e6 (1.2e6 to v11.NNN), shell 4e6 N per m of radius), r the struck capsule's radius; a crush is a fracture, F ≥ `crush` × r²
+toughness (skin 25e3, hide 100e3, plate 1.8e6 (1.2e6 to v11.511), shell 4e6 N per m of radius), r the struck capsule's radius; a crush is a fracture, F ≥ `crush` × r²
 (skin 20e3, hide 50e3, plate 150e3, shell 200e3 N/m²). `h.k` is the ratio; `h.thru` the word (`yes`, `shake` — a cutting jaw that gets there by the
 saw — or `no`). The `EDGE` table, `PIN` and `pinTime` are gone. **The holder's work** (`holderWork`, once a frame before the joint closes): a cutting jaw
 **shakes** — `c.shakeYaw` = `SHAKE.amp` 0.44 rad × sin at `SHAKE.hz` 1.6 × √(`ref` 9 ÷ size) Hz, composed on the facing in creatures_ai.js (last
@@ -2576,7 +2576,7 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   `c.seed`). The seed draws a **morph** by the row's frequencies (the rare one 2%: the person, "1 in 50"), an **age rank** q (old past the row's `old`
   0.9), a **proportion set** b (of `sets`, the clade's default; set 0 the type) and its share of the **range**; its size is `GROW[law](q, size) × (1 ±
   range)` (`shell`: half the adults between the band's least and the type, the oldest few to its most — the plumb 0.85–1.5, so 13 m typical and 20 m
-  old since v11.NNN) and replaces VARY's ±15% (whose draw is still taken from the cell's stream, so every draw after it holds). The variant (`morph.set`, `o` if old)
+  old since v11.511) and replaces VARY's ±15% (whose draw is still taken from the cell's stream, so every draw after it holds). The variant (`morph.set`, `o` if old)
   is shared by every animal that is it: its spec (`variantSpec`: the row's `vary` params moved by up to their fraction, drawn from the kind's own seed,
   clamped to the registry's believable band widened to hold the type's value; old, the shell takes `oldShell` — a straightshell's tip shed, its shell's
   capsule shortened with it), its def (`variantDef`: a flat copy of the kind's with `defPhysics` on its own spec — speed, turn, accel are its), its

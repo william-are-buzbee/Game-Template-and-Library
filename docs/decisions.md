@@ -258,3 +258,15 @@ which found four repositories sharing no code, copying it instead (the same rand
     columns for three branches, because each had been tried with the tests picked for what it touched (32), and none had picked the one that asks where quills hang. So: before a merge order is given, everything in the
     line is merged into one copy, which must load as one; and the whole suite is run there once, in the session, while the line waits. A fault is put right on the
     branch it came from and carried up the line from there. 32 stands for one change by itself.
+
+36. **A pull request that cannot touch the sky leaves out the three checks that fly through it** (2 Jan 2027; the person: *"I am always open to fewer PRs if possible as well. They take a long
+    time to land on git and go through our checks. which is good but any shortening is appreciated"*, and on this: *"yes, skip the cloud checks unless the sky changes"*). In five runs of 1 and 2 January
+    Tethys's longest job was always `test/motion.js` on high: `deck` (in the clouds, 22 to 33 minutes), then `ring` (over a wood from 300 m to 2 km, 14 to 29) and `body` (an animal before the clouds, 7 to 15). They look for
+    flicker, blur and rings of detail, on machines with no graphics card, and ran for a new eel too. Now they are a group, `sky`, in Tethys's package.json (`"smokeGroups"`), with the files it watches:
+    the sky, the clouds, the far land, the woods, the ground near and far, the frame itself. `tools/plan.ts` leaves a group out of a pull request that changes none of its files, and its log says so; a change
+    shared by every workspace, or to a package the game uses, runs everything, and so does every merge to `main`. Of the last 32 pull requests 11 would have left them out, every one that was about animals only. **The price:** if something else
+    breaks the sky, `main` says it after the merge and not before. So Claude reads `main`'s run after merging a pull request that left them out. Their shorter kin stay on every pull request: the same flights on
+    low, and the horizon, the bars and the rise on high.
+    The same day the rest was dealt again: `test/depth_page.js` in three runs (it was one of 17 to 24 minutes), `test/smoke.js` on high in three (14 to 18), the tests on five machines where they had three and the browser tests on
+    twelve where they had ten, by the seconds of those five runs (`games/tethys/test/seconds.json`). With the two small jobs and the preview that is GitHub's twenty machines, so one pull request at a time has them all.
+    The line of 35 is one pull request now, so its own checks are the whole suite on everything joined: a session need not run it a second time.

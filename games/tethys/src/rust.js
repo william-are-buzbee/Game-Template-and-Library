@@ -1,4 +1,4 @@
-// ---------- the rust chimneys (v11.NNN, ROCKS.md "Built: the rust chimneys") ----------
+// ---------- the rust chimneys (v11.511, ROCKS.md "Built: the rust chimneys") ----------
 // The person, 1 Jan 2027: "Rust chimneys and gardens down sound awesome." Where they stand, why, and how warm the ground is there is region.js's (RV, vtSeep, rvHeat). Here is what is seen: iron water, warm and clear, seeps from a crack where the reef's foot ends on black lava, rusts as it meets the sea and sets
 // where it does, so each mouth grows a spire and all of them together a heap, 2.5 to 4.3 m (off Panarea they stand so, in 70 to 80 m). No smoke: the iron falls at the mouth. They are an outline first, for there is little light at 75 m: dark, lumpy, leaning, one fallen; big faces, no ornament. The fresh rust is at the lips, and runs down from them like wax.
 // Colours: the old crust (iron and manganese, near black), the rust as it dulls, the fresh rust of a lip; mat: what lives on the iron, a soft skin on the rock about their feet, two browns of it, both darker than a lip

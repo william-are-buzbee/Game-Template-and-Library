@@ -34,7 +34,7 @@ The first way is for its own food, the second, where there is one, for a body. *
 | ortho | needles, darters, pickers, arrows whole; grazers | tear | 32 cm | the same, from a small beak: many small pieces |
 | plumb | anything under it; carrion | tear | 31 cm | drawn up on the arms into the ring |
 | quill | flickers, darters whole; needles | tear | 6 cm | the same, small |
-| gleaner (v11.NNN) | what has died, and the scraps | tear | 7 cm | two arms hold a bit to the beak, a hand off the body, and it goes back for another |
+| gleaner (v11.511) | what has died, and the scraps | tear | 7 cm | two arms hold a bit to the beak, a hand off the body, and it goes back for another |
 | rasp | the turf on the rock; carrion | rasp, rasp | 18 cm | the shell rocks as the disc works; a green puff; on a body, a pale patch and a thin cloud |
 | watcher | *a scavenger that looks first* | tear | 28 cm | two arms hold a bit up to the beak |
 | veil | the swarms | strain | 2.8 m | the net of arms closes on the grains and is wiped at the beak, an arm at a time |

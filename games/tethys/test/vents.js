@@ -1,4 +1,4 @@
-// test/vents.js — a live volcano's heat in the sea (v11.NNN, region.js VT, ROCKS.md "Built: the hot springs"), the world alone: the rule finds its one place and no other, the mouths lie where the gas can leave the water
+// test/vents.js — a live volcano's heat in the sea (v11.511, region.js VT, ROCKS.md "Built: the hot springs"), the world alone: the rule finds its one place and no other, the mouths lie where the gas can leave the water
 // and stand in lines, nothing is hot off it, no edge in the field, no reef and no lime on the hot ground, and the same every time. And deeper on the same crack the rust chimneys (region.js RV, rust.js, ROCKS.md "Built: the rust chimneys"):
 // one group by the same crack, in its band of depth and under the heat that sulphur's life asks for, seated, closed from every side, and gone when the volcano is dead. And below those the rust garden (region.js OG, garden.js, ROCKS.md "Built: the rust gardens"): what is drawn is what is stood on, no hole in the thick of it, no lip too low to see. In --test.
 'use strict';

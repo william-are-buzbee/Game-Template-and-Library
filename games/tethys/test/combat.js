@@ -425,7 +425,7 @@ const groundY=-12;
   check(kEel<1&&kEel*X.SHAKE.sawMax>=1,'the eel\'s cut is short of the finback\'s hide at rest and through with the saw (k '+kEel.toFixed(2)+', ×'+X.SHAKE.sawMax+' with the shake)');
   check(kRidge>=1,'the ridge\'s is through it at rest (k '+kRidge.toFixed(2)+')');
   check(kRidgePl*X.SHAKE.sawMax<1&&kRidgeCo*X.SHAKE.sawMax<1,'and never through a plate or a shell, shake as it may (the hard sickle '+kRidgePl.toFixed(2)+', the coil '+kRidgeCo.toFixed(2)+')');
-  {const rg=put('ridge',W3(0,-30,60),'wander');X.freshShapes(rg);check(X.swallows(rg,pl),'a plough it has no need to bite through (v11.NNN: a tenth of the weight it was, and its plate that much thinner: k '+kRidgeSh.toFixed(2)+'): it goes down whole');X.removeCreature(rg);} // to v11.499 the plough stood for the shell here, at 1.9 t
+  {const rg=put('ridge',W3(0,-30,60),'wander');X.freshShapes(rg);check(X.swallows(rg,pl),'a plough it has no need to bite through (v11.511: a tenth of the weight it was, and its plate that much thinner: k '+kRidgeSh.toFixed(2)+'): it goes down whole');X.removeCreature(rg);} // to v11.499 the plough stood for the shell here, at 1.9 t
   check(kCrush>=1,'the crusher\'s plate jaw breaks the coil\'s shell (k '+kCrush.toFixed(2)+': F against τc × r²)');
   check(kSoft>=1,'the soft-arm\'s beak gets through a grazer\'s hide — it can bleed one (k '+kSoft.toFixed(2)+')');
   check(kHood<1&&kLash<1&&kHoodSkin>=1,'claws pinch through skin (the hood on a soft-arm k '+kHoodSkin.toFixed(2)+'), not a hide (the hood '+kHood.toFixed(2)+', the lash '+kLash.toFixed(2)+')');
