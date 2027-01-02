@@ -57,13 +57,13 @@ One version's own runs differ by up to 0.6, so that is no difference. Both had t
 
 - **Finding a hook its face** takes about 3 ms, spread over the cell's loading in steps of 0.01 ms, 0.1 at one in a hundred.
 - **A death** builds one body: 6 to 22 ms, once, the first time it is that kind.
-- **What a frame asks of the GPU:** @GPU@
+- **What a frame asks of the GPU:** nothing more. At the ten places of test/gpu.js every count is within 10% of the record and 104 of 120 are the same; the forest is 222 draws for 225, the coast 271 for 277, by the hooks that are not there. No shader is compiled in play.
 
 **Put right on the way.** The scraps that fly at a bite took the colour of one corner of the body at random, and where that was the dark inside of a plate all of them were black; they take the mean of eight. One that goes down whole is "swallowed by" what ate it in the menu's words, whichever bite it was that killed it.
 
 **Tests changed.** test/hingeshells.js: a hook's climb to another post is asked at a place that has faces as long as it is, which the stage has not; its post is rock; and one that is put in open water goes down and does not hang there. test/player.js: the body seen is as soft as the player was; the page closed on a death; whole from an eel and in pieces from an ortho, and the menu's words for each. test/combat.js: how large a square of blood gets, and how fast it thins. test/stub.js lets a test send the page an event. test/perf.js knows the new files.
 
-**Checked.** @CHECKED@
+**Checked.** On both settings: player, eating, combat, hingeshells, seat, steer, arrow, arms, rest, hold, live, creative, orthos, smoke. On high alone: plumb, slots, rec, census, ledger, ringmouths, simrand, step, anim, weapons, grazing, registry, lint; the types hold their baseline. test/physics.js fails one check, "20 rigged creatures under 4 ms a frame", which is by the wall clock on a machine with a load of 13 to 17; v11.511 fails it there too. The rest is CI's. Looked at in strips: an eel's swallow and a ridge's, an ortho and a great in pieces, a death in the moult, starving, first person, the jet from behind, ten hooks (the five furthest from their rock and five others). Not looked at: a flyer's death in the air. Not to be had from a session: the sound, the feel at a real frame rate, a phone.
 
 **Seen and not put right.** The eel's head is narrower than the arrow it swallows, for a second: its lips spread, the skin of its throat is one piece and does not.
 
