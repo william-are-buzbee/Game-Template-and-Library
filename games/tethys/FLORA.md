@@ -339,7 +339,7 @@ the trait that wins its spot. Earth appears there only as the proof.
 | **plume** (stalk re-read / rebuilt) | cup cluster + crown | 8 | 1–3 | bunches of white tubes with red crowns crowding every warm crack | the crown is red because blood that carries sulfide and oxygen both is iron blood — rust where iron meets oxygen, again; the tubes grow a metre a year (Riftia does) |
 | **hair** | branch (studs) | 8, on chimneys | — | tube colonies furring the chimney flanks | something lives on the wall itself at 80 °C on Earth; here too |
 | mat | | 8 | | white and sulfur-yellow around the field | |
-| limpet (exists) | | 8 | | a grazer; keep (the black chimney is out, v11.NNN) | |
+| limpet (exists) | | 8 | | a grazer; keep (the black chimney is out, v11.511) | |
 
 ### The rim (ground within ±20 of −450) and the dark (11)
 

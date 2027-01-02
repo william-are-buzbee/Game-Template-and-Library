@@ -1,4 +1,4 @@
-// ---------- the hot springs (v11.NNN, ROCKS.md "Built: the hot springs") ----------
+// ---------- the hot springs (v11.511, ROCKS.md "Built: the hot springs") ----------
 // The person, 1 Jan 2027: "hot springs make the most sense I agree for visibility." Where they are and how hot the ground is there is region.js's (VT, vtHeat: a live volcano's heat in the sea, by rule).
 // Here is what is seen of it. The water comes up hot and sour with gas in it, and where it meets the sea the sulphur falls out of it as a white milk, as off Milos, Panarea and Dominica. The gas lifts it: a column of milk and
 // bubbles from each great mouth to the surface, leaning with the current; there it spreads and trails away down the current, thinning as it goes. From over the sea it is a pale place on dark water with no edge to it.
@@ -52,7 +52,7 @@ function ventMake(S){const T=S.top,low=Q.tier==='low',V=S.V.filter(v=>v.k>(low?0
       for(let k=0;k<nb;k++){P.push(x,y,z);const j=0.85+0.15*r();C.push(0.9*j,0.97*j,0.98*j);Z.push(sz*(0.7+0.6*r()),0.7+0.3*r());A.push((k+0.35*r())/nb,up,r()*TAU,v.great?0.5:0.16);}}}
   const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ag.setAttribute('color',new THREE.Float32BufferAttribute(C,3));ag.setAttribute('aSz',new THREE.Float32BufferAttribute(Z,2));ag.setAttribute('aVa',new THREE.Float32BufferAttribute(A,4));
   const air=new THREE.Points(ag,VT_AIR);air.frustumCulled=false;air.renderOrder=0.3;air.position.set(S.x,0,S.z);scene.add(air);return {col:col,air:air};}
-const VT_BK={value:new THREE.Matrix4()},VT_BD={value:new THREE.Vector4(0,0,0,0)}; // v11.NNN: the bank of milk over the lava (pillows.js luBank; aVq 3): from the world to its round, and how far it has drifted
+const VT_BK={value:new THREE.Matrix4()},VT_BD={value:new THREE.Vector4(0,0,0,0)}; // v11.511: the bank of milk over the lava (pillows.js luBank; aVq 3): from the world to its round, and how far it has drifted
 function vtColumn(){const m=oneP(new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,side:THREE.BackSide}));
   m.onBeforeCompile=function(sh){const U=sh.uniforms;U.uVtP=VT_UP;U.uVtF=VT_UF;U.uVtX=VT_UX;U.uVtK=VT_UK;U.uVtA=VT_AMB;U.uSnSun=snSunU;U.uVtB=VT_BK;U.uVtD=VT_BD;const C=SPRING.cone,B=LUP.milk.size;
     sh.vertexShader='uniform vec4 uVtK;attribute vec4 aVb;attribute float aVq;varying vec4 vVb;varying vec2 vVq;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vVb=vec4(aVb.xyz+vec3(modelMatrix[3].x,0.0,modelMatrix[3].z),aVb.w);{float H=uFogW.x-aVb.y;if(aVq<1.5)H=min(H,5.0+10.0*aVb.w);vVq=vec2(aVq,H);'+

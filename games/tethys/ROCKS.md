@@ -203,7 +203,7 @@ The person, 31 Dec 2026, with eight photographs (Staffa and its cave, the Carsai
 
 **Not done.** The other places on the photographs that this is not: a hillside of bent columns, an arch, a cobble beach at the foot. Nothing nests on the ledges. No spray where a sea breaks on it beyond what every rock has. The game casts no shadow of one column on the next at a low sun, so at dusk a side that turns to it is lit though its neighbour stands in the way.
 
-## Built: the hot springs (v11.NNN)
+## Built: the hot springs (v11.511)
 
 The person, 1 Jan 2027, of four kinds of vent under water: *"As for the vents discussion, hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4."* This is the first of the four: hot springs by the shore. The other three (chimneys of rust at 70 to 80 m, gardens of rust down the flank, one place where the lava itself comes out under water) are to read the same field.
 
@@ -371,7 +371,7 @@ Agreed 27 Dec 2026 (*"As for 1 and 2, yes. I agree"*): the shelf, the small clif
 - Green sand (Papakōlea's) needs a cone at the shore: with step 3's vents.
 - The coats of the animals (`coatClassAt`) read their own classes, not this rule. To bring together when play reads the ground.
 
-## Built: the rust chimneys (v11.NNN, the first group)
+## Built: the rust chimneys (v11.511, the first group)
 
 The second of the four kinds of vent (the person's words are above). One group at (-15964, 23786), 70 to 80 m down, where the reef's foot ends on m171's black lava: a leader 4.3 m to its highest horn, heap and all, two lower stands 6 and 7 m from it, 2.5 and 2.9 m, and one that fell, 6 m off. Nobody placed it: it is on the same crack as the hot springs, 160 m from their middle and 50 m below them.
 
@@ -414,7 +414,7 @@ The second of the four kinds of vent (the person's words are above). One group a
 
 The limit is 40 degrees (`RV.steep`, `rvMay`). Built on even slopes to see: to 42 a heap stands as a heap; at 46 it is a tongue down a wall and its hole a slot. The four that are not built have not been looked at. They are listed in BACKLOG.md, for when the person says so.
 
-## Built: the rust gardens (v11.NNN, the first one)
+## Built: the rust gardens (v11.511, the first one)
 
 The third of the four kinds of vent. One garden at (-15984, 23792), 81 to 98 m down, just below m171's rust chimneys: some 400 m² of soft rust in five ragged patches, 35 m across and 22 down the slope.
 
@@ -436,7 +436,7 @@ The ground's shader has nothing of the garden in it: the heat a garden gives the
 
 **Nothing has fallen on it**: no loose stone and no fallen block is put where the crust is (chunks.js, far.js; `ogFine`).
 
-## Built: lava under the sea (v11.NNN, one place)
+## Built: lava under the sea (v11.511, one place)
 
 The fourth kind of vent. At (-16086, 23436) on m171, mouth at 43 m, a heap 24 m long and 22 across down a flank of 39 degrees, 370 m round the volcano from the rust chimneys.
 

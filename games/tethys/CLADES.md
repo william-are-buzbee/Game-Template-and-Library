@@ -48,7 +48,7 @@ Read from the preview sheets (`test/preview/*.png`, regenerated for this build) 
 | flicker | hingeshells | a shrimp | E! | | | ✓ | |
 | hose | hingeshells | *Opabinia* | E! | | | ✓ | five stalked eyes + the proboscis with a claw = the most famous Cambrian animal after the next one |
 | sickle | hingeshells | *Anomalocaris* | E! | | | ✓ | claws + plate mouth + flap rows + tail fan + stalk eyes: all five of its tells |
-| comb | hingeshells | *Tamisiocaris* | E! | | | ✓ | (the hingeshell rows are the bodies of September 2026; all seventeen were drawn again on 1 Jan 2027, v11.NNN: [below](#hingeshells--the-ring-sequenced-and-armoured)) |
+| comb | hingeshells | *Tamisiocaris* | E! | | | ✓ | (the hingeshell rows are the bodies of September 2026; all seventeen were drawn again on 1 Jan 2027, v11.511: [below](#hingeshells--the-ring-sequenced-and-armoured)) |
 | jelly | drifters | a jellyfish | E! | | | ✓ | and blue; parked for its own overhaul |
 
 Everything fits the art: the low-poly kit is doing its job, and nothing needs to get more complex to get stranger. Nothing reads as
@@ -158,15 +158,15 @@ specific thing"*; *"the bug eyes feel like they're from earth. A more serious to
 | | proposed |
 |---|---|
 | the ring | strung out into **rows** down each side: flaps (paddlers) or legs (walkers) — as now |
-| the hinge | **the joint between two plates, and the clade's name: a shield for a head and a row of stiff arched plates behind it, each lying over the front of the next and turning a few degrees on it** (v11.NNN, 1 Jan 2027; `src/plated.js`, the `plated` core). Nothing opens. The person: *"they are just these segmented insectoid like underwater creatures. They are more rigid and have closed circulation and such"*; *"I think the hingeshells need no gimmick … I'd rather it be an original design based on the Tethys art style. Except the scuttle is perfect"*; *"They don't need to unzip or open up or anything"*. The scuttle alone has something over its plates: two rings of eight leaves on a stalk, which come down on it when it is frightened. (To v11.499: ~~a bivalved carapace along the back, two valves hinged at the midline like a book, raised when swimming or walking, clamped shut when threatened~~.) |
-| mouth | the ring of plates (`mouthRing`), on every one, ~~at the front~~ small and under the front of the shield (v11.NNN); the picker's a beak, the flicker's a slit |
-| eyes | ~~stalks, their ends the eye, plus the rim row along the front shield~~ small, set into the shield's edge, hard to find (v11.NNN); stalks on the trap alone, which looks out of the sand with them, and the tread's are a row in the dark under its brow. They **never track**. Black |
+| the hinge | **the joint between two plates, and the clade's name: a shield for a head and a row of stiff arched plates behind it, each lying over the front of the next and turning a few degrees on it** (v11.511, 1 Jan 2027; `src/plated.js`, the `plated` core). Nothing opens. The person: *"they are just these segmented insectoid like underwater creatures. They are more rigid and have closed circulation and such"*; *"I think the hingeshells need no gimmick … I'd rather it be an original design based on the Tethys art style. Except the scuttle is perfect"*; *"They don't need to unzip or open up or anything"*. The scuttle alone has something over its plates: two rings of eight leaves on a stalk, which come down on it when it is frightened. (To v11.499: ~~a bivalved carapace along the back, two valves hinged at the midline like a book, raised when swimming or walking, clamped shut when threatened~~.) |
+| mouth | the ring of plates (`mouthRing`), on every one, ~~at the front~~ small and under the front of the shield (v11.511); the picker's a beak, the flicker's a slit |
+| eyes | ~~stalks, their ends the eye, plus the rim row along the front shield~~ small, set into the shield's edge, hard to find (v11.511); stalks on the trap alone, which looks out of the sand with them, and the tread's are a row in the dark under its brow. They **never track**. Black |
 | sensing | **no antennae.** A **comb**: a rake of rigid plates on the front of the shield (the person's "sensing probes"); the comb's size says how blind the animal is |
 | integument | plates with pale joints and a dark line under each plate's edge (the `trunk`/`leg` kit's, kept). ~~The inside of the valves is pale: **opening them is the tell**, and~~ the moult is the whole animal pale |
 | blood / tint | vanadium straw: pale joints |
 | propulsion | metachronal paddles, legs, the tail flick — burst and coast |
-| the visible organ | ~~the valves breathe (open and close slowly at rest)~~ none: it is closed (v11.NNN). The scuttle's leaves breathe |
-| silhouette tell | ~~raised valves — a swimming mussel; an open book~~ a smooth shield and a stepped back (v11.NNN) |
+| the visible organ | ~~the valves breathe (open and close slowly at rest)~~ none: it is closed (v11.511). The scuttle's leaves breathe |
+| silhouette tell | ~~raised valves — a swimming mussel; an open book~~ a smooth shield and a stepped back (v11.511) |
 
 ### The same-niche test
 
@@ -174,7 +174,7 @@ Three player-size predators, one per clade, at 50 m:
 
 - **ortho** (ringmouth): a cone with a Y of grasp arms and a fringed collar.
 - **ridge** (slowblood): an arrowhead with a dark visor and three fins.
-- **sickle** (hingeshell): a shield and a row of lapping plates on paddles, two long folded blades under its front (v11.NNN; an open book on flaps to then).
+- **sickle** (hingeshell): a shield and a row of lapping plates on paddles, two long folded blades under its front (v11.511; an open book on flaps to then).
 
 Two floor grazers: the **rasp** (a shell, a collar, oars) and the **grazer** (a lathe, a visor, a rake snout) and the **scuttle**
 (an umbrella of leaves on six legs). Two floor ambushers: the **lurker** (a mantle with the arm fan laid forward, collar eyes) and the
@@ -213,15 +213,15 @@ Not strikes — candidates, per species, for the person to strike from.
 | eel | petals, band; keep the chain | |
 | stone | petals; the lid becomes the petals opening | |
 | crusher | petals as thick plates; keep the rows and barbels | the placoderm read goes with the hinged jaw |
-| scuttle | **the umbrella** (v11.NNN): two rings of eight leaves on a stalk over a soft body, two scrapers, six short legs; frightened, it pulls itself in and they come down | the clade's walking type specimen; *"the scuttle is perfect"* |
-| trap | sunk in the sand (v11.NNN), its back level with it: only its eyes and its folded claws are out | its lid of valves went |
-| hook | head down on a face of rock, spread on six long hooked legs, the rock's colour (v11.NNN) | its valves went; eight eyes kept, small |
-| tread | fourteen narrow plates and a brow over a row of eyes in the dark; comb in front (v11.NNN) | sheet two's B, the one the person picked for it |
-| picker | half a metre of body between eight legs 2.4 m across, a beak (v11.NNN) | its relic valves went |
-| flicker | a glass-clear pip in three plates with a tail that flicks (v11.NNN) | 212 faces near and 111 far, sends nothing; the bean it lived in went |
-| hose | a hose of lapping rings with the mouth at its end, a folded arm on each side of it (v11.NNN) | its valves went |
-| sickle | two long blades, folded under the shield, that swing out flat at speed; two plates for a tail (v11.NNN) | paddles and the plate mouth are convergent and stay |
-| comb | the combs, held out before a light body that rows with long paddles (v11.NNN) | its valves went; the sifter is the same in one stiff piece |
+| scuttle | **the umbrella** (v11.511): two rings of eight leaves on a stalk over a soft body, two scrapers, six short legs; frightened, it pulls itself in and they come down | the clade's walking type specimen; *"the scuttle is perfect"* |
+| trap | sunk in the sand (v11.511), its back level with it: only its eyes and its folded claws are out | its lid of valves went |
+| hook | head down on a face of rock, spread on six long hooked legs, the rock's colour (v11.511) | its valves went; eight eyes kept, small |
+| tread | fourteen narrow plates and a brow over a row of eyes in the dark; comb in front (v11.511) | sheet two's B, the one the person picked for it |
+| picker | half a metre of body between eight legs 2.4 m across, a beak (v11.511) | its relic valves went |
+| flicker | a glass-clear pip in three plates with a tail that flicks (v11.511) | 212 faces near and 111 far, sends nothing; the bean it lived in went |
+| hose | a hose of lapping rings with the mouth at its end, a folded arm on each side of it (v11.511) | its valves went |
+| sickle | two long blades, folded under the shield, that swing out flat at speed; two plates for a tail (v11.511) | paddles and the plate mouth are convergent and stay |
+| comb | the combs, held out before a light body that rows with long paddles (v11.511) | its valves went; the sifter is the same in one stiff piece |
 | jelly | its own pass | the person's call, made |
 
 ## What this changes in PLANET
@@ -231,7 +231,7 @@ Not strikes — candidates, per species, for the person to strike from.
 - Slowbloods: "jaws" → the petal snout (a radial bite; the stalemate rule stands — bone and the bite, not the metabolism); "two camera
   eyes, forward on predators" → the eye band, lobed forward on predators; the fin plan; "teeth are the variable" → the petals' edges.
 - Hingeshells: "many eyes, stalked or compound; antennae" → stalked and rimmed, **no antennae**, the comb; the bivalved carapace
-  added as the clade's deep decision alongside the moult (the valves are where it hides while soft). *Gone again, v11.NNN: lapping plates, nothing that opens.*
+  added as the clade's deep decision alongside the moult (the valves are where it hides while soft). *Gone again, v11.511: lapping plates, nothing that opens.*
 - Cross-clade: "Geometry language" stands; add **the ring rule** (every mouth is radial) and **the eye rule by clade** (collar with
   pupils / band / stalks and rim).
 - The roster's Earth sources (Opabinia, Anomalocaris, Tamisiocaris, the mantis shrimp, the vampire squid, the Ohmu) become
@@ -315,9 +315,9 @@ Every white cone tooth in the roster is gone. `test/anim.js` still passes on the
 meet, a dark lip line, no motion but the bite, the band dark with two silver eye patches. Unseen since. Still to ask: the three fins from
 behind (a Y); whether the chevrons read as scales or as clutter at 30 m; the eel's snout on the chain head.
 
-## The hingeshell pass (built, v11.9; its bodies replaced in v11.NNN)
+## The hingeshell pass (built, v11.9; its bodies replaced in v11.511)
 
-**The seventeen in plates** (v11.NNN, 1 Jan 2027) are in the changes file of that version and in the rows above. What is below is the pass before it, kept for why it was so.
+**The seventeen in plates** (v11.511, 1 Jan 2027) are in the changes file of that version and in the rows above. What is below is the pass before it, kept for why it was so.
 
 Kit: `valves` (two plates hinged at the midline over the back; `set(k)`; pale inside; raised moving, clamped on the tell), `comb` (a rake of
 rigid plates on the shield's front — the sensing organ; no antennae anywhere now), `mouthRing` with `front`. The tread untouched by the

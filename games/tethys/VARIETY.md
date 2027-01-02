@@ -61,7 +61,7 @@ eye cannot tell at 30 m spent where it costs a build; a difference the ledger wo
 | **hingeshells** | grow only at a moult, so **in steps** (instars); some stop at a terminal moult | sizes in classes you can count — a tell no other clade has |
 | **drifters** | grow with food, shrink without (Earth's jellies do) | size follows the place's food, not age |
 
-The plumb: adult ~20 m (today's build; 13 m since v11.NNN, old to ~20), old to ~30 m (the person, 23 Nov: *"I think we should let 30 m be a reasonable new size for it"*), the
+The plumb: adult ~20 m (today's build; 13 m since v11.511, old to ~20), old to ~30 m (the person, 23 Nov: *"I think we should let 30 m be a reasonable new size for it"*), the
 old ones blunt-tipped, fouled in fed water, the band faded; juveniles at 0.55, hanging the same way.
 
 ## 4. How it is made: an individual is a recipe

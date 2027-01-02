@@ -40,7 +40,7 @@ const B=()=>X.BANDS[0]||{mode:'',members:[],you:0,why:'',miss:0,back:0,lead:null
 // the player going toward p at v m/s: its speed is set and the sim carries it, less the water's drag in the step (to v11.493 this moved it as well, so it went at nearly twice the v asked: an arrow's own best is 6.3)
 const going=v=>(v+0.3)/0.93,swimAt=(p,v)=>{P.vel.copy(p).sub(P.pos).normalize().multiplyScalar(going(v));};
 const TRIO=[[34,0.1,3],[42,0.35,1],[46,-0.3,4]];
-const OKG=X.kgOfKind('ortho'),ARROW=P.mass,BIG=OKG*0.57; // kg: an ortho; the arrow you start as, a small share of one and nothing it need fear (riskOf), and a body grown to half of one, which it goes about with care (v11.NNN: 3500 kg to then, half of an 11 m one)
+const OKG=X.kgOfKind('ortho'),ARROW=P.mass,BIG=OKG*0.57; // kg: an ortho; the arrow you start as, a small share of one and nothing it need fear (riskOf), and a body grown to half of one, which it goes about with care (v11.511: 3500 kg to then, half of an 11 m one)
 
 // ---------- the look ----------
 {const o={at:TRIO,hunger:0.1},O=stage(o);let c=null,offs=[],ds=[],az=[],t0=-1,t1=-1,arm=[],roam=[],others=1e9,near=1e9,sideOn=0;

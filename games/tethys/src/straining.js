@@ -10,7 +10,7 @@ const STR={n:4,see:80, // how many at once are followed, the nearest for their s
   near:0.24,least:0.3, // how near an arm a point is caught (× the net's half width; m at least)
   clump:1.15,solid:1.6, // how large a speck looks on the net (SW_FINE in the water), and how far from see-through (0.85)
   last:9, // s it has for that
-  into:0.28, // s a speck takes to go in at the least: a small body's went from all there to gone between two frames (v11.NNN: the ram's)
+  into:0.28, // s a speck takes to go in at the least: a small body's went from all there to gone between two frames (v11.511: the ram's)
   gap:0.45, // s between two such looks round for feeders
   meet:[1.2,3.2], // s ahead of the net, by the way it is going, that they come in
   lead:0.75, // the share of a cloud's new points that come in ahead of a feeder

@@ -674,7 +674,7 @@ function islandH(R,x,z,o,plx,plz){
   let tStep=tAll*tS;if(T.tw){const u=tS*64,i=u<64?u|0:63,f=u-i,a=T.tw[i]+(T.tw[i+1]-T.tw[i])*f,b=T.tl[i]+(T.tl[i+1]-T.tl[i])*f;tStep=tAll*(b+(a-b)*expoW);}
   let h=hb-tStep;
   // the rift arms: low broad ridges of younger flows from the summit out (v11.280: ours' collapse, dikes, fissure and seeps struck with ours, TETHYS.md)
-  let young=0,heat=0; // heat 0 here: a record has none of its own; a live volcano's is sample()'s (v11.NNN, region.js VT)
+  let young=0,heat=0; // heat 0 here: a record has none of its own; a live volcano's is sample()'s (v11.511, region.js VT)
   const AG=R.land&&R.land.ag?R.land.ag:null;let age=AG?AG[0]:6+Math.log10(Math.max(R.age,1e-3)); // v11.294: the ground's age (AGE above): a land's base, or a record's own
   let gone=0,lime=0; // v11.396: the metres of volcano gone from over this ground; its limestone
   let fa=false,ageR=0,lfin=0,aaL=0,vcut=0,hsL=0,cK=0,cQ=0,uL=2; // v11.295, the relief's (AGE.rl, below): flowAge ran here (fa); the age of the flow under the last flows (ageR: the mosaic's, a rift's, an overflow's); the last flow's weight (lfin) and kind's draw (aaL); the valley's cut (vcut); the caldera's floor (cK) and a scar's (cQ) weights; the share of the land's radius (uL)
@@ -977,7 +977,7 @@ function sample(x,z,out){
   let nlK=false,nlN=0,nlS=0,nlU=0,nlB=0;if(NL.on&&NL_OFF===0&&LF_C!==null&&x>LF_B[0]&&x<LF_B[2]&&z>LF_B[1]&&z<LF_B[3]){const L=lfHere(x,z);if(L.length){const g=lfAt(L,x,z,h);if(g.k>0){nlK=true;nlN=g.n;nlU=0.94;nlB=1;hSmooth+=0.5*(g.h-h);h=g.h;young=lerp(young,0.8,g.n);age=lerp(age,1.2,Math.max(g.n,g.m));wth=lerp(wth,1.2,Math.max(g.n,g.m));}}} /* v11.492: the lava falls (region.js LF), and what ran on from them; a delta lies over its end */
   if(nlL!==null&&nlL.n>0){const g=nlAt(nlL,x,z,h);if(g.k>0){if(nlN<g.n||!nlK){nlN=g.n;nlU=g.sub;nlB=g.bare;}nlK=true;nlS=g.sand; /* taken out at once: the reef's place, below, may ask for the ground again */ hSmooth+=0.5*(g.h-h);h=g.h;young=lerp(young,0.8,g.n);age=lerp(age,g.age,g.n);wth=lerp(wth,g.age,g.n);}}
   let ccK=0;if(CC.on&&CC_OFF!==1&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]){const g=ccAt(x,z,h);if(g>h){const k=smooth(0,4,g-h);hSmooth=lerp(hSmooth,g,k);h=g;ccK=1;young*=1-k;const o=lerp(CC.age,CC.soil,smooth(0,6,h));age=lerp(age,o,k);wth=lerp(wth,o,k);gone*=1-k;lime*=1-k;if(k>0.5)ws=-1e4;}} // v11.501: the column coast (region.js CC): the turf on it, and the mass inside it. It cooled on land, so it is no pillow lava, though the open sea's floor is where half of it stands
-  let vtK=0;if(x>VT_B[0]&&x<VT_B[2]&&z>VT_B[1]&&z<VT_B[3]){heat=vtHeat(x,z)*smooth(2,-1,h);if(heat>0){vtK=smooth(VTR.bare[0],VTR.bare[1],heat);if(VT_M!==0)h+=VT.mound[0]*VT_M*smooth(-1,-3,h);young=lerp(young,0.7,vtK);lime=lerp(lime,-0.5,vtK);}} // v11.NNN: a live volcano's heat in the sea (region.js VT): bare new lava, for the sour water leaves no lime on it and no crumbs between, and a low mound at a mouth
+  let vtK=0;if(x>VT_B[0]&&x<VT_B[2]&&z>VT_B[1]&&z<VT_B[3]){heat=vtHeat(x,z)*smooth(2,-1,h);if(heat>0){vtK=smooth(VTR.bare[0],VTR.bare[1],heat);if(VT_M!==0)h+=VT.mound[0]*VT_M*smooth(-1,-3,h);young=lerp(young,0.7,vtK);lime=lerp(lime,-0.5,vtK);}} // v11.511: a live volcano's heat in the sea (region.js VT): bare new lava, for the sour water leaves no lime on it and no crumbs between, and a low mound at a mouth
   // ---- the conditions ----
   const f=out||new Float32Array(NF),light=smooth(-150,-10,h);
   const flow=clamp((lerp(0.4,0.2+0.6*upW,isl)*(0.55+0.45*shelfEdge)+0.8*pass)*(1-0.85*lag),0,1); // v11.58: the wake fades to the basin's steady 0.4 past the island (v11.102: the sill's gap and its jet, 0.95, went with the sill)
@@ -1361,7 +1361,7 @@ function wopenAt(d){const c=WOPEN[0][1].slice();for(let i=1;i<WOPEN.length;i++){
 const VEIL_K={floor:24,reach:100,near:8};
 const WOPEN_GLSL='vec3 wopen(float d){vec3 c=vec3('+WOPEN[0][1].map(v=>v.toFixed(4)).join(',')+');'+WOPEN.slice(1).map((e,i)=>'c+=vec3('+e[1].map((v,k)=>(v-WOPEN[i][1][k]).toFixed(4)).join(',')+')*smoothstep('+WOPEN[i][0].toFixed(1)+','+e[0].toFixed(1)+',d);').join('')+'return c;}';
 function waterColor(s,out){const c=wcolAt(-s.h);
-  const tb=s.f[FI.turb]*0.45,o=out||[0,0,0]; // v11.NNN: a hot spring's water is pale by what heat does to `turb`; to v11.NNN it was browned here, a smoker's, and nothing was hot
+  const tb=s.f[FI.turb]*0.45,o=out||[0,0,0]; // v11.511: a hot spring's water is pale by what heat does to `turb`; to v11.511 it was browned here, a smoker's, and nothing was hot
   o[0]=lerp(c[0],0.16,tb);o[1]=lerp(c[1],0.40,tb);o[2]=lerp(c[2],0.36,tb);return o;}
 // ---------- the plankton (v11.81, PLANKTON.md §3–4, §7; pass 1 of §13) ----------
 // The water's own life as a field, never organisms: a standing stock C in mg/m³ of pigment, the product of where (the column, from the

@@ -1,4 +1,4 @@
-// ---------- the rust gardens (v11.NNN, ROCKS.md "Built: the rust gardens") ----------
+// ---------- the rust gardens (v11.511, ROCKS.md "Built: the rust gardens") ----------
 // The person, 1 Jan 2027: "Rust chimneys and gardens down sound awesome." Where one lies, why, and how warm the ground is there is region.js's (OG, ogHeat). Here is what is seen: no mouth and no smoke, a soft crust of rust and what lives on it, over black lava, thin at its edges, where the black shows through, and thick in the hollows
 // It lies as wax does that ran and set: in lobes, each rounded, thickest toward its low end, lapping over the one below it. And it is cut, as all that lives here is: an uneven lattice of flat pieces, longer down the slope than across it, small toward the edge, each of one colour. Within a lobe they join edge to edge in one sheet; where a lobe ends a face stands, and those are the lines there are. Whether there is a piece at all and which
 // colour it has is asked once, at its middle: the crust's edge is a broken line of pieces, a few lie off by themselves beyond it, and nothing fades

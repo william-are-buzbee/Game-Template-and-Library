@@ -251,7 +251,7 @@ const CORES = {
       hs: {label: 'segments up', k: 'n', b: [4, 8], x: [3, 12], d: 6},
       breathe: {label: 'breathe', k: 'k', b: [0, 0.05], x: [0, 0.2], d: 0},
       bf: {label: 'breath rate', k: 'k', b: [0.5, 2], x: [0.1, 5], d: 1.3},
-      // v11.NNN: a head in the mouth of a shell, in place of the ball: a plug as wide as the body behind its middle, drawing in ahead of it to a blunt end that the mouth is in. snout: that end's radius, of
+      // v11.511: a head in the mouth of a shell, in place of the ball: a plug as wide as the body behind its middle, drawing in ahead of it to a blunt end that the mouth is in. snout: that end's radius, of
       // the body's (0: the ball); dip: how far under the middle the mouth is, of the body's radius
       snout: {label: 'blunt end', k: 'k', b: [0, 0.6], x: [0, 0.9], d: 0},
       dip: {label: 'mouth low', k: 'k', b: [0, 0.25], x: [-0.5, 0.5], d: 0}
@@ -311,7 +311,7 @@ const CORES = {
       };
     }
   },
-  // ringmouths, the ribbed (v11.NNN; creatures_builders.js KEEL): a soft body, three-sided, between three ribs of bone (the shell's `keels`), with or without a rim round the back of the head
+  // ringmouths, the ribbed (v11.511; creatures_builders.js KEEL): a soft body, three-sided, between three ribs of bone (the shell's `keels`), with or without a rim round the back of the head
   keeled: {
     clade: 'ringmouths',
     light: true,
@@ -553,7 +553,7 @@ const CORES = {
       };
     }
   },
-  // hingeshells (v11.NNN): a shield and n arched plates that lap, on a soft trunk (plated.js, which says what it is)
+  // hingeshells (v11.511): a shield and n arched plates that lap, on a soft trunk (plated.js, which says what it is)
   plated: {
     clade: 'hingeshells',
     light: true, // a far body of its own, of few faces (farForm)
@@ -1310,7 +1310,7 @@ const SPINE = {
       return keys;
     }
   },
-  // a hingeshell's plates (v11.NNN): its outline's own rows. The hind one pulled back grows plates at their pitch; what is before the plates' front is the shield, which carries the head's parts and is not bent
+  // a hingeshell's plates (v11.511): its outline's own rows. The hind one pulled back grows plates at their pitch; what is before the plates' front is the shield, which carries the head's parts and is not bent
   plated: {
     free: 0.34, // its middle line is not straight as it stands (the head hangs, the tail is carried high; the plough's the most, its point on the sand): a rise of this share of its girth is its own, and costs nothing (spineForm)
     knots: c => c.out.map((r, i, a) => ({z: r[0], y: r[4] + (r[2] - r[3]) / 2, w: r[1], h: (r[2] + r[3]) / 2, role: 'k', move: r[0] > c.z1 ? 'z' : 'yz', size: 'wh', chain: true, del: i > 0 && i < a.length - 1 && a.length > 4, src: i})),
@@ -1911,7 +1911,7 @@ function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
   let n = 0;
   for (const rig of rigs) n += rig.chains.length;
   if (!n) return null;
-  const A = new Float32Array(n * 3), on = hull.concat(pcs.filter(pc => !pc.moves)), onA = hull.concat(pcs.filter(pc => !pc.moves && !built[pc.part].thin)); // onA (v11.NNN): an arm's, which has no place on a mouth's blades: one that began before the nose stood on the point of one
+  const A = new Float32Array(n * 3), on = hull.concat(pcs.filter(pc => !pc.moves)), onA = hull.concat(pcs.filter(pc => !pc.moves && !built[pc.part].thin)); // onA (v11.511): an arm's, which has no place on a mouth's blades: one that began before the nose stood on the point of one
   let i = 0, was = null;
   for (const rig of rigs) for (const c of rig.chains) {
     const R = c.restL, x = R[0], y = R[1], z = R[2], by = rig.limb || c.mouth, at = by ? on : onA;
@@ -2322,7 +2322,7 @@ const PARTS = {
     reg:{
       collar:{clades:['ringmouths'],params:['n','z','R','r','sy','y0']},
       cluster:{clades:['ringmouths'],params:['n','y','z','R','r']},
-      brow:{clades:['ringmouths'],params:['n','z','R','r','sy','y0','arc']}, // v11.NNN: a hunter's, in place of the cluster: a row of small ones alike over the mouth, in an arc half as wide as `arc`
+      brow:{clades:['ringmouths'],params:['n','z','R','r','sy','y0','arc']}, // v11.511: a hunter's, in place of the cluster: a row of small ones alike over the mouth, in an arc half as wide as `arc`
       ring:{clades:['slowbloods'],params:['z','R','pred','size','size2','at']},
       stalks:{clades:['hingeshells'],params:['n','x','y','z','len','size','tilt','splay','thick','sc','rise','snap']},
       rim:{clades:['hingeshells'],params:['n','x','y','z','size','sweep','snap']},
@@ -2331,7 +2331,7 @@ const PARTS = {
       valve:{clades:['hingeshells'],params:['vs','vs2','vx','vy','vf','vb']},
       arc:{clades:['hingeshells'],params:['n','x','r','y','z','arc','size','snap']},
       rows:{clades:['hingeshells'],params:['n','rows','x','y','z','dy','dz','size','size2','snap']},
-      side:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','df','size','size2']}, // v11.NNN: in the shield's edge, n a side
+      side:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','df','size','size2']}, // v11.511: in the shield's edge, n a side
       front:{clades:['hingeshells'],cores:['plated'],params:['n','x','r','y','z','arc','drop','size']} // a row across the front, under a brow
     },
     cost: 2,
@@ -2402,7 +2402,7 @@ const PARTS = {
       sweep: {label: 'sweep back', k: 'k', b: [0, 1], x: [-1, 2], d: 0.5},
       arc: {label: 'arc', unit: '°', k: 'k', b: [20, 90], x: [5, 180], d: 60},
       snap: {label: 'snap to the body', k: 'b', d: true},
-      f: {label: 'round', unit: '°', k: 'k', b: [60, 110], x: [0, 180], d: 88}, // the plated body's (v11.NNN): degrees round from its back
+      f: {label: 'round', unit: '°', k: 'k', b: [60, 110], x: [0, 180], d: 88}, // the plated body's (v11.511): degrees round from its back
       df: {label: 'step round', unit: '°', k: 'k', b: [-10, 20], x: [-60, 60], d: 4},
       drop: {label: 'drop at the ends', k: 'len', b: [0, 0.3], x: [-1, 1], d: F => (F.H ? F.H.h * 0.15 : 0)},
       // v11.25: stalks that rise on the tell (the trap: rise m, their own mesh), the stalk's thickness over the eye and its colour;
@@ -2715,7 +2715,7 @@ const PARTS = {
       damp: {label: 'damping', k: 'k', b: [4, 12], x: [2, 20], d: 9},
       cosMax: {label: 'joint limit', k: 'k', b: [0.2, 0.9], x: [0.05, 1], d: 0.55},
       // the arms as pieces (v11.261; CREATOR.md Seventeenth round): an entry an arm — {phi (round the ring; 0 the top, + toward −x), len and w (× the
-      // ring's), sp (its spread past the pose's), R (× the ring's) and z (ahead of it: where that arm's root is, v11.NNN), pin (it swings about its own root), hand (how long the hand it ends in is, in place of a claw), bone (the shell's colour), work and shut ([sp, curl]: as it feeds, and drawn in), and its own segs, curve, ws (each segment's width, root first) where it has them; mirror: and
+      // ring's), sp (its spread past the pose's), R (× the ring's) and z (ahead of it: where that arm's root is, v11.511), pin (it swings about its own root), hand (how long the hand it ends in is, in place of a claw), bone (the shell's colour), work and shut ([sp, curl]: as it feeds, and drawn in), and its own segs, curve, ws (each segment's width, root first) where it has them; mirror: and
       // its twin at −phi}, in the ring's order. Where given it is the plan (n then its count, armsPlan); none: the plan by its name
       each: {label: 'the arms, each', k: 'l', d: null},
       plan: {label: 'plan', k: 's', opts: ['242', 'equal', 'fan', 'crawl', 'raise'], d: (F, p) => (p.style === 'crawl' ? 'crawl' : p.style === 'raise' ? 'raise' : F.anchors.collar ? '242' : 'equal')},
@@ -2725,7 +2725,7 @@ const PARTS = {
       taper: {label: 'taper', k: 'k', b: [0.6, 0.98], x: [0.3, 1], d: (F, p) => (p.style === 'lines' ? 0.97 : p.style === 'hang' ? 0.9 : 0.76)},
       h: {label: 'box height', k: 'k', b: [0.5, 1.5], x: [0.2, 3], d: 1},
       col: {label: 'colour', k: 's', opts: ['arm', 'top', 'belly', 'flesh', 'web'], d: 'arm'},
-      cut: {label: 'section', k: 's', opts: ['square', 'flat'], d: 'square'}, // v11.NNN: flat, an arm with muscle on it, flat on its inner face and ending in a claw (creatures_builders.js armPiece); an arm's own hooks in its entry
+      cut: {label: 'section', k: 's', opts: ['square', 'flat'], d: 'square'}, // v11.511: flat, an arm with muscle on it, flat on its inner face and ending in a claw (creatures_builders.js armPiece); an arm's own hooks in its entry
       hooks: {label: 'hooks an arm', k: 'n', b: [0, 5], x: [0, 9], d: 0}, // the flat ones': on the inner face, over the outer half
       draw: {label: 'draws back', k: 'len', b: [0, 1], x: [0, 3], d: 0.9}, // the withdraw's: how far the body goes back into its shell
       shade: {label: 'countershaded', k: 'b', d: false},
@@ -2802,7 +2802,7 @@ const PARTS = {
           const k = smooth(p.k0, p.k1, spd);
           ringPose(rig, lerp(p.s0, p.s1, k), lerp(p.a0, p.a1, k), ck(t, spd));
         };
-      else if (st0 === 'withdraw' && plan && plan.some(e => e.shut)) { // v11.NNN: an arm with a place of its own when it is drawn in (at a threat too: st.soft) and one at its work
+      else if (st0 === 'withdraw' && plan && plan.some(e => e.shut)) { // v11.511: an arm with a place of its own when it is drawn in (at a threat too: st.soft) and one at its work
         const sh = easer(6), wk = easer(5), at = rig.chains.map((c, i) => {const e = plan[i] || {}, r = [c.sp0, c.curl]; return [r, e.work || r, e.shut || r];});
         anim = (t, spd, st, B) => {
           const k = sh(t, st.withdrawn || st.soft ? 1 : 0), w = wk(t, st.strike > 0.05 ? 1 : 0);
@@ -2863,8 +2863,8 @@ const PARTS = {
     reg:{
       coil:{clades:['ringmouths'],params:['n','R0','R1','cy','cz','k','carry','spines']},
       cone:{clades:['ringmouths'],params:['L','z0','y','r0','segs','turns']},
-      wound:{clades:['ringmouths'],light:true,params:['L','z0','y','r0','r1','swell','segs','pitch','pitch1','ridge','lean','line','twist','cork','brow']}, // v11.NNN: a cone with one ridge wound round it (creatures_builders.js WOUND); light: it has a light form for the far bake
-      keels:{clades:['ringmouths'],cores:['keeled'],light:true,params:['high','rim','bars']} // v11.NNN: three ribs of bone along the body, and a rim round the back of the head or none (creatures_builders.js KEEL)
+      wound:{clades:['ringmouths'],light:true,params:['L','z0','y','r0','r1','swell','segs','pitch','pitch1','ridge','lean','line','twist','cork','brow']}, // v11.511: a cone with one ridge wound round it (creatures_builders.js WOUND); light: it has a light form for the far bake
+      keels:{clades:['ringmouths'],cores:['keeled'],light:true,params:['high','rim','bars']} // v11.511: three ribs of bone along the body, and a rim round the back of the head or none (creatures_builders.js KEEL)
     },
     cost: 5,
     params: {
@@ -3458,7 +3458,7 @@ const PARTS = {
     reg:{
       rake:{clades:['hingeshells'],params:['n','y','z','w','len','snap','sieve']},
       teeth:{clades:['hingeshells'],params:['n','x','y','z','w','len','stag','rake','sieve']},
-      hoes:{clades:['hingeshells'],cores:['plated'],params:['y','z','len']} // v11.NNN: two broad scrapers on short arms before the mouth (the scuttle's); len: their size
+      hoes:{clades:['hingeshells'],cores:['plated'],params:['y','z','len']} // v11.511: two broad scrapers on short arms before the mouth (the scuttle's); len: their size
     },
     cost: 1,
     params: {
@@ -3594,10 +3594,10 @@ const PARTS = {
       rock:{clades:['hingeshells'],params:['n','x','y','z','dz','ll','wl','th','splay','yaw','amp','k0','sk']},
       march:{clades:['hingeshells'],params:['n','z','dz','kx','ky','fx','floor','inset','wl','amp','k0','sk','lift','step','side']},
       swim:{clades:['hingeshells'],params:['n','x','y','z','dz','ll','wl','th','splay']},
-      tread:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','hy','kx','ky','fx','fan','floor','wl','stride','lift','duty','pace','step','side']}, // v11.NNN: a pair to a plate, thigh and shin, each foot on the ground while the body goes over it (plated.js)
-      small:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','kx','ky','fx','fy','wl']}, // v11.NNN: a few short ones a swimmer holds in under its plates
-      pace:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','hy','kx','ky','fx','fan','floor','wl','stride','lift','duty','pace']}, // v11.NNN: short ones under a low body, in two sets that stand and step in turn, each moved as one piece
-      grip:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','hy','kx','ky','fx','fan','floor','up','wl','hook','wob']} // v11.NNN: the hook's: spread on the rock it lies against, hung up over it in the open, thrown forward to catch
+      tread:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','hy','kx','ky','fx','fan','floor','wl','stride','lift','duty','pace','step','side']}, // v11.511: a pair to a plate, thigh and shin, each foot on the ground while the body goes over it (plated.js)
+      small:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','kx','ky','fx','fy','wl']}, // v11.511: a few short ones a swimmer holds in under its plates
+      pace:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','hy','kx','ky','fx','fan','floor','wl','stride','lift','duty','pace']}, // v11.511: short ones under a low body, in two sets that stand and step in turn, each moved as one piece
+      grip:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','hy','kx','ky','fx','fan','floor','up','wl','hook','wob']} // v11.511: the hook's: spread on the rock it lies against, hung up over it in the open, thrown forward to catch
     },
     cost: 3,
     paired: true,
@@ -3838,7 +3838,7 @@ const PARTS = {
       hood:{clades:['hingeshells'],params:['kw','kl','kh','lift','o0','o1','tc','sc','tk','sk']},
       placed:{clades:['hingeshells'],params:['z0','z1','w','y','th','o0','o1','tc','sc','tk','sk']},
       clam:{clades:['hingeshells'],params:['R','sx','sy','sz','y','ox','oy','o0','o1','tc','sc','tk','sk']},
-      leaves:{clades:['hingeshells'],cores:['plated'],params:['n','R','z0','o0','o1','tc','sc','tk','sk']} // v11.NNN: the scuttle's (plated.js platedLeaves)
+      leaves:{clades:['hingeshells'],cores:['plated'],params:['n','R','z0','o0','o1','tc','sc','tk','sk']} // v11.511: the scuttle's (plated.js platedLeaves)
     },
     cost: 3,
     paired: true,
@@ -3976,7 +3976,7 @@ const PARTS = {
       sides:{clades:['hingeshells']},
       vertical:{clades:['hingeshells']},
       rear:{clades:['hingeshells']},
-      oars:{clades:['hingeshells'],cores:['plated'],params:['np','z0','z1','f','tuck','ox','oy','oz','len','w','amp','lag','side','crest','cl','cw']} // v11.NNN: a row of hard paddles from under the plates' hems (plated.js)
+      oars:{clades:['hingeshells'],cores:['plated'],params:['np','z0','z1','f','tuck','ox','oy','oz','len','w','amp','lag','side','crest','cl','cw']} // v11.511: a row of hard paddles from under the plates' hems (plated.js)
     },
     cost: 4,
     paired: true,
@@ -4065,7 +4065,7 @@ const PARTS = {
       yaw: {label: 'yaw', unit: '°', k: 'k', b: [-60, 60], x: [-180, 180], d: 0},
       n: {label: 'count', k: 'n', b: [3, 8], x: [1, 14], d: 5},
       snap: {label: 'snap to the body', k: 'b', d: false},
-      // on a plated body (v11.NNN): the spears are two folding blades, each on two arms from (sx in, sy up, sz behind) its hinge, which is at x, y, z; h the arms' half width; the whips grow from a jointed limb (the same three) and are r thick at the root
+      // on a plated body (v11.511): the spears are two folding blades, each on two arms from (sx in, sy up, sz behind) its hinge, which is at x, y, z; h the arms' half width; the whips grow from a jointed limb (the same three) and are r thick at the root
       blade: {label: 'blade', k: 'len', b: [0.1, 0.4], x: [0.02, 0.8], d: F => F.LT * 0.36},
       armLen: {label: 'its arms', k: 'len', b: [0.08, 0.34], x: [0.02, 0.6], d: F => F.LT * 0.25},
       h: {label: 'their thickness', k: 'len', b: [0.005, 0.03], x: [0.002, 0.1], d: F => F.LT * 0.024},
@@ -4230,7 +4230,7 @@ const PARTS = {
           ]
         });
       let lt = -1;
-      const still = easer(1.5); // it lies on the ground, and its whips with it (v11.NNN)
+      const still = easer(1.5); // it lies on the ground, and its whips with it (v11.511)
       const anim = (t, spd, st) => {
         const tell = st.tell || 0,
           strike = st.strike || 0,
@@ -4432,7 +4432,7 @@ function compile(spec, s, pal, opt) {
     rigs.unshift(rig);
     body = rig.mesh;
   } else body = new THREE.Mesh(merge(split ? P.slice(0, nCore) : P), mat);
-  const onPlates = F.plates && !F.plates.stiff ? pltOf(split ? P.slice(0, nCore) : P, F.plates) : null; // a hingeshell's body is its plates, each stiff (v11.NNN, plated.js): which of them each corner goes with
+  const onPlates = F.plates && !F.plates.stiff ? pltOf(split ? P.slice(0, nCore) : P, F.plates) : null; // a hingeshell's body is its plates, each stiff (v11.511, plated.js): which of them each corner goes with
   if (soft) {
     soft.add(body);
     bf.add(soft);
@@ -5062,7 +5062,7 @@ function coatTab(clade, base, tab) {
 // jaw) keep their lightness where the class darkens; eyes, mouths and claws never move (PAL_FIXED, as palVariant). coatClassAt reads the
 // class off the ground's height, the water's depth and the fields; creatures_ai.js spawn caches a geometry per kind and class.
 const COAT_CHEM_KEYS = {hingeshells: ['top', 'belly', 'flap', 'plate', 'leg', 'valve', 'rim', 'shell', 'comb', 'gut'], ringmouths: ['shell', 'band'], slowbloods: [], drifters: []}; // ringmouths (v11.225, VARIETY §5): the shell takes the water's chemistry (PLANET), the flesh is the blood's
-const hueNear = (a, b) => a - b > 180 ? a - 360 : a; // v11.NNN: a hue as the one the short way round from b: a violet grey (the hook's, 288) blended straight to rust's 14 came out green
+const hueNear = (a, b) => a - b > 180 ? a - 360 : a; // v11.511: a hue as the one the short way round from b: a violet grey (the hook's, 288) blended straight to rust's 14 came out green
 const COAT_CLASSES = {
   rust: (c, k) => [lerp(hueNear(c[0], 14), 14, 0.6), lerp(c[1], 0.55, 0.5), c[2] * 0.95],
   lime: (c, k) => [lerp(hueNear(c[0], 40), 40, 0.5), c[1] * 0.55, lerp(c[2], 0.72, 0.3)], // seen 15 Sep 2026 at 0.45/0.78/0.5: the hose in the forest read bleached, a soft one; toned to a cream cast
@@ -5253,7 +5253,7 @@ const SPECS = {
     ],
     behaviour: {role: 'hunter'} // v11.230: the coil role struck (the great hunts)
   },
-  // the ortho (v11.NNN, drawn again): a cone twisted like a horn, one ridge wound round it, and the head standing in its mouth. Two long arms and two strong short ones, all with hooks, make its spear
+  // the ortho (v11.511, drawn again): a cone twisted like a horn, one ridge wound round it, and the head standing in its mouth. Two long arms and two strong short ones, all with hooks, make its spear
   // (orthos.js), and two small ones feed the mouth. 8.5 m over all, 3 t (11 m and 6.2 t to then)
   ortho: {
     id: 'ortho',
@@ -5349,7 +5349,7 @@ const SPECS = {
     ],
     behaviour: {role: 'ambush'}
   },
-  // the gleaner (v11.NNN; the person, 1 Jan 2027: "I love the shell and the cousin … both the plain and rimmed cousins, I think they could both work as variants including ones WITH the spikey arm pieces"): the arrow's small
+  // the gleaner (v11.511; the person, 1 Jan 2027: "I love the shell and the cousin … both the plain and rimmed cousins, I think they could both work as variants including ones WITH the spikey arm pieces"): the arrow's small
   // cousin, 1.4 m over all and 40 kg, a scavenger of the reefs: it lives on what others leave. A body between three ribs of bone; two arms that pick, two that hold on, folded back along it as it swims, and two small ones that
   // feed the mouth. Its forms are the kind's own (VARIETY, forms): plain; with a rim round the back of the head; and that one with the two lower ribs run on into long clawed arms
   gleaner: {
@@ -5782,7 +5782,7 @@ const SPECS = {
     behaviour: {role: 'hunter'}
   },
   // the raptor family (v11.9.1): five looks of one hingeshell body
-  // v11.NNN (the person, 1 January 2027, of four ways of plating it: "I enjoy A for everything except B for the tread"): the same animal on plates of its own, 8.5 m over all with its blades (12.6 m of boxes before)
+  // v11.511 (the person, 1 January 2027, of four ways of plating it: "I enjoy A for everything except B for the tread"): the same animal on plates of its own, 8.5 m over all with its blades (12.6 m of boxes before)
   sickle: {
     id: 'sickle',
     clade: 'hingeshells',
@@ -5800,7 +5800,7 @@ const SPECS = {
     ],
     behaviour: {role: 'hunter'}
   },
-  // v11.NNN: 4 m over all with its spine (6.5 m before). The shield is the whole front of it, its corners drawn back, and the claws are folded up under it
+  // v11.511: 4 m over all with its spine (6.5 m before). The shield is the whole front of it, its corners drawn back, and the claws are folded up under it
   hood: {
     id: 'hood',
     clade: 'hingeshells',
@@ -5818,7 +5818,7 @@ const SPECS = {
     ],
     behaviour: {role: 'hunter'}
   },
-  // v11.NNN: 2.4 m over all (4.5 m before): a narrow body behind the mouth on its hose, and a fan for a tail
+  // v11.511: 2.4 m over all (4.5 m before): a narrow body behind the mouth on its hose, and a fan for a tail
   hose: {
     id: 'hose',
     clade: 'hingeshells',
@@ -5835,7 +5835,7 @@ const SPECS = {
     ],
     behaviour: {role: 'hunter'}
   },
-  // v11.NNN: 8 m over all with its whips (11.4 m before); no fins on its back, and no eye on a stalk
+  // v11.511: 8 m over all with its whips (11.4 m before); no fins on its back, and no eye on a stalk
   lash: {
     id: 'lash',
     clade: 'hingeshells',
@@ -5852,7 +5852,7 @@ const SPECS = {
     ],
     behaviour: {role: 'hunter'}
   },
-  // v11.NNN: 6.5 m over all (11 m before). One thick curved front, closed round under the chin, and everything else behind it
+  // v11.511: 6.5 m over all (11 m before). One thick curved front, closed round under the chin, and everything else behind it
   ram: {
     id: 'ram',
     clade: 'hingeshells',
@@ -6038,7 +6038,7 @@ const SPECS = {
     hit: [{a: [0, -0.1, -2.2], b: [0, -0.1, 2.2], r: 1.0}],
     behaviour: {role: 'trap', floor: true}
   },
-  // hingeshells, walkers: the floor grazer that walks on land. v11.NNN: 1.2 m over all (2 m before), and the person's pick as it was drawn ("the scuttle is perfect", 1 January 2027): hard leaves round one collar on its back, lifted to walk and
+  // hingeshells, walkers: the floor grazer that walks on land. v11.511: 1.2 m over all (2 m before), and the person's pick as it was drawn ("the scuttle is perfect", 1 January 2027): hard leaves round one collar on its back, lifted to walk and
   // pressed to the rock to hide; under them a small dark body on six legs, two broad scrapers before a small mouth. The one of the clade whose shell moves
   scuttle: {
     id: 'scuttle',
@@ -6057,7 +6057,7 @@ const SPECS = {
     hit: [{a: [0, 0.28, -0.72], b: [0, 0.28, 0.6], r: 0.34}],
     behaviour: {role: 'graze', floor: true}
   },
-  // hingeshells, walkers: the floor ambush. v11.NNN: 3 m over all (4.8 m before). It lies in the sand with its back level with it: what is to be seen is two small eyes on stalks and two folded arms the colour of the sand, rust red on the
+  // hingeshells, walkers: the floor ambush. v11.511: 3 m over all (4.8 m before). It lies in the sand with its back level with it: what is to be seen is two small eyes on stalks and two folded arms the colour of the sand, rust red on the
   // side that shuts
   trap: {
     id: 'trap',
@@ -6074,7 +6074,7 @@ const SPECS = {
     ],
     behaviour: {role: 'trap', floor: true}
   },
-  // hingeshells, walkers: the structure hunter. v11.NNN: 3.2 m over all, leg to leg (5.3 m before). It lies head down against a rock, spread on six long hooked legs, its back to the water; it lets go and falls on what goes by under it
+  // hingeshells, walkers: the structure hunter. v11.511: 3.2 m over all, leg to leg (5.3 m before). It lies head down against a rock, spread on six long hooked legs, its back to the water; it lets go and falls on what goes by under it
   hook: {
     id: 'hook',
     clade: 'hingeshells',
@@ -6091,7 +6091,7 @@ const SPECS = {
     ],
     behaviour: {role: 'ambush'}
   },
-  // hingeshells, walkers: the scavenger at the rim of the dark. v11.NNN: 2.4 m leg to leg (3.5 m before): eight legs, each four times as long as what they carry, a few small plates and a hose that pecks
+  // hingeshells, walkers: the scavenger at the rim of the dark. v11.511: 2.4 m leg to leg (3.5 m before): eight legs, each four times as long as what they carry, a few small plates and a hose that pecks
   picker: {
     id: 'picker',
     clade: 'hingeshells',
@@ -6108,7 +6108,7 @@ const SPECS = {
     hit: [{a: [0, 0, -0.22], b: [0, 0, 0.2], r: 0.13}],
     behaviour: {role: 'graze', floor: true}
   },
-  // hingeshells, paddlers: the small forage. v11.NNN: the same 0.3 m: three plates and a shield over a tail that hangs curled and is flung under it as it bolts. It is the one seen in hundreds: 150 faces and two small pieces that move
+  // hingeshells, paddlers: the small forage. v11.511: the same 0.3 m: three plates and a shield over a tail that hangs curled and is flung under it as it bolts. It is the one seen in hundreds: 150 faces and two small pieces that move
   flicker: {
     id: 'flicker',
     clade: 'hingeshells',
@@ -6125,7 +6125,7 @@ const SPECS = {
     ],
     behaviour: {role: 'boid'}
   },
-  // hingeshells, walkers: the sediment-feeding giant. v11.NNN (the person: "B for the tread"): many narrow heavy plates and one great brow, its eyes in the dark under it, the body hung below on twenty-six legs; a rake of spines before its mouth
+  // hingeshells, walkers: the sediment-feeding giant. v11.511 (the person: "B for the tread"): many narrow heavy plates and one great brow, its eyes in the dark under it, the body hung below on twenty-six legs; a rake of spines before its mouth
   tread: {
     id: 'tread',
     clade: 'hingeshells',
@@ -6142,7 +6142,7 @@ const SPECS = {
     behaviour: {role: 'graze', floor: true}
   },
   // hingeshells, paddlers: the big filter feeder (buildComb) — frontal combs that sweep, a slow flap wave under raised valves, a tail fan
-  // v11.NNN: 13 m over all with its combs (17.9 m before): a long light body with wide paddles behind the two combs
+  // v11.511: 13 m over all with its combs (17.9 m before): a long light body with wide paddles behind the two combs
   comb: {
     id: 'comb',
     clade: 'hingeshells',
@@ -6162,9 +6162,9 @@ const SPECS = {
   // ---------- v11.66: the hingeshell variety pass — five forms by mechanism (PLANET roster; CLADES, the tells) ----------
   // Written as the lab exports them (dense, the person's rule for new code); every one validated and previewed headless (test/preview.js).
   // paddlers: the comb's small relative in the lit, fed water — a filter-feeding swarmer the size of a forearm, its frontal combs sweeping; tells: stalked eyes, flap rows
-  // v11.NNN: the same length as before, 0.6 m: a short arched body, one stiff piece (bend 0), its two rows of paddles beating as one each
+  // v11.511: the same length as before, 0.6 m: a short arched body, one stiff piece (bend 0), its two rows of paddles beating as one each
   sifter:{id:'sifter',clade:'hingeshells',size:0.193,s:0.1,coat:'sifter',core:{kind:'plated',form:'small',n:4,z1:0.55,z2:-1.45,edge:0.35,cl:0.32,bend:0,beat:[2.6,1.3],out:[[-1.5,0.16,0.14,0.1,-0.09],[-0.9,0.3,0.34,0.2,-0.02],[-0.2,0.42,0.53,0.31,0.03],[0.5,0.46,0.55,0.33,0.035],[1.1,0.34,0.4,0.23,0],[1.55,0.16,0.14,0.12,-0.06]]},parts:[{kind:'eyes',style:'side',n:1,z:1.15,dz:0.1,f:84,df:3,size:0.045,size2:0.035},{kind:'mouth',style:'plates',where:'under',y:-0.16,z:1.2,R:0.09,snap:false},{kind:'flaps',style:'oars',np:4,z0:0.5,z1:-1.1,f:106,tuck:0.09,ox:0.8,oy:0.5,oz:0.5,len:0.8,w:0.42,amp:0.5},{kind:'weapon',style:'combs',x:0.16,y:-0.14,z:1.35,n:3,seg:0.55,teeth:3,tl:0.7,len:1,w:1.3},{kind:'tailplate',style:'spine',sz:-1.5,sl:1.57,sr:0.12}],behaviour:{role:'boid'}},
-  // hingeshells, walkers: the seep form — black by the sulfide it lives in, poison by its diet (combat.js POISON). v11.NNN: 1.2 m over all (2.3 m before): thick plates with the seep's pale crust grown on them, on eight short legs
+  // hingeshells, walkers: the seep form — black by the sulfide it lives in, poison by its diet (combat.js POISON). v11.511: 1.2 m over all (2.3 m before): thick plates with the seep's pale crust grown on them, on eight short legs
   cinder: {
     id: 'cinder',
     clade: 'hingeshells',
@@ -6180,7 +6180,7 @@ const SPECS = {
     ],
     behaviour: {role: 'graze', floor: true}
   },
-  // hingeshells, walkers: the surf-zone walker, on the rock the waves strike. v11.NNN: 0.9 m over all (1.9 m before), and flat: its hems come down to the rock all round, so that a wave goes over it
+  // hingeshells, walkers: the surf-zone walker, on the rock the waves strike. v11.511: 0.9 m over all (1.9 m before), and flat: its hems come down to the rock all round, so that a wave goes over it
   wedge: {
     id: 'wedge',
     clade: 'hingeshells',
@@ -6195,7 +6195,7 @@ const SPECS = {
     ],
     behaviour: {role: 'graze', floor: true}
   },
-  // hingeshells, walkers: the flats' burrower that is not the trap — no weapon, the mouth under, on the sand the grazers pasture. v11.NNN: 1.8 m over all (3.1 m before): its front is a ploughshare, low at the point, hollow at the flanks, and turns the sand
+  // hingeshells, walkers: the flats' burrower that is not the trap — no weapon, the mouth under, on the sand the grazers pasture. v11.511: 1.8 m over all (3.1 m before): its front is a ploughshare, low at the point, hollow at the flanks, and turns the sand
   // to either side
   plough: {
     id: 'plough',
@@ -6213,7 +6213,7 @@ const SPECS = {
     behaviour: {role: 'graze', floor: true}
   },
   // paddlers: the sill relict (SEAFLOOR §3) — the hose's line stranded on the drowned summits as their island sank, larger, pale, its eyes small below the light and its comb large, the proboscis picking pickers off the rock; tells: stalked eyes, flap rows
-  // v11.NNN: 8 m over all (12.2 m before): the hose's old pale relative, its plates thick and standing out at the hems, its hose short and stout
+  // v11.511: 8 m over all (12.2 m before): the hose's old pale relative, its plates thick and standing out at the hems, its hose short and stout
   relict:{id:'relict',clade:'hingeshells',size:2.6,s:1,coat:'relict',core:{kind:'plated',form:'shield',n:6,z1:1,z2:-2.3,edge:0.55,cl:0.25,bend:12,lap:2,under:0.66,flare:0.4,beat:[1,0.5],out:[[-2.4,0.2,0.17,0.12,0.08],[-1.8,0.42,0.33,0.2,0.06],[-1,0.66,0.5,0.27,0.03],[-0.1,0.82,0.62,0.31,0],[0.7,0.86,0.66,0.33,0],[1.3,0.8,0.6,0.3,-0.02],[1.9,0.58,0.4,0.22,-0.06],[2.4,0.3,0.19,0.13,-0.1]]},parts:[{kind:'eyes',style:'side',n:1,z:1.85,dz:0.2,f:84,df:4,size:0.03,size2:0.024},{kind:'mouth',style:'plates',where:'probe',y:-0.12,z:2.2,R:0.17,plen:1.3,dip:0.12,snap:false},{kind:'comb',n:4,y:-0.1,z:2.36,w:0.04,len:0.45},{kind:'flaps',style:'oars',np:9,z0:0.8,z1:-1.9,f:112,tuck:0.13,ox:0.7,oy:0.7,oz:0.5,len:0.7,w:0.28,amp:0.3},{kind:'tailplate',style:'spine',sz:-2.45,sl:1.95,sr:0.22}],behaviour:{role:'hunter'}},
   // drifters, bells: the pulser of the lit water (buildJelly) — colourless, eight arms hung loose that part round what swims through
   jelly: {

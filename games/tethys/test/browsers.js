@@ -7,7 +7,7 @@
 //   SHARD=k/n node test/browsers.js  the k-th of n parts: the runs dealt longest first to the part with the least, by their seconds below
 //   DRY=1 …                         the runs it would make, and their seconds, without making them
 //   SMOKE_SKIP=sky …                without the runs of that group (below: a run's fourth, `in`). CI sets it on a pull request that changed none of the files the group watches
-//                                   (package.json's "smokeGroups", tools/lib/jobs.ts; docs/decisions.md, 36); on main nothing is left out. v11.NNN
+//                                   (package.json's "smokeGroups", tools/lib/jobs.ts; docs/decisions.md, 36); on main nothing is left out. v11.511
 // Every run in the part runs even when one fails; exit 1 if any did.
 // test/horizon_page.js goes first on its machine, a view a machine: twice in a row on main (28 Nov 2026) its part's machine was lost under it (once "the runner
 // has received a shutdown signal" mid-run, once no log at all after 55 minutes), the other parts green, and it was memory. To 31 Dec 2026 each view had its
@@ -33,7 +33,7 @@ const RUNS=Object.keys(PLACES).map(p=>[['test/gpu.js','--check'],{ONLY:p},GPU_S[
 const SH=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');
 if(process.env.SHARD&&!(SH&&+SH[1]>=1&&+SH[1]<=+SH[2])){console.error('SHARD is k/n with 1 <= k <= n, not '+process.env.SHARD);process.exit(1);}
 const is=(r,k)=>r[3]&&r[3][k],name=r=>r[0].join(' ')+(r[1].TIER?' (TIER='+r[1].TIER+')':'')+(r[1].ONLY?' (ONLY='+r[1].ONLY+(r[1].PLACES?' PLACES='+r[1].PLACES:'')+')':'')+(r[1].HZ!==undefined?' (HZ='+r[1].HZ+')':'');
-// what each run takes on CI, the most of five runs there (test/seconds.json, v11.NNN); the number beside a run is only for one not in it yet
+// what each run takes on CI, the most of five runs there (test/seconds.json, v11.511); the number beside a run is only for one not in it yet
 const SEC=require('./seconds.json').browser;for(const r of RUNS)r[2]=SEC[name(r)]||r[2];
 const SKIP=(process.env.SMOKE_SKIP||'').split(',').filter(Boolean);for(const g of SKIP)if(!RUNS.some(r=>is(r,'in')===g)){console.error('SMOKE_SKIP: no run is in '+g);process.exit(1);}
 const left=RUNS.filter(r=>SKIP.includes(is(r,'in'))),DUE=RUNS.filter(r=>!left.includes(r));

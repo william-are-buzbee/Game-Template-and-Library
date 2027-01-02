@@ -43,7 +43,7 @@ const G={
     let v=0;for(let i=0;i<V.length;i+=3){const x=crs(sub(V[i],c),sub(V[i+1],c)),d=sub(V[i+2],c);v+=x[0]*d[0]+x[1]*d[1]+x[2]*d[2];} // wound to face out from its middle
     const f=(v<0)!==!!o.flip,P=[],C=[];for(let i=0;i<V.length;i+=3){const k=K[i/3];for(const p of f?[V[i],V[i+2],V[i+1]]:[V[i],V[i+1],V[i+2]]){P.push(p[0],p[1],p[2]);if(Array.isArray(k))C.push(k[0],k[1],k[2]);else C.push(k,k,k);}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g;},
-  // faces given outright, each corner in a colour of its own (v11.NNN, plated.js): make() gives {p, c}, asked for only when it is made, as skin's rings; base: the part's colour, which merge multiplies them by
+  // faces given outright, each corner in a colour of its own (v11.511, plated.js): make() gives {p, c}, asked for only when it is made, as skin's rings; base: the part's colour, which merge multiplies them by
   faces:(make,base)=>{const B=make(),C=B.c,g=new THREE.BufferGeometry();for(let i=0;i<C.length;i++)C[i]/=Math.max(1e-3,base[i%3]);g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g;},
   // a quad a-b-c-d (each [x,y,z]) seen from both sides: four triangles, no index (the webs and the tail fans)
   quad:(a,b,c,d)=>{const g=new THREE.BufferGeometry(),P=[];const tri=(p,q,r)=>P.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2]);tri(a,b,c);tri(a,c,d);tri(c,b,a);tri(d,c,a);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;}
@@ -160,7 +160,7 @@ function armRing(parent,n,z,ringR,len,w,col,segs,curve,o){
     const phi=pl.phi!==undefined?pl.phi:i/n*TAU+(o.phase!==undefined?o.phase:Math.PI/n);
     const up=o.flat?[0,1,0]:o.down?[Math.cos(phi),0,Math.sin(phi)]:[-Math.sin(phi),Math.cos(phi),0];
     const c=makeChain(sg,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z+(pl.z||0);c.ringR=ringR*(pl.R||1);c.curve=pl.curve!==undefined?pl.curve:curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;c.curl=pl.curl||0;c.pin=!!pl.pin;
-    const wa=k=>pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:w*(pl.w||1)*Math.pow(taper,k),nh=o.flatIn?(pl.hooks===undefined?o.flatIn.hooks:pl.hooks):0; // flatIn (v11.NNN): the arms with muscle on them (creatures_builders.js armPiece)
+    const wa=k=>pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:w*(pl.w||1)*Math.pow(taper,k),nh=o.flatIn?(pl.hooks===undefined?o.flatIn.hooks:pl.hooks):0; // flatIn (v11.511): the arms with muscle on them (creatures_builders.js armPiece)
     let ww=w*(pl.w||1);for(let k=0;k<sg;k++){const wk=pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:ww,sp=o.seg?o.seg(wk,wa(k+1),dz,k):o.flatIn?armPiece(o.flatIn.pal,pl.bone&&o.flatIn.pal.shell||col,wk,wa(k+1),dz,o.h||1,k===0,k===sg-1,Array.from({length:nh},(_,q)=>[lerp(0.53,0.9,(q+0.5)/nh)*sg-k,q%2?1:-1]).filter(q=>q[0]>=0&&q[0]<1),o.flatIn.far,pl.hand||0):[part(G.box(wk,wk*(o.h||1),dz*1.06),0,0,dz/2,col,{c2:o.c2})];
       // web: a quad between this arm and the mid-angle to each neighbour, at the arms' radial distance in the pose o.web.spread
       // (the arm's frame: y radial, x tangential); the halves of neighbouring arms meet in that pose and shear a little off it
@@ -199,7 +199,7 @@ function ringPose(rig,spread,amp,tf,sw){
 // the last, toward the ring's axis (a ring) or down toward the floor (a flat ring) — positive curls in, as a grasp — then the pose's spread as
 // ringPose turns the straight arm. A hanging ring (kind 2) is not bent.
 function ringCurl(c,R,ct,st,cp,sp,ps,zoff){
-  const r0=c.pin&&c.kind===0?c.ringR:0;let u=c.kind===0?c.ringR-r0:0,v=c.z0;const n=c.n; // pin (v11.NNN): the arm swings about its own root, not the ring's middle
+  const r0=c.pin&&c.kind===0?c.ringR:0;let u=c.kind===0?c.ringR-r0:0,v=c.z0;const n=c.n; // pin (v11.511): the arm swings about its own root, not the ring's middle
   for(let k=0;k<=n;k++){
     if(c.kind===0){const y1=u*ct-v*st+r0,z1=u*st+v*ct;R[k*3]=-y1*sp;R[k*3+1]=y1*cp;R[k*3+2]=z1+c.z+zoff;}
     else if(c.kind===1){const cs=Math.cos(ps),ss=Math.sin(ps),x=v*ss,y=-v*cs*st+u*ct,z=v*cs*ct+u*st;R[k*3]=x*cp+z*sp;R[k*3+1]=y+c.y0;R[k*3+2]=-x*sp+z*cp;}

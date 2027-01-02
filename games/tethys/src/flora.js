@@ -1625,7 +1625,7 @@ const FLORA = [
   // mats
   species('beard', {mat: MATV, tints: RUSTB, s: [0.7, 1.8], per: 200, env: {h: [-150, -3], young: [0.5, 1], sub: [0.55, 1]}, maxSlope: 1.6}, beardB),
   species('iron', {mat: MATV, tints: RUSTB, s: [0.7, 1.8], tilt: true, sx: [0.8, 1.3], per: 22, env: {h: [-150, -10], young: [0.5, 1]}}, ironB),
-  species('mat', {mat: MATV, tints: [[1, 1, 0.95], [1, 0.95, 0.55], [0.95, 0.9, 0.75]], s: [0.8, 1.6], per: 260, env: {h: [-6000, -60], heat: [0.3, 1]}, field: 0.03, maxSlope: 1.6}, matB([0.95, 0.94, 0.8])), // sulfur: white and yellow round the vents (v11.NNN: from 0.3 of heat; to then from 0.18, which is iron water's, region.js RV)
+  species('mat', {mat: MATV, tints: [[1, 1, 0.95], [1, 0.95, 0.55], [0.95, 0.9, 0.75]], s: [0.8, 1.6], per: 260, env: {h: [-6000, -60], heat: [0.3, 1]}, field: 0.03, maxSlope: 1.6}, matB([0.95, 0.94, 0.8])), // sulfur: white and yellow round the vents (v11.511: from 0.3 of heat; to then from 0.18, which is iron water's, region.js RV)
   species('greymat', {mat: MATV, tints: [[0.6, 0.6, 0.62], [0.5, 0.5, 0.5], [0.42, 0.4, 0.42]], s: [0.8, 1.6], per: 220, chemo: [-400, -2], field: 0.03, maxSlope: 1.6}, matB([0.8, 0.8, 0.82])), // under a basin's chemocline: grey and black, and nothing else (v11.96: none round ours; the vents' and the carcass falls' mats are DEEP §4's; to v11.95 under the -450 everywhere)
   // the reds (TAXA): a rind, the light's floor and the reef's glue. rind paints the slope's rock red-purple from the greens' edge to −150;
   // limerind is the same crust laying lime in the bright pounded water of the crest and the skerries (pink; a real reef's crest is this,

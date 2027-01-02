@@ -177,7 +177,7 @@ function walkRun(id,label){
   // the hop: off the floor; a legs-only body has no thrust in the water and sinks back; a flapper swims away
   const yb=P.pos.y;let hopped=0,hs=0,land=-1,peak=yb,vmax=0,vw=0;clearKeys();K.KeyW=true;K.Space=true;global.__step(2);K.Space=false;for(let i=0;i<300;i++){global.__step(1);if(!P.grounded){hopped++;peak=Math.max(peak,P.pos.y);vmax=Math.max(vmax,P.vel.length());vw=Math.max(vw,Math.hypot(P.vel.x,P.vel.z));}else if(hopped>3&&land<0){land=i;break;}}
   if(P.clade.canSwim)check(hopped>100&&vmax>ls*1.5,label+': hops off the floor and swims away on its flaps ('+vmax.toFixed(1)+' m/s, off the ground for '+hopped+' frames'+(land>0?', until the rising shelf':'')+')'); // the slope climbs to the beach ahead: on the low tier's grid it meets the ground again 26 m on
-  else check(hopped>3&&land>0&&vw<ls*1.3, // the way w would take it (v11.NNN): the hop's own 2.5 m/s is up, and more than a scuttle of 1.2 m walks at
+  else check(hopped>3&&land>0&&vw<ls*1.3, // the way w would take it (v11.511): the hop's own 2.5 m/s is up, and more than a scuttle of 1.2 m walks at
     label+': hops '+(peak-yb).toFixed(2)+' m off the floor, cannot swim (along at '+vw.toFixed(1)+' m/s with w held) and sinks back onto it at '+(land*DT).toFixed(1)+' s');
   // the strand
   set(STRAND[0],STRAND[1]);{const g2=grad(P.pos.x,P.pos.z);P.yaw=P.byaw=Math.atan2(-g2.x,-g2.z);}P.pitch=P.bpitch=0;global.__step(20); // up the beach, away from the sea

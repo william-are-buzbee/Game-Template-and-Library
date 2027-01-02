@@ -62,7 +62,7 @@ const GRIP={
 const EDGE_K={
   cut:{K:85,s:3}, // the sawmouths' serrated crest (§10.10): the ridge through the finback's hide at rest (k 6), the eel with a shake (0.9 → 1.4), neither through a plate
   point:{K:85,s:6}, // a needle jaw, the spears: through skin and hide (the sickle on the finback k 6), never a plate or a shell
-  crush:{K:170,s:1}, // the crusher's plate jaw: twice the jaw's force, against τc × r² — the coil's shell (k 1.4), the finback's hide (13); a plough goes down whole since v11.NNN
+  crush:{K:170,s:1}, // the crusher's plate jaw: twice the jaw's force, against τc × r² — the coil's shell (k 1.4), the finback's hide (13); a plough goes down whole since v11.511
   beak:{K:150,s:5}, // the ringmouths' beak: through skin and hide (the ortho on the finback k 4.8, the soft-arm on a grazer 1.4 — it bleeds one), never plate or shell
   blades:{K:150,s:5}, // v11.506, the arrow's six hard wedges round a throat: driven as a beak is, and as sharp; what they take out is more (EDGE_RHO)
   claws:{K:1300,s:0.1}, // the hardest grip and the bluntest edge: a pinch through skin (the hood on a soft-arm k 1.3), not a hide (0.4–0.8); a limb goes by the pull (PULL)
@@ -99,7 +99,7 @@ const SHAKE={amp:0.44,hz:1.6,ref:9,saw:1.5,sawMax:3};
 const TUG={hz:0.51,part:0.55,beats:2,yaw:0.46,back:2.4,ease:7}; // hz: cycles a second (the roll's own, so what the saw gets through it does when it did); part: the share of one that is the shake, of so many beats to ±yaw rad; back m/s: what the haul eases to, at ease a second
 // the claws' pull (§10.4–5): a claws hold on a limb (a part with its own capsule) backs off at back of its speed; the limb tears at its root when the pull — the claw's
 // own force, or the struggle's if that is more — passes the root's strength τ × r² (root: N/m², skin and tendon at a few MPa) for t seconds' worth. The sickle
-// (1.26 MN to v11.NNN, at 12 m; 0.45 at 8.5) takes the finback's tail (375 kN) in six seconds, and the lash, the trap and the hood never
+// (1.26 MN to v11.511, at 12 m; 0.45 at 8.5) takes the finback's tail (375 kN) in six seconds, and the lash, the trap and the hood never
 const PULL={root:6e6,t:1,back:0.5};
 // the swallow (§10.4): base + k × (the held's length ÷ the swallower's) seconds (the ridge on the finback 2.3 s, the stone 6.8), the held drawn into the mouth by
 // draw of its length with the grip × grip; the death seen coming. One that tears free keeps its wounds
@@ -219,7 +219,7 @@ function biteOn(h,placed){const a=h.a,b=h.b;if(b!==player&&!b.alive)return null;
   const at=h.near&&h.at?h.at:partToWorld(b,h.ci,h.lb,HP1);
   if(b===player&&player.withdrawn){if(a!==player)a.bored++;return false;}
   if(b!==player&&b.def.hp>=1e8){if(a!==player)a.bored++;bruise(b,a,at);return false;}
-  const from=localToWorld(a,h.la,HP2);h.k=thruK(a,b,h.ci,h.cover);const thru=h.k*h.saw>=1,atNape=!!placed&&(h.kind==='arms'||h.edge==='point'&&a!==player&&!!a.def.hinge&&b!==player); /* v11.NNN: and a hingeshell's two blades: one holds the body that has stopped struggling, the other goes in at the nape */
+  const from=localToWorld(a,h.la,HP2);h.k=thruK(a,b,h.ci,h.cover);const thru=h.k*h.saw>=1,atNape=!!placed&&(h.kind==='arms'||h.edge==='point'&&a!==player&&!!a.def.hinge&&b!==player); /* v11.511: and a hingeshell's two blades: one holds the body that has stopped struggling, the other goes in at the nape */
   if(!thru){bruise(b,a,at);return false;}
   return cutAt(b,a,h.ci,at,h.edge,rhoOf(a),h.dp>=0?h.dp:pointDepth(a),from,atNape);}
 // what follows a bite in a hold: a severed limb is a mouthful — the hold let go, a moment with it (LOSE.cool), the target kept while the biter is hungry (it

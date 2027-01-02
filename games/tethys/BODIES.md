@@ -23,9 +23,9 @@ sheets: *"I think after seeing this level of quality, we should do a redesign fo
 | arrow | four long cups for a spine, two long folding catchers with a toothed clasp, the face set back in the collar | *"H2 for sure"* |
 | eel | a chain of links under sliding plates, a needle face, three lashes at the mouth, slate; turns with its whole body; lies folded in a hole | *"the almost invisible eyes and pointy rather than meaty head is so creepy"*; *"I really love seeing how the burrow and how they turn"* |
 | the whip, the corkscrew | animals of their own, later: kelp; the walls of the deep dark. The eel's kind of face | *"the three would all be fitting inside the same game"* |
-| ortho, plumb (v11.NNN) | the wound shell with one ridge: a twisted horn for the ortho, the straighter one for the plumb, a slim one for the quill | *"that shell just looks incredibly good"* |
-| the reef cousin (v11.NNN, the gleaner) | a small scavenger of the reefs, one species in three forms: plain, rimmed, and with spiked arm pieces | *"I dont even need to see it, I'm sold"* |
-| hingeshells (v11.NNN, all seventeen) | one body, closed plates that lap: a shield and a row of arches behind it; nothing opens. The scuttle is the umbrella of the first sheet, the tread the second sheet's B, the rest its A | *"I enjoy A for everything except B for the tread. and the lash looks good with or without fins, aka A or B"*; *"the scuttle is perfect"*; in the game: *"I love love love how these new guys look. As long as the prey can't get away, we're good"* |
+| ortho, plumb (v11.511) | the wound shell with one ridge: a twisted horn for the ortho, the straighter one for the plumb, a slim one for the quill | *"that shell just looks incredibly good"* |
+| the reef cousin (v11.511, the gleaner) | a small scavenger of the reefs, one species in three forms: plain, rimmed, and with spiked arm pieces | *"I dont even need to see it, I'm sold"* |
+| hingeshells (v11.511, all seventeen) | one body, closed plates that lap: a shield and a row of arches behind it; nothing opens. The scuttle is the umbrella of the first sheet, the tread the second sheet's B, the rest its A | *"I enjoy A for everything except B for the tread. and the lash looks good with or without fins, aka A or B"*; *"the scuttle is perfect"*; in the game: *"I love love love how these new guys look. As long as the prey can't get away, we're good"* |
 | slowbloods | webbed fins; smaller mouths and eyes as a first step | *"I'd choose webbed for the slow bloods"* |
 | great | the heap (B), with the shackle for a hand: a heavy hook goes over, a bolt swings up under and locks behind its point (2 January 2027) | *"I love the great with the hook. That looks best to me"* |
 | rasp | the wound horn (A), two hands that are tongs to hold the rock and two that are chisels to lift the crust (2 January 2027); the skirt and the rake if that looks wrong in the game | *"The rasp with the chisel as well, looks good. We will do the other rasp if that looks weird"* |
@@ -39,8 +39,8 @@ Sent 1 January as three sheets of every animal as it is. The person: *"Redo anyt
 So nothing is kept as it is.
 
 1. Arrow, eel.
-2. Ortho, plumb, quill, the reef cousin (the **gleaner**): the wound shell. Built, v11.NNN.
-3. **Hingeshells:** sickle, scuttle, ram, hood, lash, hose, relict, comb, sifter, trap, hook, plough, cinder, wedge, then tread, picker, flicker. Built, v11.NNN. They needed it the most: fourteen of the seventeen were one row of boxes under a flat board.
+2. Ortho, plumb, quill, the reef cousin (the **gleaner**): the wound shell. Built, v11.511.
+3. **Hingeshells:** sickle, scuttle, ram, hood, lash, hose, relict, comb, sifter, trap, hook, plough, cinder, wedge, then tread, picker, flicker. Built, v11.511. They needed it the most: fourteen of the seventeen were one row of boxes under a flat board.
    One new body, chosen from two sheets; the hinge along the back went with the board, at the person's word (CLADES.md).
 4. Great, rasp, lurker, veil, then soarer and pall.
 5. Ridge, abyssal, hoop, grazer, basker, crusher, stone (one tuna in different colours today), then needle, darter, glim. The basker along with the vents.
@@ -56,7 +56,7 @@ and tails in. Each new size goes in with that animal's new body, not as a change
 The small ones (darter, glim, flicker, sifter, needle) have theirs already (v11.505), and **the arrow is not as it is: 1.8 m** (the person, 1 Jan 2027, on its new
 body: *"I would be open to the new arrow being smaller- it seems a bit oversized itself for a small prey hunter."*), 80 kg.
 
-Done with the small ones: `derive`'s speed fell too fast at small sizes (a drag no body could go under), and the schools are larger. The hingeshells are in (v11.NNN): built, the third column is what they came to, and a plated body is its own weight for its length, so some are lighter than was guessed here and the hood, the relict and the picker heavier. The hood at 4 m is slower than an arrow (4.8 m/s), and to the person their slower hunting *"sounds perfect … As long as the prey can't get away, we're good"*. Put right by it: the soarer hunts darters three times its own weight today.
+Done with the small ones: `derive`'s speed fell too fast at small sizes (a drag no body could go under), and the schools are larger. The hingeshells are in (v11.511): built, the third column is what they came to, and a plated body is its own weight for its length, so some are lighter than was guessed here and the hood, the relict and the picker heavier. The hood at 4 m is slower than an arrow (4.8 m/s), and to the person their slower hunting *"sounds perfect … As long as the prey can't get away, we're good"*. Put right by it: the soarer hunts darters three times its own weight today.
 
 | animal | now | with its new body |
 |---|---|---|
