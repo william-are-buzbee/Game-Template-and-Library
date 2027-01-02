@@ -17,12 +17,13 @@ const DYING={all:7.6,fade:1.7, // s from the death to what comes after it, the l
   key:0.7,cut:0.4, // the key is heard from key s on, and the dark it calls takes cut s
   turn:0.6,gulp:0.7, // a swallow: s the body is turned to go in, and s a gulp takes
   on:60, // m ahead of it that it makes for after
+  eyes:[0.3,0.5], // out of first person: s in which the eyes close on it, and in which it is light again from outside. To back out of its own head, past the head of what has it, was to see nothing but flanks
   dark:0.6,hold:0.05,light:0.9, // s the dark takes as the mouth shuts, how long it is whole, and how long it takes to lift
   back:[1.5,0.85,5], // the camera draws back to this many times its own arm, or to the two animals' length between them × the second, and never past the third × the body's own
   side:2, // rad: how far to the side of the line from the body to what is at it the camera comes round, or from where it was, if nothing is
   lip:{great:1.3}, // m the drawn face stands before the mouth's own point, for a kind in which that is more than three quarters of its gape (the great's hood)
   bleed:7}; // s the wound goes on giving into the water
-const DYE={on:false,c:null,by:null,whole:false,id:0,go:null,age:0,T:0,falling:false,ph:0,phT:0,n:0,L:0,half:0,zc:0,gp:0,lp:0,wd:1,a0:0,a1:0,bl:0,shut:false,out:false,gh:false,work:false, // ph: 0 a body in the water, 1 being swallowed, 2 inside; gh: seen from its own eyes till now, it is not drawn till the eye is out of it
+const DYE={on:false,c:null,by:null,whole:false,id:0,go:null,age:0,T:0,falling:false,ph:0,phT:0,n:0,L:0,half:0,zc:0,gp:0,lp:0,wd:1,a0:0,a1:0,bl:0,shut:false,out:false,gh:false,cut:false,work:false, // ph: 0 a body in the water, 1 being swallowed, 2 inside; gh: it was looking out of its own eyes, and they are closing: till they have, it is not drawn; cut: the camera is put where it belongs at once
   to:V3(),o:V3(),q:new THREE.Quaternion(),q1:new THREE.Quaternion(),f:V3(),l:V3(),cq:new THREE.Quaternion(),az:0,az0:0,el:0,r:0,r0:0,side:1,cn:0,fresh:false,seen:false,hint:false}; // to: where what swallowed it goes; o, q, q1: the body in the mouth's frame, and turned to go in; f, l: what the camera goes with and looks at; cq: how it looked at the death
 function dyeing(){return DYE.on&&player.dead;}
 // two bodies of one build: every node, every joint and every limb of the second as it is in the first
@@ -35,7 +36,7 @@ function dyePose(P,c){const A=P.b,B=c.b,v=P.g.visible;P.g.visible=true;dyeNode(P
 function dyeBegin(by,act){const P=player,D=DYE;D.on=false;D.c=null;if(!P.g||!P.b||!P.clade||mode!=='play')return false;const ch=chunkAt(P.pos.x,P.pos.z);if(!ch)return false;
   if(by===P||!by||!by.alive||by.gone||by.pos.distanceTo(P.pos)>BLOOD.near)by=null;if(P.fp)ghostBody(P.g,false);
   const c=spawn(ch,lineKind(P.clade.spec),P.pos.clone(),mulberry(7),{ent:-1});dyePose(P,c);c.g.quaternion.copy(P.g.quaternion);c.vel.copy(P.vel);c.sub=P.sub===undefined?1:P.sub;c.bleed=0;setLOD(c,0);c.g.visible=true;c.g.updateMatrix();P.g.visible=false;
-  D.on=true;D.c=c;D.by=by;D.whole=!!by&&(act==='swallowed'||cladeOf(by)==='slowbloods'&&swallows(by,P));D.age=0;D.T=DYING.all;D.falling=false;D.ph=0;D.phT=0;D.cn=0;D.half=0;D.gh=false;D.fresh=true;D.bl=act||by?DYING.bleed:0;D.shut=D.out=D.work=D.seen=D.hint=false;
+  D.on=true;D.c=c;D.by=by;D.whole=!!by&&(act==='swallowed'||cladeOf(by)==='slowbloods'&&swallows(by,P));D.age=0;D.T=DYING.all;D.falling=false;D.ph=0;D.phT=0;D.cn=0;D.half=0;D.gh=D.cut=false;D.fresh=true;D.bl=act||by?DYING.bleed:0;D.shut=D.out=D.work=D.seen=D.hint=false;
   kill(c,by,D.whole);if(P.fp&&!c.gone){D.gh=true;ghostBody(c.g,true);}P.vel.set(0,0,0);return true;}
 // how long the body is, and where the middle of it is
 function dyeLong(c){const D=DYE,s=c.g.scale.x,H=c.corpse.H,z0=H.z[0]-(H.z[1]-H.z[0])/2,z1=H.z[H.N-1]+(H.z[1]-H.z[0])/2;D.L=(z1-z0)*s;D.half=D.L/2;D.zc=(z0+z1)/2*s;}
@@ -65,6 +66,7 @@ function dyeOffer(h){const D=DYE,c=D.c,by=D.by;if(!by||by.gone||!by.g||!c.corpse
 function dyeDrop(){const D=DYE,c=D.c;D.ph=0;D.by=null;D.whole=false;c.dead=true;c.flesh=bioMass(c.def);c.deadT=0;carcasses.push(c);}
 // each step of the sim while it is seen (step.js)
 function dyeStep(h){const D=DYE,P=player;if(!dyeing())return;const c=D.c,by=D.by;D.age+=h;P.vel.set(0,0,0);P.spd=0;P.fovKickT=Math.max(0,(P.fovKickT||0)-h);P.hurtT=Math.max(0,P.hurtT-h);P.jetT=0;P.pulse=0;
+  if(D.gh){if(D.age<=h+1e-6){fadeEl.style.transition='opacity '+DYING.eyes[0]+'s';fadeEl.style.opacity=1;}else if(D.age>=DYING.eyes[0]+0.05){D.gh=false;D.cut=D.fresh=true;if(c&&!c.gone)ghostBody(c.g,false);if(!D.shut&&!D.falling){fadeEl.style.transition='opacity '+DYING.eyes[1]+'s';fadeEl.style.opacity=0;}}}
   if(D.ph===1)dyeDraw(h);
   else if(D.ph===2){D.phT+=h;if(by&&!by.gone){P.pos.copy(by.pos);
       if(by.alive&&(by.state==='wander'||by.state==='rest')&&by.def.role==='hunter'&&!by.def.floor&&!by.def.legs){by.state='wander';by.wander.copy(D.to);by.wanderT=Math.max(by.wanderT,1);} // on its way, the way it was going: not round on the one that looks, nor down to sleep where it is
@@ -83,10 +85,9 @@ function dyeWait(then){const D=DYE,id=++D.id;const go=()=>{if(D.id!==id)return;i
 function dyeEnd(){const D=DYE,P=player;if(!D.on)return;D.on=false;if(D.gh&&D.c&&!D.c.gone)ghostBody(D.c.g,false);D.gh=false;if(D.ph===1&&D.c&&!D.c.gone)removeCreature(D.c);if(P.g){P.g.visible=true;if(P.fp)ghostBody(P.g,true);}fadeEl.style.transition='';hintEl.style.opacity=0;D.hint=false;D.c=null;D.by=null;}
 // ---------- the camera ----------
 // once a frame (player.js camFrame): from where it was, round and back, or in to the mouth
-const DYE_F=V3(),DYE_L=V3(),DYE_CLEAR=c=>Math.max(0.8,lengthOf(c)*0.7);
-function dyeCam(dt){const D=DYE,P=player,c=D.c,by=D.by&&!D.by.gone&&D.by.g?D.by:null,cam=camera.position,inn=D.ph===2&&!!by,see=inn&&D.out,arm=camArm(P.clade);
+const DYE_F=V3(),DYE_L=V3();
+function dyeCam(dt){if(DYE.gh)return;const D=DYE,P=player,c=D.c,by=D.by&&!D.by.gone&&D.by.g?D.by:null,cam=camera.position,inn=D.ph===2&&!!by,see=inn&&D.out,arm=camArm(P.clade);
   if(inn){mouthOf(by,DYE_F);DYE_L.copy(DYE_F);if(see)DYE_F.copy(by.g.position);}else{DYE_F.copy(c.g.position);DYE_L.copy(DYE_F);if(by){mouthOf(by,BP);const d=BP.distanceTo(DYE_L);if(D.ph===1)DYE_L.lerp(BP,0.6);else if(d<14)DYE_L.lerp(BP,0.3*(1-smooth(7,14,d)));}}
-  if(D.gh&&c&&!c.gone&&cam.distanceTo(c.g.position)>DYE_CLEAR(c)){D.gh=false;ghostBody(c.g,false);}
   const Lk=by?lengthOf(by):0,Lc=Math.max(1,c?lengthOf(c):1);
   if(D.fresh){D.fresh=false;
     if(see){const q=by.g.quaternion,y=Math.atan2(2*(q.x*q.z+q.w*q.y),1-2*(q.x*q.x+q.y*q.y)),s=wrapA(D.az-y)<0?-1:1;D.side=s;D.az=y+s*1.9;D.el=0.22;D.r=Lk*0.95+1.6;D.f.copy(DYE_F);D.l.copy(DYE_F);} // outside again: beside it and a little behind, on the side it was seen from
@@ -95,10 +96,10 @@ function dyeCam(dt){const D=DYE,P=player,c=D.c,by=D.by&&!D.by.gone&&D.by.g?D.by:
   if(!see){let ta=D.az,te=by?0.18:0.3,tr;
     if(D.ph>0&&by){mouthOf(by,BP);ta=Math.atan2(BM.x,BM.z)+D.side*0.95;te=0.16;tr=Math.max(1.5,D.gp*3.2+D.L*(D.phT>DYING.turn||inn?0.55:0.95));}
     else{tr=Math.max(arm*DYING.back[0],by?(Lk*0.6+Lc)*DYING.back[1]:0);tr=Math.min(tr,Math.max(arm*1.2,Lc*DYING.back[2]));if(by){BW.copy(by.g.position).sub(DYE_F);if(BW.x*BW.x+BW.z*BW.z>0.05)ta=Math.atan2(BW.x,BW.z)+D.side*DYING.side;}else ta=D.az0+D.side*DYING.side;}
-    const k=(1-Math.exp(-(D.gh?4:D.ph>0?2.6:0.55)*dt))*(D.gh?1:on);D.az+=wrapA(ta-D.az)*(1-Math.exp(-(D.ph>0?2:by?0.9:0.4)*dt))*on;D.el+=(te-D.el)*k;D.r+=(tr-D.r)*k;}
+    const k=(1-Math.exp(-(D.ph>0?2.6:0.55)*dt))*on;D.az+=wrapA(ta-D.az)*(1-Math.exp(-(D.ph>0?2:by?0.9:0.4)*dt))*on;D.el+=(te-D.el)*k;D.r+=(tr-D.r)*k;if(D.cut){D.az=ta;D.el=te;D.r=tr;}}
   const ce=Math.cos(D.el);T2.set(D.f.x+D.r*Math.sin(D.az)*ce,D.f.y+D.r*Math.sin(D.el),D.f.z+D.r*Math.cos(D.az)*ce);
   if(see){BW.copy(T2).sub(by.g.position);const d=BW.length(),m=Lk*0.7+1;if(d<m&&d>0.01)T2.addScaledVector(BW,(m-d)/d);} // should it come round, it is given room
   {const g=floorAt(T2.x,T2.z,T2.y)+0.8;if(T2.y<g)T2.y=g;}solidPush(T2,0.6,null,null,true);camClear(T2);
-  if(see&&!D.seen){D.seen=true;cam.copy(T2);}else cam.lerp(T2,1-Math.exp(-9*dt));{const g=floorAt(cam.x,cam.z,cam.y)+0.5;if(cam.y<g)cam.y=g;}camClear(cam);
-  if(D.l.distanceTo(cam)>0.01){_m.lookAt(cam,D.l,UP);_q.setFromRotationMatrix(_m);if(see)camera.quaternion.copy(_q);else camera.quaternion.copy(D.cq).slerp(_q,smooth(0,D.ph>0?D.r0<0.8?1.3:0.9:1.5,D.age));}
-  camSide(P,T2,dt);applyCam();plight.position.copy(D.f);plight.position.y+=1;camNearSet(CAM_NEAR.min);}
+  if(D.cut||see&&!D.seen){D.seen=see;cam.copy(T2);}else cam.lerp(T2,1-Math.exp(-9*dt));{const g=floorAt(cam.x,cam.z,cam.y)+0.5;if(cam.y<g)cam.y=g;}camClear(cam);
+  if(D.l.distanceTo(cam)>0.01){_m.lookAt(cam,D.l,UP);_q.setFromRotationMatrix(_m);if(D.cut)D.cq.copy(_q);if(see)camera.quaternion.copy(_q);else camera.quaternion.copy(D.cq).slerp(_q,smooth(0,D.ph>0?0.9:1.5,D.age));}
+  D.cut=false;camSide(P,T2,dt);applyCam();plight.position.copy(D.f);plight.position.y+=1;camNearSet(CAM_NEAR.min);}
