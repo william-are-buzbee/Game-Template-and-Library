@@ -321,7 +321,9 @@ of the body's mass × the body's food, so the census does not move.
   - a plain jaw **clamps and waits** — until the held is subdued, then swallows it if the gape takes it, else lets go;
   - arms **reel in** — the held is drawn to the beak, which goes for the nape once it is subdued (§3, as built);
   - claws **pull** — the hingeshell backs off holding a limb, the limb tears at its root when the pull passes the root's strength
-    (§10.5), and the mouthparts shred.
+    (§10.5), and the mouthparts shred;
+  - two blades **hold and kill** (v11.NNN, a hingeshell with a point, the sickle) — one keeps the held, the other goes in at the nape once it is
+    subdued, as a beak does. Before, the one blade went into the same hole for as long as they hung there. Never at the player.
 - **Subdued** replaces `PIN.t`: the held is subdued when its struggle has stayed under the grip's strength for a second. The struggle is
   its thrust × its blood loss (§10.6) × its stamina, a clock that drains while it struggles and fills at rest (`STAMINA`: slowbloods
   full for ~6 s, then falling to a third; ringmouths ~12 s; hingeshells weak but for ~40 s; the player by its clade). A paralysed body is
