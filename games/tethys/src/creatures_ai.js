@@ -198,7 +198,7 @@ class Cr{constructor(ch,kind,pos,rng,D,d,b,EK,ent,juv,vary,k,cls,soft,seed,vx,cr
     this.lenM=undefined;this.lastHurt=undefined;this.eaten=undefined;this.liveMass=undefined;this.fullMass=undefined;this.wallD=undefined;this.seed=seed;this.vk=vx?vx.key:undefined;this.awake=1;this.sink=1;this.inspT=0;this.deter=0;this.dread=null;this.crypt=crypt;this.cov=0;this.covT=-1;this.goal=null;this.waitT=0;this.inkT=0;this.post=null;this.roamD=0;this.pel=false;this.bodyT=-99;this.therm=1;this.thmT=0;this.den=null;this.seq=++CSEQ;this.cgI=-1;this.low=1;this.lay=0;this.layX=0;this.layZ=0;
     this.corpse=null;this.chew=0;this.chewF=-1;this.chewP=null;this.eatB=null;this.eatF=-9;
     this.band=null;this.ph=0;this.phT=0;this.az=0;this.el=0;this.rad=0;this.shy=0;this.wpn=null;this.clasp=false;
-    this.gz=null;this.dip=0;this.door=0;this.dside=1;this.coil=0;this.long=!!(b.F&&b.F.lk);this.perch=null;}} // door, dside, coil, long (v11.NNN, longback.js LKH): the way a long body's hole faces (rad), the side of its face its ring lies to, how far it is in going to rest there; whether it is one // perch (v11.NNN, HOOK): the way the rock looks that a hook lies against at its post, or null // gz, dip (v11.497, grazing.js): the meal it is at on the ground, and how far its head is down for it (rad) // band, ph, phT, az, el, rad, shy (v11.493, orthos.js): an ortho's pack; what it is about in a look or a ring and for how long yet; the bearing, the height (rad) and the distance (m) it keeps from what it is at; how often it has been sent back // corpse (v11.487, eating.js): what it carries once it is dead: its turning, the way it lies; chew, chewF, chewP: how far through a mouthful it is (0..1), the step it last ate at a body, where on the body its mouth is; eatB, eatF: the body it is at a mouthful of, and the step it last was (dine) // low, lay (v11.481, LIE): the share of its clearance it keeps, eased; how it lies on the ground (0 not, 1 settling, 2 settled); layX, layZ (v11.NNN): where it was laid // seq, cgI (v11.238): its place in `creatures` (spawn order, which every splice keeps) and its entry in the scans' grid (CG.list) // den (v11.232): a hingeshell's kept den (DEN) // bodyT, therm, thmT (v11.231): a slowblood's body's warmth (°C; -99 unread), the activity it allows (THERM), when it is next read // post, pel (v11.230.1): a hanger's post, round which its station roams (a stand's one, shared); placed in the water column (a SPAWN row's mid), it keeps to its depth there // wallD (v11.223): the way to the wall from a station (chunks.js stationPoint), a unit vector; seed, vk (v11.225): the individual's seed and its variant's key // the individual (v11.66): its size factor, its coat class, the soft state and its clocks // awake, sink, inspT, deter, dread (v11.228, BEHAVIOUR.md): how much it is about (awakeOf, at its last scan), its clearance's share (a buried rest), the look's clock and how far it has been stood up to (RISK), what it flees; crypt, cov, covT (v11.229): how well it matches its ground (SENSE), the weed's cover where it is and when that was read; goal, waitT, inkT (v11.230): where it makes for (a plumb foraging), how long it has waited (a plumb, a lurker) or a quill hides, how long until it inks again (an arrow)
+    this.gz=null;this.dip=0;this.door=0;this.dside=1;this.coil=0;this.long=!!(b.F&&b.F.lk);this.perch=null;}} // door, dside, coil, long (v11.507, longback.js LKH): the way a long body's hole faces (rad), the side of its face its ring lies to, how far it is in going to rest there; whether it is one // perch (v11.NNN, HOOK): the way the rock looks that a hook lies against at its post, or null // gz, dip (v11.497, grazing.js): the meal it is at on the ground, and how far its head is down for it (rad) // band, ph, phT, az, el, rad, shy (v11.493, orthos.js): an ortho's pack; what it is about in a look or a ring and for how long yet; the bearing, the height (rad) and the distance (m) it keeps from what it is at; how often it has been sent back // corpse (v11.487, eating.js): what it carries once it is dead: its turning, the way it lies; chew, chewF, chewP: how far through a mouthful it is (0..1), the step it last ate at a body, where on the body its mouth is; eatB, eatF: the body it is at a mouthful of, and the step it last was (dine) // low, lay (v11.481, LIE): the share of its clearance it keeps, eased; how it lies on the ground (0 not, 1 settling, 2 settled); layX, layZ (v11.NNN): where it was laid // seq, cgI (v11.238): its place in `creatures` (spawn order, which every splice keeps) and its entry in the scans' grid (CG.list) // den (v11.232): a hingeshell's kept den (DEN) // bodyT, therm, thmT (v11.231): a slowblood's body's warmth (°C; -99 unread), the activity it allows (THERM), when it is next read // post, pel (v11.230.1): a hanger's post, round which its station roams (a stand's one, shared); placed in the water column (a SPAWN row's mid), it keeps to its depth there // wallD (v11.223): the way to the wall from a station (chunks.js stationPoint), a unit vector; seed, vk (v11.225): the individual's seed and its variant's key // the individual (v11.66): its size factor, its coat class, the soft state and its clocks // awake, sink, inspT, deter, dread (v11.228, BEHAVIOUR.md): how much it is about (awakeOf, at its last scan), its clearance's share (a buried rest), the look's clock and how far it has been stood up to (RISK), what it flees; crypt, cov, covT (v11.229): how well it matches its ground (SENSE), the weed's cover where it is and when that was read; goal, waitT, inkT (v11.230): where it makes for (a plumb foraging), how long it has waited (a plumb, a lurker) or a quill hides, how long until it inks again (an arrow)
 function spawn(ch,kind,pos,rng,opt){
   const juv=!!(opt&&opt.juv),D0=juv?juvDef(kind):DEFS[kind],EK=ecoOf(kind),ent=opt&&opt.ent!==undefined?opt.ent:-1,vary=ent>=0&&kind!=='lab';
   // the individual (v11.66, above): the size band, the coat class of the place, the soft state; plain outside the ledger. v11.225: a kind with a
@@ -245,7 +245,7 @@ function setLOD(c,level){ // 0 near (the parts), 1 far (the bake), 2 drawn by it
   if(c.lod===level)return;c.lod=level;
   const near=level===0;
   for(const p of c.parts)p.visible=near;
-  for(const m of c.lodMeshes)m.visible=level===1&&c.lodMeshes.length>0;if(level===1&&c.long)lkFar(c); // v11.NNN: a long body in its hole (longback.js)
+  for(const m of c.lodMeshes)m.visible=level===1&&c.lodMeshes.length>0;if(level===1&&c.long)lkFar(c); // v11.507: a long body in its hole (longback.js)
   if(!near&&c.lodMeshes.length===0)for(const p of c.parts)p.visible=true; // no bakeable parts: keep the real thing, just stop animating
 }
 // A school is a loose ribbon (the boid role): its members flock among themselves and follow the school's wandering target;
@@ -261,7 +261,7 @@ function* makeSchool(ch,kind,p,n,rng,opt){ // a generator (v11.12): one member a
 // same seeded point for every cell of the block and kind), joining a ribbon of its kind with room within `join` m (schoolNear) before starting one — and ribbons
 // of a kind that meet within `merge` m become one, up to `max` (schoolMerge, every `mergeT` s). A cell's school placed at load is `juv` juveniles (the recruits'
 // own body, ECO.juv of the kind's scale, grown up off screen as any recruit is): the small ones in the ribbon. `grp` on the SPAWN rows is the most one cell puts down at
-// once; a school is any size up to `max` (80 since v11.NNN, for fish a third as long; 40 to then). `step` m: past it a fish moves every other frame, as everything does past 150 (v11.NNN: twice the fish at a
+// once; a school is any size up to `max` (80 since v11.505, for fish a third as long; 40 to then). `step` m: past it a fish moves every other frame, as everything does past 150 (v11.505: twice the fish at a
 // third of the length); `far`: and past where it is drawn every eighth (a mask on the frame's number), all the time since its last step in one. A school holding members of a cell that unloads keeps the rest (chunks.js unloadChunk).
 const SCHOOL={step:70,far:7,start:8,max:80,block:2,join:45,merge:25,mergeT:1.0,juv:0.3,tries:6};
 function schoolOpt(o,rng){return o.juv||!(rng()<SCHOOL.juv)?o:{ent:o.ent,juv:true};} // a juvenile among the placed (the recruits come as juveniles already)
@@ -354,7 +354,7 @@ function setWander(c){
   c.wander.copy(p);c.wanderT=srnd(6,14);
 }
 function wander(c,dt){if(filterSeek(c,dt))return;c.wanderT-=dt;if(c.wanderT<=0||c.pos.distanceTo(c.wander)<3)setWander(c);const k=burstK(c,dt);seek(c,c.wander,c.def.speed*(c.def.cruiseF||0.45)*k,dt,0.8*k);} // v11.85: a hungry filter feeder goes to the swarm instead (the veil, the comb; the ram between hunts)
-// o is on d's prey list: by its kind, as a young one of a kind whose grown are too much for it (v11.NNN: `young`), or (v11.69) a young of the player's line to whatever hunts the player (line.js lineKind; the crusher's preyClade by the line's kind of body, player.js bodyKind)
+// o is on d's prey list: by its kind, as a young one of a kind whose grown are too much for it (v11.506: `young`), or (v11.69) a young of the player's line to whatever hunts the player (line.js lineKind; the crusher's preyClade by the line's kind of body, player.js bodyKind)
 function preyOn(d,o){if(d.prey.indexOf(o.kind)>=0||o.juv>0&&d.young!==undefined&&d.young.indexOf(o.kind)>=0)return true;return !!(o.def.line&&d.prey.indexOf('player')>=0&&(!d.preyClade||o.def.lineId===d.preyClade));}
 // whether a hunter can go for a thing at p, dist away (v11.223): never below the depth its body is held above (deepY — a gas shell's); and for a body
 // that strikes only downward, only what is under it by d.below of the distance (the plumb's 0.5: 30° or more below level)
@@ -605,7 +605,7 @@ function coverSpot(c,p){const d=c.def,ch=c.chunk;if(!ch)return false;const r=d.s
 function restBegin(c){const d=c.def,m=d.rest,p=c.wander;c.state='rest';c.face=null;c.hunt=0;c.wanderT=0;
   if(m==='slow'){setWander(c);return;}
   if(m==='hover'){const fh=groundAt(c.pos.x,c.pos.z);p.set(c.pos.x,clamp(c.pos.y,fh+REST.lift+d.size,-4-d.size*0.4),c.pos.z);c.wanderT=srnd(HOVER.every[0],HOVER.every[1]);return;} // v11.245: its spot shifts every so often (HOVER)
-  if(m==='cover'&&c.long){lkRestBegin(c);return;} // v11.NNN: a long body folds (LKH)
+  if(m==='cover'&&c.long){lkRestBegin(c);return;} // v11.507: a long body folds (LKH)
   if(!(m==='cover'&&denSpot(c,p)))p.set(c.pos.x,0,c.pos.z); // v11.232: a hingeshell's kept den (DEN)
   p.y=groundAt(p.x,p.z)+lieAt(c);} // v11.481: on its belly (LIE)
 function restEnd(c){if(c.def.tuck)c.st.soft=undefined;c.state='wander';c.sink=1;setWander(c);}
@@ -633,7 +633,7 @@ function restStep(c,dt){const d=c.def,m=d.rest,p=c.wander;if(c.coil>0){lkRest(c,
     seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.278: against the current at up to its cruise (HOVER)
   const dx=p.x-c.pos.x,dz=p.z-c.pos.z,far=Math.sqrt(dx*dx+dz*dz);
   if(far>REST.arrive){c.sink=1;const w=Math.min(d.speed*REST.go,0.4+far*0.5);c.wanderT=(c.vel.x*dx+c.vel.z*dz)/far<w*slowOf(c)*0.25?c.wanderT+dt:0;
-    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);if(d.dens&&c.den&&!inDen(c)){T2.copy(p);if(solidPush(T2,d.size*0.5+2,null,c.chunk,true))c.den.copy(p);else c.den=null;}} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is // v11.NNN: and if something stands beside it there, that is its den from now on, or it has none and finds another: it kept the one it could not get to, and lay short of it uncovered
+    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);if(d.dens&&c.den&&!inDen(c)){T2.copy(p);if(solidPush(T2,d.size*0.5+2,null,c.chunk,true))c.den.copy(p);else c.den=null;}} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is // v11.506: and if something stands beside it there, that is its den from now on, or it has none and finds another: it kept the one it could not get to, and lay short of it uncovered
     seek(c,p,w,dt,1.2);return;}
   if(m==='cover'){if(c.pos.y-p.y>LIE.hang&&c.vel.y>-LIE.down*0.2){c.wanderT+=dt;if(c.wanderT>LIE.stuck){c.den=null;restBegin(c);return;}}else c.wanderT=0;} // v11.NNN: held off the ground by the rocks it lies between, it goes and lies somewhere else
   c.sink=m==='bury'?REST.bury:1;const k=Math.min(1,2*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y+=(Math.max(-LIE.down,(p.y-c.pos.y)*0.8)-c.vel.y)*k;}
@@ -829,7 +829,7 @@ function bodyExt(o){
 }
 // the centre-to-centre distance at which c's bite lands on tg: its own reach, never less than where the two bodies touch
 function reachOf(c,tg){return Math.max(c.def.reach||0,bodyExt(c).hitN+bodyExt(tg).hitB+BITE_M);}
-// the arms reaching for prey: as wide as it was (reach × k plus the prey's half-length), floored by the same contact; a pair of catchers by as much sooner as it comes on faster (v11.NNN, arms.js CATCH.ahead)
+// the arms reaching for prey: as wide as it was (reach × k plus the prey's half-length), floored by the same contact; a pair of catchers by as much sooner as it comes on faster (v11.506, arms.js CATCH.ahead)
 function armReach(c,tg,k){return Math.max((c.def.reach||0)*k,reachOf(c,tg))+(tg.def?tg.def.size:1)*0.5+(armPair(armsOf(c))?Math.min(CATCH.ahead[1],closing(c,tg)*CATCH.ahead[0]):0);}
 // how fast the two come together, m/s
 function closing(c,tg){const q=tg===player?player:tg,x=q.pos.x-c.pos.x,y=q.pos.y-c.pos.y,z=q.pos.z-c.pos.z,l=len3(x,y,z)||1;return Math.max(0,((c.vel.x-q.vel.x)*x+(c.vel.y-q.vel.y)*y+(c.vel.z-q.vel.z)*z)/l);}
@@ -942,7 +942,7 @@ function updateHunter(c,dt){
         if(tg){const tp=tg===player?player.pos:tg.pos,dd=c.pos.distanceTo(tp);
           if(dd<d.detect)takeOn(c,tg,needOf(c,thr)); // seen: the look or the chase
           else if(tp.distanceTo(c.home)<(d.home||30)*HUNT_HOME){if(rest){c.state='wander';c.sink=1;}c.wander.copy(tp);c.wanderT=srnd(4,8);c.hunt=1;}}}} // sensed: swim that way and look again
-      else if(rest&&c.cool<=0&&c.hunger>ECO.hungry){const tg=findPrey(c,d.detect*REST.see,ECO.hungry);if(tg&&(c.coil<3||c.coil>3&&lkReaches(c,tg)))takeOn(c,tg,c.coil<3?needOf(c,ECO.hungry):1);} // at rest: what comes to it // v11.NNN: and out of its hole, when it is back in it, what passes its door, with no looking first
+      else if(rest&&c.cool<=0&&c.hunger>ECO.hungry){const tg=findPrey(c,d.detect*REST.see,ECO.hungry);if(tg&&(c.coil<3||c.coil>3&&lkReaches(c,tg)))takeOn(c,tg,c.coil<3?needOf(c,ECO.hungry):1);} // at rest: what comes to it // v11.507: and out of its hole, when it is back in it, what passes its door, with no looking first
       if(c.state==='rest'){if(c.awake>REST.off||c.hunger>thr)restEnd(c);}
       else if(c.state==='wander'&&!c.hunt&&d.rest&&c.awake<REST.on&&c.hunger<=thr)restBegin(c);}
     if(c.state==='rest')restStep(c,dt);
@@ -997,7 +997,7 @@ function updateBoid(c,dt){
   if(s.by){if(spearFlash(c,s.by))fl=1;} // v11.493: out of a spear's line to both sides, and closed behind it
   else if(s.threat){const dd=c.pos.distanceTo(s.threat);if(dd<8){T2.copy(c.pos).sub(s.threat).normalize().multiplyScalar(2);T3.add(T2);fl=1;}} // the school scans for hunters; a member only reads the answer
   T3.y*=0.5;const M=T3.length()||0.01,sp=fl?d.flee:d.speed*Math.min(1,0.35+M)*(s.rest?REST.school:1);T3.multiplyScalar(sp/M);curComp(c,T3,sp);
-  c.vel.lerp(T3,1-Math.exp(-(fl?SCHOOL.start:3.5)*dt)); // v11.NNN: frightened, it is at speed in an eighth of a second (a fish's fast start, a bend and a kick; 30 cm ones do it in less), where it took the third of one it swims about with
+  c.vel.lerp(T3,1-Math.exp(-(fl?SCHOOL.start:3.5)*dt)); // v11.505: frightened, it is at speed in an eighth of a second (a fish's fast start, a bend and a kick; 30 cm ones do it in less), where it took the third of one it swims about with
 }
 // The schools: a wandering target near home (fleeing threats), and the school's position as its members' mean.
 function updateSchools(dt){schoolMerge(dt);cgBuild(); // the scans' grid for the step (CG): the schools read it first
@@ -1255,7 +1255,7 @@ function filterSeek(c,dt){const d=c.def;if(!(d.filter>0))return false;
 function filterPlayer(dt){const P=player;P.swT=(P.swT||0)-dt;if(P.swT<=0){P.swT=FILTER.scan;P.sw=eaterK(P).filter>0?swarmNear(P.pos,FILTER.see):null;}filterIntake(P,dt);} // the player's nearest swarm within FILTER.see, for the readout and the intake
 // ---------- the drifters eat what they sting (v11.233; BEHAVIOUR §3g; DRIFTERS.md: "small swimmers and plankton stung on contact and hauled to a
 // mouth") ----------
-// No eyes, no intent: a drifter takes what touches it. A body small enough to haul (no longer than DRIFT.take × its size; by its own length since v11.NNN,
+// No eyes, no intent: a drifter takes what touches it. A body small enough to haul (no longer than DRIFT.take × its size; by its own length since v11.505,
 // where it was by the number in DEFS, which put a 1.4 m needle under a 1.4 m bell's half) that touches the bell (its reach and the
 // body's half size) or a sailer's line (def.lines of a simulated line point) is held at a chance of DRIFT.p a scan (DRIFT.scan s; a fish brushes a jelly
 // and gets away more often than not): paralysed and drawn to its mouth under the bell or the float for DRIFT.haul s, then eaten whole; DRIFT.full s it
@@ -1318,7 +1318,7 @@ function updateCreatures(dt0){
     if(dp>360&&dp>c.lodFar){c.g.visible=false;continue;} // the big ones keep swimming as far as they are drawn
     // past c.stepR (the old fixed 150: past the near LOD of anything under 25 m) a creature moves every other frame with the two
     // frames' time: the roster tripled the population (v10.7) and most of it is small things far off in the fog
-    let dt=dt0;if(dp>c.stepR){c.accT+=dt0;if((frameNo+c.par)&(dp>c.lodFar&&d.role==='boid'?SCHOOL.far:1))continue;dt=c.accT;c.accT=0;} // SCHOOL.far (v11.NNN): a fish too far off to be drawn, every eighth frame
+    let dt=dt0;if(dp>c.stepR){c.accT+=dt0;if((frameNo+c.par)&(dp>c.lodFar&&d.role==='boid'?SCHOOL.far:1))continue;dt=c.accT;c.accT=0;} // SCHOOL.far (v11.505): a fish too far off to be drawn, every eighth frame
     // the medium, as for the player: sub is the submerged fraction. Steering only works in the water.
     const R=d.size*0.4,sub=c.pos.y+R<TIDE-TIDE_A1-WAVE_AMP*2?1:clamp((waveH(c.pos.x,c.pos.z)-(c.pos.y-R))/(2*R),0,1),vx0=c.vel.x,vy0=c.vel.y,vz0=c.vel.z;c.sub=sub; // the wave is only read near the surface: a thousand creatures a frame
     if(d.thermF!==undefined&&t>=c.thmT)thermTick(c); // v11.231: a slowblood's warmth, once a second (THERM)
@@ -1338,7 +1338,7 @@ function updateCreatures(dt0){
       case 'swarm':updateSwarm(c,dt);break;
     }
     if(c.gz!==null)mealTick(c,dt);if(c.chewF>=0)chewEnd(c); // v11.487 (eating.js): it has left off eating
-    if(c.coil>0)lkKeep(c,dt); // v11.NNN: a long body partly in its hole
+    if(c.coil>0)lkKeep(c,dt); // v11.507: a long body partly in its hole
     if(c.moultT>0&&premoult(c))c.st.soft=1; // v11.232: the moult's cue — the valves stay down (after the role, whose fright lets them up)
     if(sub<1&&!d.legs){const k=1-sub;c.vel.x=lerp(c.vel.x,vx0,k);c.vel.y=lerp(c.vel.y,vy0,k);c.vel.z=lerp(c.vel.z,vz0,k);}
     if(sub<1){c.vel.y-=GRAV*(1-sub)*dt;c.vel.multiplyScalar(1-0.12*(1-sub)*dt);}
@@ -1349,7 +1349,7 @@ function updateCreatures(dt0){
     // holds station facing into the flow with its tail beating, and is swept only when the current outruns it
     c.carried=sub>0&&!c.grounded&&(c.state!=='sit'||d.upright===true)&&d.role!=='trap'&&!d.floor&&!(c.state==='rest'&&(d.rest==='cover'||d.rest==='floor'||d.rest==='bury')); // v11.228: an animal resting on the floor holds on, as one sitting does // upright (v11.223.1): a hanging plumb is in the water, not on anything — the current carries it and it drifts back
     if(dp<200&&c.carried){if(!c.cur){c.cur=V3(0,0,0);c.curT=0;}c.curT-=dt;if(c.curT<=0){c.curT=WHIRL.on&&Math.abs(c.pos.x-WHIRL.x)+Math.abs(c.pos.z-WHIRL.z)<WHIRL.rc*6?0.08:0.4+SIMR()*0.2;currentAt(c.pos.x,c.pos.z,c.pos.y,c.cur);}c.pos.addScaledVector(c.cur,dt*sub);if(dp<120&&c.pos.y>TIDE-ORB_D&&!d.surface)c.pos.addScaledVector(orbitAt(c.pos.x,c.pos.y,c.pos.z,groundAt(c.pos.x,c.pos.z)+d.size*0.5,ORBV),dt*sub);} // v11.383: the waves move it as they move the player
-    let pad=null;if(dp<200&&!d.ghost&&!(c.perch!==null&&c.state==='sit'))pad=c.long?bodyPush(c.pos,c.vel,c.g.quaternion,c.g.scale.x*0.6,c.g.scale.x*0.42,c.g.scale.x*0.3):bodyPush(c.pos,c.vel,c.g.quaternion,d.size*0.75,d.size*0.35,d.size*0.28); // v11.NNN: a long body is pushed by its head, and its links find their own way (physics.js); by the whole of its length it stood a metre off every rock and could not lie in a gap
+    let pad=null;if(dp<200&&!d.ghost&&!(c.perch!==null&&c.state==='sit'))pad=c.long?bodyPush(c.pos,c.vel,c.g.quaternion,c.g.scale.x*0.6,c.g.scale.x*0.42,c.g.scale.x*0.3):bodyPush(c.pos,c.vel,c.g.quaternion,d.size*0.75,d.size*0.35,d.size*0.28); // v11.507: a long body is pushed by its head, and its links find their own way (physics.js); by the whole of its length it stood a metre off every rock and could not lie in a gap
     {const lw=(c.sink<1||(c.state==='rest'&&c.lay>0))?lieAt(c)/bodyClear(d):c.gz===null?1:feedLow(c);if(c.low!==lw){const s=LIE.rise*dt/bodyClear(d);c.low=lw>c.low?Math.min(lw,c.low+s):Math.max(lw,c.low-s);}} // v11.481 (LIE): to v11.480 the clearance was c.sink's at once, and a buried body stood up out of the sand in one step
     const fh=floorAt(c.pos.x,c.pos.z,c.pos.y)+(d.clear!==undefined?d.clear:d.size*0.35)*c.low;c.grounded=false;if(c.pos.y<fh){c.pos.y=fh;if(c.vel.y<0)c.vel.y*=-0.15;c.grounded=true;}if(d.deepY!==undefined&&c.pos.y<d.deepY&&!c.held){c.pos.y=d.deepY;if(c.vel.y<0)c.vel.y=0;} /* deepY (v11.223): a gas-chambered body is held above the depth its chambers flood at (derive; the person, 23 Nov 2026: no exceptions) — a held one goes where its holder takes it */ // clear: how high the origin sits over the floor (a buried trap sits low). v11.92 tried the body's own radius (a ridge hangs 3 m up on 0.35 × size, its mouth over a floor prey's head) and wedged it in the floor's rocks: the lunge pitches down instead
     if(d.surface){c.pos.y=waveH(c.pos.x,c.pos.z)+(d.ys||0);c.vel.y=0;c.grounded=false;} // a float: on the wave, always (the sailers)
@@ -1382,7 +1382,7 @@ function updateCreatures(dt0){
   resolveBodies(bodies);
   weaponsStep(dt0); // v11.500 (weapons.js): the drawn weapons where they are now, and what they met on the way
   updateHolds(dt0); // the holds' ropes (combat.js, v11.31): after the bodies have pushed apart, before the arms are simulated
-  if(live)for(const c of near){if(c.chainW&&c.chainW.length&&c.pos.distanceTo(P.pos)<c.reach+2&&c.target!==P&&(c.alive||c.dead)&&!(P.hold&&P.hold.b===c))sphereOutOf(P.pos,0.75,P.vel,c.chainW);} // not out of the tail of what you hold or have swallowed this step (v11.NNN: a fish brought to the mouth stopped an arrow dead), nor of the arms that hold you (v11.92: the joint keeps you at the beak), nor (v11.184) out of the limbs of a hunter reaching for you — they are pushed off your body (simChain) and their touch is the bite or the grab (combat.js landsOn); to v11.183 the reaching petals and arms shoved you clear first
+  if(live)for(const c of near){if(c.chainW&&c.chainW.length&&c.pos.distanceTo(P.pos)<c.reach+2&&c.target!==P&&(c.alive||c.dead)&&!(P.hold&&P.hold.b===c))sphereOutOf(P.pos,0.75,P.vel,c.chainW);} // not out of the tail of what you hold or have swallowed this step (v11.506: a fish brought to the mouth stopped an arrow dead), nor of the arms that hold you (v11.92: the joint keeps you at the beak), nor (v11.184) out of the limbs of a hunter reaching for you — they are pushed off your body (simChain) and their touch is the bite or the grab (combat.js landsOn); to v11.183 the reaching petals and arms shoved you clear first
   for(const c of near){c.g.position.copy(c.pos);}
   for(const c of simList){if(near.indexOf(c)<0){c.g.updateMatrix();worldShapes(c);c.shapeF=frameNo;}stepRigs(c,bodies,dt0);if(c.grab===P&&c.holding)heldBy++;}
   if(heldBy)P.heldT=0.2;

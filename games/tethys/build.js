@@ -115,14 +115,14 @@ if(process.argv.includes('--test')){
   SIDE.push([['test/eating.js'],{},75],[['test/eating.js'],{TIER:'low'},65]);
   SIDE.push([['test/weapons.js'],{},28],[['test/weapons.js'],{TIER:'low'},28]);
   SIDE.push([['test/grazing.js'],{},60],[['test/grazing.js'],{TIER:'low'},55]);
-  SIDE.push([['test/colours.js'],{},16]); // v11.NNN
+  SIDE.push([['test/colours.js'],{},16]); // v11.509
   SIDE.push([['test/seahue.js'],{},5]); // a line of its own (v11.461): SIDE is one line, so two branches that each add a test to it cannot both merge
   SIDE.push([['test/joints.js'],{},16]);SIDE.push([['test/joints.js'],{TIER:'low'},16]);SIDE.push([['test/eyes.js'],{},6]);SIDE.push([['test/eyes.js'],{TIER:'low'},6]);
   SIDE.push([['test/flows.js'],{},12]); // v11.477
   SIDE.push([['test/bend.js'],{},5]); // v11.496
   SIDE.push([['test/basalt.js'],{},9]); // v11.492
   SIDE.push([['test/lavafalls.js'],{},9]); // v11.492
-  SIDE.push([['test/arrow.js'],{},20],[['test/arrow.js'],{TIER:'low'},20]); // v11.NNN
+  SIDE.push([['test/arrow.js'],{},20],[['test/arrow.js'],{TIER:'low'},20]); // v11.506
   SIDE.push([['test/columns.js'],{},9]); // v11.501
   SIDE.push([['test/vents.js'],{},14]); // v11.NNN: the hot springs, and the rust chimneys
   SIDE.push([['test/pillows.js'],{},12],[['test/pillows.js'],{TIER:'low'},12]); // v11.NNN: lava under the sea

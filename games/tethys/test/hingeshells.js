@@ -52,7 +52,7 @@ console.log('the moult\'s cue');
 // ---- 3. the den ----
 console.log('the den');
 {clearAll();X.setClock(noon);X.CK.hi=0;P.pos.set(SX+200,SH+6,SZ);hold();
-  // v11.NNN: six times, each on a stream of its own: the one draw this took went by what had been built ahead of it, and about one look in six finds no cover at all
+  // v11.506: six times, each on a stream of its own: the one draw this took went by what had been built ahead of it, and about one look in six finds no cover at all
   const far=()=>{P.pos.set(SX+200,SH+6,SZ);hold();},R=[];let when=0;for(let sd=1;sd<=6;sd++){clearAll();Math.random=X.mulberry(sd);X.simSeed(sd);
     const w=put('lash',SX,SZ,2);w.hunger=0;w.cool=1e9;const k=frames(60*6,()=>{far();return w.state==='rest';});when=Math.max(when,k);frames(60*45,far); /* 45 s: one held up between two rocks is off to another place after LIE.stuck */if(k<0||!w.den){X.removeCreature(w);continue;}
     const den=w.den.clone(),r={m:den.distanceTo(w.home),cov:X.inDen(w)?X.coverOf(w):0,back:-2};R.push(r); // the one it lies in: with a rock before the first it thought of, where it was stopped is its den (creatures_ai.js restStep)
@@ -126,7 +126,7 @@ console.log('the flats');
     check(ok>=30,'at low water ('+X.TIDE.toFixed(1)+' m) '+ok+' of '+n+' of its wanders are on the wet sand just above the waterline');
     X.setClock(high);let ok2=0;for(let i=0;i<40;i++){X.setWander(sc);const g=X.groundAt(sc.wander.x,sc.wander.z);if(g>=X.TIDE+X.TIDEW.band[0])ok2++;}
     check(ok2===0,'at high water ('+X.TIDE.toFixed(1)+' m) none ('+ok2+')');
-    let sub0=1;const outs=[],WALK=130/D.scuttle.speed; /* as long as it takes it to walk 130 m: 90 s for the old one, which went half as fast again on longer legs (v11.NNN) */for(let sd=1;sd<=6;sd++){Math.random=X.mulberry(sd);X.simSeed(sd); // v11.NNN: six times, each on a stream of its own, and half of them at the least: in 90 s it is out in six draws of ten, in the version before too, and the one draw this took went by what had been built ahead of it
+    let sub0=1;const outs=[],WALK=130/D.scuttle.speed; /* as long as it takes it to walk 130 m: 90 s for the old one, which went half as fast again on longer legs (v11.NNN) */for(let sd=1;sd<=6;sd++){Math.random=X.mulberry(sd);X.simSeed(sd); // v11.506: six times, each on a stream of its own, and half of them at the least: in 90 s it is out in six draws of ten, in the version before too, and the one draw this took went by what had been built ahead of it
       X.setClock(low);sc.state='wander';sc.wanderT=0;sc.pos.set(fx,X.groundAt(fx,fz)+0.6,fz);sc.vel.set(0,0,0);P.pos.set(fx+60,-6,fz);hold();frames(2,()=>{P.pos.set(fx+60,-6,fz);hold();});sub0=Math.min(sub0,sc.sub);let out=-1;frames(60*WALK,i=>{P.pos.set(fx+60,-6,fz);hold();if(sc.sub<0.5&&out<0)out=i/60;return out>=0;});outs.push(out);}
     const got=outs.filter(o=>o>=0).length;check(sub0>0.9&&got>=3,'and walks up out of the water onto them in '+got+' of '+outs.length+' tries of '+WALK.toFixed(0)+' s (in it to start: '+sub0.toFixed(2)+'; out at '+outs.map(o=>o>=0?o.toFixed(0):'not').join(', ')+' s)');
     X.removeCreature(sc);}}

@@ -84,7 +84,7 @@ console.log('at work');
     for(let i=0;i<600;i++){P.pos.set(x,g+20,z);P.vel.set(0,0,0);P.hunger=0;c.hunger=0.9;step();if(c.face&&c.scav&&c.vel.length()<0.1&&c.grounded&&i>400){ate++;off=Math.max(off,lieOf(c).off);}}
     check(ate>30&&off<6,'a scuttle eating at a carcass stands on the ground it eats on: '+f1(off)+'° off it at most in '+ate+' steps');}}
 
-// ---- the hole (v11.NNN, longback.js LKH): an eel at its hours of rest, where the ledger puts one: a gap among what stands there, backed into; what passes its door taken from it, and back; and out of it at dusk ----
+// ---- the hole (v11.507, longback.js LKH): an eel at its hours of rest, where the ledger puts one: a gap among what stands there, backed into; what passes its door taken from it, and back; and out of it at dusk ----
 console.log('the hole');
 {const day=H=>{for(let h=0;h<90;h+=0.5){X.setClock(h);if(X.CK.sun>0.3&&X.awakeOf(D.eel)<X.REST.on-0.02)return;}},spots=[],clear=(x,y,z)=>{F.set(x,y,z);U.set(x,y,z);X.solidPush(U,0.1,null,null,true);return F.distanceTo(U);};
   for(const at of ['arena','rock','flank','lagoon','weed','wood','lee','shelf']){if(spots.length>2)break;X.at(PL[at][0],-20,PL[at][1]);const e=X.creatures.filter(c=>c.kind==='eel'&&Math.hypot(c.pos.x-PL[at][0],c.pos.z-PL[at][1])<330&&!spots.some(p=>p.distanceTo(c.pos)<30))[0];if(e)spots.push(e.pos.clone());}
@@ -127,7 +127,7 @@ console.log('the strikes');
   // Its way begins with how it lay when it was put there: to v11.496 it began at its head, and a tail where it was spawned counted as off it
   const off=R.eel.offs.filter(o=>o).map(o=>o[0]/o[1]).sort((a,b)=>a-b);
   check(off.length>=4&&off[off.length>>1]<1.2&&R.eel.off<2.5,'and in its lunges lies along the way its head went: '+off.map(f1).join(', ')+' m off it on the mean of each, '+f1(R.eel.off)+' at most');
-  // the first three of the five begin with it swimming at what it strikes, no turn behind it: 0.14 to 0.24 m on the mean of each over six seeds with the body of links (v11.NNN)
+  // the first three of the five begin with it swimming at what it strikes, no turn behind it: 0.14 to 0.24 m on the mean of each over six seeds with the body of links (v11.507)
   const st=R.eel.offs.slice(0,3).filter(o=>o).map(o=>o[0]/o[1]);check(st.length>=2&&st.every(v=>v<0.4),'and its body follows its head as if down a pipe where it did not come out of a turn: '+st.map(f2).join(', ')+' m off its way on the mean of each');
   for(const k of ['lash','sickle','eel','ridge','great','ortho'])check(R[k].ends>0&&R[k].end<Math.max(3,1.6*D[k].turn*DEG*dt),'the '+k+'\'s head after a strike turns by '+f1(R[k].end)+'° a step at most, '+R[k].ends+' strikes that took nothing');
   for(const k of ['ridge','great','ortho'])check(R[k].hold.length>=2&&R[k].hold.every(v=>v>0.75&&v<1.4),'the '+k+' has hold of the finback before it kills it, '+R[k].hold.map(f2).join(', ')+' s ('+R[k].hold.length+' of 5 killed)');

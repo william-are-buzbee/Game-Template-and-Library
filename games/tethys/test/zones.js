@@ -3,7 +3,7 @@
 // precision (every step a power of two or an integer), gives back every byte exactly. 2. On the tallest island's windward flank: the wet forest
 // below the cloud base is the leaf; the cloud band (CLOUD_H to the inversion) darker by the moss and the small leaves, by 5–20%; over the inversion
 // greyer (its saturation under 0.8 of the leaf's) — and the trees take the crown (woodPick's tint over its pick is the crown over the leaf). 3. A
-// tree differs from its neighbour in brightness alone: one shake for all three channels (v11.NNN, the colour audit; to v11.498 each channel had its own, in proportion to the
+// tree differs from its neighbour in brightness alone: one shake for all three channels (v11.509, the colour audit; to v11.498 each channel had its own, in proportion to the
 // crown's saturation, so a green wood's trunks were lilac, pink and green side by side and this asked for that proportion). In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');

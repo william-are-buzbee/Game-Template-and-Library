@@ -1,4 +1,4 @@
-// test/arrow.js — the arrow's body (v11.NNN, creatures_spec.js CORES.cups, arms.js CATCH; the person, 1 Jan 2027, of ten drawings: "H2 for sure", and "I would be open to the new arrow being
+// test/arrow.js — the arrow's body (v11.506, creatures_spec.js CORES.cups, arms.js CATCH; the person, 1 Jan 2027, of ten drawings: "H2 for sure", and "I would be open to the new arrow being
 // smaller- it seems a bit oversized itself for a small prey hunter"). Its size; the pump, three cups that slide in and out of one another and never through; the two catchers, whose elbow folds one
 // way whatever they do; what it catches, with both clasps on it; one catcher lost, done without and grown back; and a save of before, whose arrow is the one it was. Both tiers. `node test/arrow.js`.
 'use strict';

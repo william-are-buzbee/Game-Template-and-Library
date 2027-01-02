@@ -123,7 +123,7 @@ others rest with the belly on the ground: `BEHAVE` `lie`, × the size, for the f
 0.28), and never higher than they stand. `c.low` is the share of its clearance it is at, eased; `c.lay` how it lies (0 not, 1 settling, 2 settled, and then
 nothing is read). `c.sink` under 1 is what the senses read for buried.
 
-**The eel's hole** (v11.NNN, longback.js `LKH`). The world has no holes of its own: its ground is a height field and its rocks are solid. What it has is gaps, so at
+**The eel's hole** (v11.507, longback.js `LKH`). The world has no holes of its own: its ground is a height field and its rocks are solid. What it has is gaps, so at
 its hours of rest the eel looks at `LKH.tries` places within `REST.r` (then as many again, half as far again and on twice the slope) and takes the one most shut in
 that its ring has room in: under water at the lowest tide, with a way out a quarter of the way round or more, and nothing solid between it and there. It comes to
 the door (`c.coil` 1), goes out before it (2), backs in tail first (3) and lies in a ring with its face out and its lashes spread (4); `c.den`, `c.door` and `c.dside`
@@ -264,7 +264,7 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
   - *One by itself* (`bandLone`) looks as a pack does, and hunts only what weighs no more than an arrow, or you once you bleed, or you when you are a meal.
   - *A meal* (v11.499, `MEAL`, `bandMeal`; the person, 31 Dec 2026, having played an arrow among them: *"I am a tiny unarmored creature it can just grab, so it should honestly just attack me on sight or after observing me
     closer. I am food to it. But if I were an ortho, I'd totally get the three backing off if I ran at them. Even if I was smaller than all three were individually"*). All of the above is for what could hurt one. To v11.493 it was
-    for an arrow too: 210 kg (80 since v11.NNN) to its 6 tonnes, which the read every hunter has (§3) calls no risk at all, and the pack never asked it. Now what the read calls none (`MEAL.risk`) is food. They go for it at 0.6 of the hunger they need for
+    for an arrow too: 210 kg (80 since v11.506) to its 6 tonnes, which the read every hunter has (§3) calls no risk at all, and the pack never asked it. Now what the read calls none (`MEAL.risk`) is food. They go for it at 0.6 of the hunger they need for
     others; one comes close before it, as ever with its arms shut; no feint; the first strike is meant, a strike is not broken off because it turns to them, and one by itself does the same. If it runs, the nearest runs it down
     (`MEAL.run`). **Coming at them** still scatters all three: pointed at one, at 2.5 m/s or more, for 0.6 s. But they go no farther than out of its sight, keep level with it there (`MEAL.shadow`), and come back at their full speed, which is more than an arrow's: a rush buys the time to get to cover, no more. The second time they are back sooner than the
     first; each time it takes more to move them, and past the third they stand. They have learnt that nothing comes of it, for as long as this meeting lasts. The light, the shallows and the weed save it as before. The first use of

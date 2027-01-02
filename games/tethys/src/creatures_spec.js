@@ -48,7 +48,7 @@ function palk(pal, ...keys) {
   return [0.5, 0.5, 0.5];
 }
 
-// ---------- the cups (v11.NNN) ----------
+// ---------- the cups (v11.506) ----------
 // The person, 1 January 2027, of the ringmouths: "less like squids and more like a unique, adaptive underwater species", with no gladius but "another
 // structure instead", and, of ten drawings of the arrow, this one: "H2 for sure". The trunk is a row of stiff cups, each standing a hand's breadth
 // inside the one ahead of it, and the muscle is in between: drawn out it fills, pulled in it throws the water out behind. That is the skeleton and
@@ -132,7 +132,7 @@ const CORES = {
       };
     }
   },
-  // ringmouths, the cups (v11.NNN; CUP, above): a collar with the head standing in it, and behind it cups that slide in and out of one another on the beat. L from
+  // ringmouths, the cups (v11.506; CUP, above): a collar with the head standing in it, and behind it cups that slide in and out of one another on the beat. L from
   // the axis's zero to the last rim, R the collar's radius, rims the cups (none: CUP.rims), slide how far each is drawn out full, a share of its length
   cups: {
     clade: 'ringmouths',
@@ -764,7 +764,7 @@ const CORES = {
       };
     }
   },
-  // slowbloods, longbacks: a long body in one skin behind a head drawn out to a point (v11.NNN, longback.js): the eel. Its tail is a part (the lashes)
+  // slowbloods, longbacks: a long body in one skin behind a head drawn out to a point (v11.507, longback.js): the eel. Its tail is a part (the lashes)
   longback: {
     clade: 'slowbloods',
     params: {
@@ -1266,7 +1266,7 @@ const SPINE = {
       return ['R', 'L', 'kb', 'kf', 'yb', 'rings'];
     }
   },
-  // the cups (v11.NNN): each rim a knot, back to front; a knot put in is a cup more, and one taken out a cup less
+  // the cups (v11.506): each rim a knot, back to front; a knot put in is a cup more, and one taken out a cup less
   cups: {
     knots: c => {
       const Q = c.rims || CUP.rims, H = Q.map((q, i) => ({z: -q[0] * c.L, y: 0, w: q[1] * c.R, h: q[1] * c.R, role: 'k', move: i ? 'z' : '', size: i ? 'r' : '', chain: true, del: i > 0 && Q.length > 2, src: i})).reverse();
@@ -1743,7 +1743,7 @@ function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
   for (let q = 0; q < nCore; q++) if (P[q].m && P[q].g && !P[q].g.lazy) {const t = P[q].g.name === 'pit' && hull.length ? hull[hull.length - 1].t : []; seatTris(P[q].g, P[q].m, t); if (t.length && (!hull.length || hull[hull.length - 1].t !== t)) solid(t);}
   for (const o of hull) {o.b = seatBox(o.t); for (let i = 0; i < o.t.length; i++) CT.push(o.t[i]);}
   if (CT.length < 27) return null;
-  for (const o of own || []) o.traverse(m0 => {const m = /** @type {import('three').Mesh} */ (m0); if (m.isMesh && m.geometry) {const t = []; seatTris(m.geometry, seatMat(m, root), t); solid(t); if (m.userData.skin) for (let i = 0; i < t.length; i++) CT.push(t[i]);}}); // skin (v11.NNN): a mesh that is the body's outside though it moves (the cups): a part is on the body when it is on that
+  for (const o of own || []) o.traverse(m0 => {const m = /** @type {import('three').Mesh} */ (m0); if (m.isMesh && m.geometry) {const t = []; seatTris(m.geometry, seatMat(m, root), t); solid(t); if (m.userData.skin) for (let i = 0; i < t.length; i++) CT.push(t[i]);}}); // skin (v11.506): a mesh that is the body's outside though it moves (the cups): a part is on the body when it is on that
   const M = seatMesh(CT), L = Math.max(1e-6, M.z1 - M.z0), eps = Math.min(SEAT.eps * L, SEAT.near / (root.scale.x || 1));
   const meshOf = pc => pc.M || (pc.M = seatMesh(pc.t));
   const inBox = (x, y, z, b, e) => x >= b.lo[0] - e && x <= b.hi[0] + e && y >= b.lo[1] - e && y <= b.hi[1] + e && z >= b.lo[2] - e && z <= b.hi[2] + e;
@@ -2223,7 +2223,7 @@ function finFrame(yaw, pitch, twist) {
 const LIMB_STYLE = {
   tentacle: {segs: 5, taper: 0.8, fw: 0.7, curl: 0.15, gape: 0, amp: 0.25, col: 'arm', h: 1, tip: false, shade: true, len: 0.9, w: 0.35, at: 'ring'},
   feeder: {segs: 3, taper: 0.72, fw: 0.85, curl: 0.7, gape: 0.7, amp: 0, col: 'arm', h: 1, tip: false, shade: true, len: 0.35, w: 0.2, at: 'mouth'},
-  finger: {segs: 2, taper: 0.66, fw: 0.95, curl: 0.5, gape: 0.6, amp: 0, col: 'arm', h: 0.9, tip: true, shade: false, len: 0.33, w: 0.14, at: 'mouth', taper1: true}, // v11.NNN: a short one of a mouth's own, smooth and tapering to its point (taper1: each segment from its width to the next's)
+  finger: {segs: 2, taper: 0.66, fw: 0.95, curl: 0.5, gape: 0.6, amp: 0, col: 'arm', h: 0.9, tip: true, shade: false, len: 0.33, w: 0.14, at: 'mouth', taper1: true}, // v11.506: a short one of a mouth's own, smooth and tapering to its point (taper1: each segment from its width to the next's)
   petal: {segs: 2, taper: 0.68, fw: 0.9, curl: 0.6, gape: 0.7, amp: 0, col: 'top', h: 1, tip: false, shade: true, len: 0.3, w: 0.18, at: 'mouth'},
   feeler: {segs: 4, taper: 0.7, fw: 0.6, curl: -0.2, gape: 0, amp: 0.12, col: 'belly', h: 1, tip: true, shade: false, len: 0.5, w: 0.06, at: 'mouth'},
   mandible: {segs: 3, taper: 0.62, fw: 0.9, curl: 0.9, gape: 0.6, amp: 0, col: 'claw', h: 0.6, tip: true, shade: false, len: 0.45, w: 0.2, at: 'mouth'},
@@ -2379,7 +2379,7 @@ const PARTS = {
       sy: {label: 'squash', k: 'k', b: [0.6, 1], x: [0.3, 1.4], d: F => (F.anchors.collar ? F.anchors.collar.sy : 1)},
       y0: {label: 'height', k: 'k', b: [-0.1, 1], x: [-1, 2], d: F => (F.anchors.collar ? F.anchors.collar.y0 : 0)},
       pred: {label: 'forward-facing', k: 'b', d: false},
-      at: {label: 'the eyes, each', k: 'l', d: null}, // a ring's eyes put by hand (v11.NNN): each its angle round the head (°, 0 the top, + toward +x), its z and its size
+      at: {label: 'the eyes, each', k: 'l', d: null}, // a ring's eyes put by hand (v11.507): each its angle round the head (°, 0 the top, + toward +x), its z and its size
       // the hingeshell styles (the head box): x the lateral spread (mirrored), len the stalk, size the eye, tilt forward and splay outward in degrees, sweep how far back the rim's outer eyes sit, snap: y follows the surface (armour included)
       x: {
         label: 'x (out)',
@@ -2540,10 +2540,10 @@ const PARTS = {
   mouth: {
     reg:{
       beak:{clades:['ringmouths'],params:['z','y','R']},
-      blades:{clades:['ringmouths'],params:['z','y','R']}, // v11.NNN: six blades round a small mouth in the snout's own end, their points nearly shut
+      blades:{clades:['ringmouths'],params:['z','y','R']}, // v11.506: six blades round a small mouth in the snout's own end, their points nearly shut
       tentacles:{clades:['slowbloods'],params:['z','r','len','n','w','segs','idle','tell','kk','pulse','edge','sieve']},
       hole:{clades:['slowbloods'],params:['z','r','len','edge','sieve']}, // v11.256: the petals' cap and mouth alone — the petals then appendages (limb), placed one by one or in a ring; sieve (v11.257): the hoop's, held open by its petals
-      wedges:{clades:['slowbloods'],cores:['longback'],params:['z','r','len','n','idle','tell','kk','pulse','edge']}, // v11.NNN (longback.js): the head's own ridges drawn on to a point, shut without a line
+      wedges:{clades:['slowbloods'],cores:['longback'],params:['z','r','len','n','idle','tell','kk','pulse','edge']}, // v11.507 (longback.js): the head's own ridges drawn on to a point, shut without a line
       plates:{clades:['hingeshells'],params:['where','z','y','R','plen','dip','feed','fn','flen','snap']},
       rasp:{clades:['ringmouths'],params:['z','y','R','h']},
       peck:{clades:['hingeshells'],params:['z','y','len','r','dip','pk','wob']},
@@ -2695,7 +2695,7 @@ const PARTS = {
       crawl:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','s1','a0','a1','k0','k1','sw']},
       raise:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','a0','wob','wf','f0','sw']},
       net:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','soft','web','wsp','sieve','s0','s1','a0','wob','wf','f0','jet']},
-      catch:{clades:['ringmouths'],params:['z','R','side','len','hand','w','ks','damp','cosMax','col']}, // v11.NNN: a pair with an elbow and a clasp (arms.js CATCH)
+      catch:{clades:['ringmouths'],params:['z','R','side','len','hand','w','ks','damp','cosMax','col']}, // v11.506: a pair with an elbow and a clasp (arms.js CATCH)
       hang:{clades:['drifters'],params:['n','R','len','w','segs','ks','damp','cosMax','phase','y0','taper','col','soft','a0','pm']},
       lines:{clades:['drifters'],params:['n','R','len','w','segs','ks','damp','cosMax','phase','y0','taper','col','soft','lean','toff']}
     },
@@ -3057,7 +3057,7 @@ const PARTS = {
       const P = ctx.P,
         pal = ctx.pal,
         col = palk(pal, p.col, 'top');
-      if (p.style !== 'thorns') // a row stands on the skin all the way down the back and grows smaller to the tail (v11.NNN: to v11.492 on a straight line from y0, the last of them out of the back or over it); y0 and dy only where there is no skin under it
+      if (p.style !== 'thorns') // a row stands on the skin all the way down the back and grows smaller to the tail (v11.505: to v11.492 on a straight line from y0, the last of them out of the back or over it); y0 and dy only where there is no skin under it
         for (let i = 0; i < p.n; i++) {
           const z = p.z0 - i * p.dz, rb = ctx.F.rAt ? ctx.F.rAt(z) : 0, k = 1 - 0.45 * i / Math.max(1, p.n - 1), h = p.h * k, r2 = rb * rb - p.x * p.x;
           const y = (r2 > 4e-4 ? (ctx.F.cy || 0) + Math.sqrt(r2) * 0.96 : p.y0 - i * p.dy) + Math.cos(p.rx) * h * 0.34;
@@ -3350,7 +3350,7 @@ const PARTS = {
       lathe:{clades:['slowbloods'],cores:['lathe'],params:['prof','z','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
       cyl:{clades:['slowbloods'],cores:['lathe'],params:['z','L','r0','r1','segs','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
       lobes:{clades:['slowbloods'],cores:['lathe'],params:['z','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
-      lashes:{clades:['slowbloods'],cores:['longback'],params:['n','len','w','segs']}, // v11.NNN (longback.js)
+      lashes:{clades:['slowbloods'],cores:['longback'],params:['n','len','w','segs']}, // v11.507 (longback.js)
       stub:{clades:['slowbloods'],params:[]} // no tail at all (v11.70: it listed none, so it read all fifteen — fifteen sliders on a part that builds nothing)
     },
     cost: 3,
@@ -4361,7 +4361,7 @@ function compile(spec, s, pal, opt) {
       beat: spec.core.beat || [1.5, 0.9],
       s: s,
       mat: mat,
-      far: !!(opt && opt.far), // the light form for the far bake (v11.NNN; below, far)
+      far: !!(opt && opt.far), // the light form for the far bake (v11.506; below, far)
       clocks: [],
       clock: (f0, f1) => {
         const c = swimClock(f0, f1);
@@ -4542,7 +4542,7 @@ function compile(spec, s, pal, opt) {
   if (onPlates) pltBody(F.plates, body, onPlates, hitF);
   return {g: g, anim: anim, rigs: rigs, hit: hitF, hitOwn: hitOwn, built: built, F: F, grip: grip, edge: edge, cover: cover, gape: gape * s, pat: pat, frame: bf, body: body, cut: cut, tall: null, far: core.light || spec.parts.some(p => PARTS[p.kind] && PARTS[p.kind].reg[p.style] && PARTS[p.kind].reg[p.style].light) ? () => farForm(spec, s, pal) : null}; // frame, body (v11.53): the secondary motion scales and rolls the frame (fx.js bodyPose)
 }
-// The far bake (creatures_ai.js spawn) of a body whose core has a light form (core.light; v11.NNN): the same animal at rest, built once for it with fewer
+// The far bake (creatures_ai.js spawn) of a body whose core has a light form (core.light; v11.506): the same animal at rest, built once for it with fewer
 // faces — no eyes, no teeth, nothing of a hand's breadth (ctx.far: what each core and part leaves out is its own to say). Every other kind's bake is its near body whole.
 // The sim's own draws (an arm's phase) are not taken for it
 function farForm(spec, s, pal) {const keep = SIMR; SIMR = () => 0.5; try {const b = compile(spec, s, pal, {far: true}); b.anim(0, 0, {}); for (const r of b.rigs) rigRest(r); return b.g;} finally {SIMR = keep;}}
@@ -4683,7 +4683,7 @@ const DERIVE_K = {
   turn: 8, // rad/s at 1 m long (the roster's fit over thirty kinds: 1.04, spread ×1.5 — a facing rate, the loosest of the three)
   turnExp: 0.85, // turn against length: 0.04 rad/s at 600 m needs no ceiling either
   turnMax: 8, // rad/s: a body under a metre turns as fast as it likes
-  dragMin: 0.0002, // m²: no body has less (v11.NNN; 0.02 to then, the drag of a metre-long fish: a 30 cm one was held back like something ten times its size and derived 1–1.7 m/s, three lengths a second. Without it the small fish of v11.NNN do 2.5–2.7, about eight: Bainbridge's trout and dace)
+  dragMin: 0.0002, // m²: no body has less (v11.505; 0.02 to then, the drag of a metre-long fish: a 30 cm one was held back like something ten times its size and derived 1–1.7 m/s, three lengths a second. Without it the small fish of v11.505 do 2.5–2.7, about eight: Bainbridge's trout and dace)
   burst: {undulate: 1.75, flap: 1.6}, // v11.75: the sprint — an anaerobic burst over the top speed, by the propulsor. A tail's is the finback's hand 1.75 (player.js to v11.74); a metachronal row's from the roster's strikers, whose strike speeds run 0.8–2.2 of their derived top (median 1.6: PLANET, hingeshells — burst and coast, the terror is the strike). A jet has none: the squeeze is its burst (jetImp); a walker's Froude speed is its ceiling; a bell and a sail have no muscle for it
   jetImp: 1.235, // v11.75: a jet's squeeze as a velocity kick, a share of the top speed (the soft-arm's hand 10 at 8.1 m/s: player.js JET_W delivers it over the first 0.18 s of each 0.5 s cycle)
   // v11.262, fins as plates (finForces; CREATOR.md Eighteenth round): each term a plate's physics, not a part's by hand
@@ -4874,7 +4874,7 @@ function deriveBody(spec0) {
     liftV: buoy === 'sinks' && FF.lift > 0 ? +Math.sqrt((2 * (mass - vol) * GRAV) / (FF.lift * s2)).toFixed(2) : buoy === 'sinks' ? 999 : 0, // v11.262: m/s at which its flat fins (held at liftA) carry what it weighs in water; 999 a sinker with none, 0 a body that does not sink
     turnYaw: +Math.min(K.turnMax, turn0 * fy).toFixed(2), // v11.262: about the up axis (left and right) and the side axis (up and down), each by its fins; turn is their mean
     turnPitch: +Math.min(K.turnMax, turn0 * fp).toFixed(2),
-    mass: mass < 0.05 ? +mass.toPrecision(3) : +mass.toFixed(2), // v11.NNN: under 50 kg to three figures; to two places a 0.2 kg flicker was 0 t, and weighed what a body with no weight is given (combat.js kgOfKind)
+    mass: mass < 0.05 ? +mass.toPrecision(3) : +mass.toFixed(2), // v11.505: under 50 kg to three figures; to two places a 0.2 kg flicker was 0 t, and weighed what a body with no weight is given (combat.js kgOfKind)
     volume: vol < 0.05 ? +vol.toPrecision(3) : +vol.toFixed(2),
     drag: +drag.toFixed(3),
     thrust: +thrust.toFixed(2),
@@ -4896,7 +4896,7 @@ function deriveBody(spec0) {
     wingM: wingS > 0 ? +((vol - DERIVE_K.sac * F.volume * s3) * dens * 1000).toFixed(2) : 0, // the flyer's mass in kg (`mass` is tonnes to the hundredth, ten kilos): the mantle's cavity, a sea ringmouth's jet, holds air (the lung), a quarter of the body
     cost: cost,
     length: +L.toFixed(2),
-    trunk: +(L - (F.face || 0) * s).toFixed(2), // v11.NNN: the length without a head that stands out ahead of the trunk (the cups'): a squid's arms never counted in its length, and this head lies where they did
+    trunk: +(L - (F.face || 0) * s).toFixed(2), // v11.506: the length without a head that stands out ahead of the trunk (the cups'): a squid's arms never counted in its length, and this head lies where they did
     form: fm ? +fm.form.toFixed(2) : 1, // v11.247: the shape's drag, × the core's cd (1: a swimmer's outline)
     formWhy: fm && fm.form !== 1 ? [fm.lump ? 'lumpy' : '', fm.crook ? 'bent' : '', fm.rear ? 'fat at the back' : ''].filter(x => x).join(', ') : '',
     plausible: plausible
@@ -5202,7 +5202,7 @@ const SPECS = {
     id: 'arrow',
     clade: 'ringmouths',
     size: 0.9,
-    s: 0.86, // 1.8 m over all, the arms folded: a big squid's length and weight (v11.NNN; the person, 1 Jan 2027: "a bit oversized itself for a small prey hunter"; 2.2 at the 1.06 it was drawn at)
+    s: 0.86, // 1.8 m over all, the arms folded: a big squid's length and weight (v11.506; the person, 1 Jan 2027: "a bit oversized itself for a small prey hunter"; 2.2 at the 1.06 it was drawn at)
     coat: 'arrow',
     core: {kind: 'cups', L: 1.15, R: 0.244, beat: [1.8, 0.45]},
     parts: [

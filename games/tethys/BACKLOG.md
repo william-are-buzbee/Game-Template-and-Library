@@ -205,6 +205,14 @@ In the person's order. What each means in full is in their words below the line;
 3. **Built, v11.NNN, one of them. Rust gardens** (ROCKS.md, "Built: the rust gardens"), down the slope from the first chimneys. Each of the other four groups could have one: name it in region.js `OG.at`. They wait with the chimneys, for the person to say go.
 4. **Built, v11.NNN, one of it. Lava under the sea** (ROCKS.md, "Built: lava under the sea"), one place, on m171's west flank. Another is a line in region.js `LU.at`, and the code for a second at once (`LU_S` is one).
 
+## K. Caves, all over the game (the person, 2 January 2027; not begun)
+
+*"we are going to do a cave overhaul at some point that will add caves believably all over the game. So when we do that, we will have a lot of work to do on an underground ecology (that will largely not be explored), starting with the most visible critters like that."*
+
+1. Caves by rule, from what makes them: a tube a lava flow ran out of, a notch the surf cut, limestone the rain dissolved while the sea was lower, the gaps in a fallen reef front. On land and under water.
+2. What lives in them, the most visible first. Most of it will never be seen by most players, so it is made in that order and no further than it shows.
+3. **The hollow**, a lurker that is a false cave in a reef's wall: small animals look for shelter and it offers some. Its tells: nothing lives round its rim, and no light comes through from behind. Not drawn before the caves are: *"for now I'd rather not do a mockup of that halfway there"*.
+
 ## Already in hand (HANDOFF.md)
 
 ~~The flyer's body and animation~~ (FLIGHT.md; v11.378); ~~the storms, waves and whirlpools~~ (the waves and the gale v11.383, the lightning v11.384, the whirlpools and the spout that throws v11.385); ~~the rain, *"a perfect circle in the map"*~~ (v11.382).
