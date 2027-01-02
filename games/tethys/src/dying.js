@@ -37,6 +37,7 @@ function dyeBegin(by,act){const P=player,D=DYE;D.on=false;D.c=null;D.t0=t;D.h0=c
   if(by===P||!by||!by.alive||by.gone||by.pos.distanceTo(P.pos)>BLOOD.near)by=null;if(P.fp)ghostBody(P.g,false);
   const sp=P.clade.spec,c=spawn(ch,lineKind(P.soft?Object.assign({},sp,{coat:softCoat(sp)}):sp),P.pos.clone(),mulberry(7),{ent:-1});if(P.soft){c.b.cover=c.b.cover.map(()=>'skin');c.st.soft=1;}dyePose(P,c);/* killed in the moult, it is as pale and as soft dead as it was, and its valves stay down */c.g.quaternion.copy(P.g.quaternion);c.vel.copy(P.vel);c.sub=P.sub===undefined?1:P.sub;c.bleed=0;setLOD(c,0);c.g.visible=true;c.g.updateMatrix();P.g.visible=false;
   D.on=true;D.c=c;D.by=by;D.whole=!!by&&(act==='swallowed'||cladeOf(by)==='slowbloods'&&swallows(by,P));D.age=0;D.T=DYING.all;D.falling=false;D.ph=0;D.phT=0;D.cn=0;D.half=0;D.gh=D.cut=false;D.fresh=true;D.bl=act||by?DYING.bleed:0;D.shut=D.out=D.work=D.seen=D.hint=false;
+  if(D.whole&&act!=='swallowed')P.cause='swallowed by a '+by.kind; // and the menu says what was seen: it may have been the bite that opened it that killed it
   kill(c,by,D.whole);if(P.fp&&!c.gone){D.gh=true;ghostBody(c.g,true);}P.vel.set(0,0,0);return true;}
 // how long the body is, and where the middle of it is
 function dyeLong(c){const D=DYE,s=c.g.scale.x,H=c.corpse.H,z0=H.z[0]-(H.z[1]-H.z[0])/2,z1=H.z[H.N-1]+(H.z[1]-H.z[0])/2;D.L=(z1-z0)*s;D.half=D.L/2;D.zc=(z0+z1)/2*s;}
