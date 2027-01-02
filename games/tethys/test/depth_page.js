@@ -59,6 +59,10 @@ async function shoot(pw,name,flat,clouds){const P=await open(pw,ROOT,{width:W,he
       const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,grab=()=>{const px=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);
         let bin='';for(let i=0;i<px.length;i+=32768)bin+=String.fromCharCode.apply(null,px.subarray(i,i+32768));return btoa(bin);};
       const r={on:WD.on,samples:WD.samples,frames:WD.frames,why:WD.why,pixels:grab(),w,h,refr:surfaceU.uRefrOn.value,under:surfaceU.uUnder.value,laid:WD_U.uWDk.value.w,split:WD.split,pts:[]};
+      // what the picture was drawn from (v11.509), so that two that should be one and are not say what was not the same: the clock, the lights, the sky's numbers, the surface's, and each thing drawn with its arrays summed
+      {const sum=a=>{let x=2166136261;const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);for(let i=0;i<u.length;i++)x=Math.imul(x^u[i],16777619);return x>>>0;},S=r.st={t,clockH,tide:TIDE,chunks:chunks.size,timeU:timeU.value,hemi:[hemi.intensity,hemi.color.toArray(),hemi.groundColor.toArray()],sun:[sun.intensity,sun.color.toArray(),sun.position.toArray()],cam:camera.matrixWorld.elements.slice()};
+        for(const k in SKY)if(typeof SKY[k]==='number')S['SKY.'+k]=SKY[k];for(const k in surfaceU){const v=surfaceU[k].value;if(typeof v==='number')S['surfaceU.'+k]=v;else if(v&&v.toArray&&!v.elements)S['surfaceU.'+k]=v.toArray();}
+        scene.traverseVisible(o=>{const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;const A=g.attributes,k=[o.type,o.name,o.material.type,A.position.count,o.count].join(' ');let n=0;while(S[k+' #'+n]!==undefined)n++;S[k+' #'+n]=[g.drawRange.count,o.matrixWorld.elements.slice(),Object.keys(A).map(q=>A[q].array?sum(A[q].array):0),o.instanceMatrix?sum(o.instanceMatrix.array):0,o.instanceColor?sum(o.instanceColor.array):0];});}
       if(!WD.on)return r;
       // the sheets' own shot again with their k 0, written into the march's shader, its history let go. The gate is the eye's density as the march had it (uNearK): FOG_CAP[3] is
       // zeroed as it is handed over (atmosphere.js cloudLid), so read after a frame it is 0 in any cloud
@@ -99,6 +103,9 @@ const UNIT=()=>{const n=0.2,f=1600,dLeaf=0.5*f*(1-n/10)/(f-n),tex=(a)=>{const t=
     if(above)ok(a.laid===1&&!s.laid,'the clouds laid by the depth with them on, not with them off ('+a.laid+', '+s.laid+')');
     const pa=Buffer.from(s.pixels,'base64'),pb=Buffer.from(b.pixels,'base64');let n=0,mx=0;for(let i=0;i<Math.min(pa.length,pb.length);i++){const d=Math.abs(pa[i]-pb[i]);if(d){n++;if(d>mx)mx=d;}}
     ok(pa.length===pb.length&&n===0,'the same picture as #nodepth'+(above?', the clouds off':'')+' ('+n+' channels differ, by at most '+mx+')');
+    if(n){const at=new Map();for(let i=0;i<pa.length;i++)if(pa[i]!==pb[i]){const q=i>>2,k=(q%s.w)+','+(s.h-1-Math.floor(q/s.w));at.set(k,(at.get(k)||'')+' '+'rgba'[i&3]+pa[i]+'/'+pb[i]);} // where (v11.509), and by what
+      console.log('       at '+[...at].slice(0,40).map(([k,v])=>k+v).join('; '));const df=[...new Set(Object.keys(s.st).concat(Object.keys(b.st)))].filter(k=>JSON.stringify(s.st[k])!==JSON.stringify(b.st[k]));
+      console.log('       not the same in the two: '+(df.length?df.slice(0,20).map(k=>k+' '+JSON.stringify(s.st[k])+' / '+JSON.stringify(b.st[k])).join('; ').slice(0,4000):'nothing it was drawn from'));}
     if(name==='wood'){const pts=a.pts.filter(p=>p.x!==undefined),far=a.pts.filter(p=>p.x===undefined);
       const low=pts.filter(p=>p.y<p.g-GROUND_SLACK),under=low.filter(p=>p.y<p.g-GROUND_SLACK-p.px),near=pts.filter(p=>p.y<p.g+1.5);
       ok(pts.length>=GX*GY/3,'the world in front of the far plane at '+pts.length+' of '+GX*GY+' points');
