@@ -575,22 +575,23 @@ const HOOK={climb:1,give:120,step:[6,20],
   off:0.3, // m its middle lies off the rock: its belly nearly on it (the legs' `floor`, creatures_spec.js)
   out:0.15,up:0.7, // what it will spring at from there: how far out from the rock, and how far up, as shares of the way to it
   lies:[[1.2,0],[-1.3,0],[0,1.2],[0,-1.2],[0.6,0],[-0.6,0]]}; // m down and across from its middle at which there must be rock, 0.45 m behind it at the most: it is 2.7 m long and 3.2 over its legs, and a plant, a ledge or a pillar smaller than it is will not do
-const PER_F=V3(),PER_E=V3(),PER_Q=V3(),PER_W=V3(),PER_O=V3(),PER_N=V3(),PER_E2=V3();
+const PER_F=V3(),PER_E=V3(),PER_Q=V3(),PER_W=V3(),PER_O=V3(),PER_E2=V3();
 // a face near (x, z) for it to lie on: where its middle goes into p, the way the face looks into n. Only the cell's own solids are asked, and nothing is drawn
-function perchSpot(ch,x,z,p,n){const K=HOOK,f=PER_F,e=PER_E,q=PER_Q,w=PER_W,g=groundAt(x,z);let best=1e9;
+function* perchLook(ch,x,z,p,n){const K=HOOK,f=PER_F,e=PER_E,q=PER_Q,w=PER_W,N=V3(),g=groundAt(x,z);let best=1e9; // in parts, a few ways looked each: among a reef's solids the whole of it is some milliseconds. What it has found is its own (N, p), for a hook of the sim may look between two of them
   const meets=(o,r)=>{const u=groundAt(o.x,o.z)+r;if(o.y<u){n.set(groundAt(o.x-0.4,o.z)-groundAt(o.x+0.4,o.z),0.8,groundAt(o.x,o.z-0.4)-groundAt(o.x,o.z+0.4)).normalize();return true;}w.copy(o);if(!solidPush(w,r,null,ch,true,true))return false;n.copy(w).sub(o);const l=n.length();if(l<1e-4)return false;n.multiplyScalar(1/l);return true;};
   for(const h of K.face){if(g+h>-3)continue;q.set(x,g+h,z);if(meets(q,0.6))continue;
-    for(let a=0;a<12;a++){const cx=Math.cos(a*TAU/12),cz=Math.sin(a*TAU/12);for(let d=K.by;d<K.far&&d<best;d+=K.by){q.set(x+cx*d,g+h,z+cz*d);if(q.x<ch.x0+1||q.x>ch.x0+CELL-1||q.z<ch.z0+1||q.z>ch.z0+CELL-1)break;if(!meets(q,K.by*0.6))continue;
+    for(let a=0;a<12;a++){if(a%3===0)yield;const cx=Math.cos(a*TAU/12),cz=Math.sin(a*TAU/12);for(let d=K.by;d<K.far&&d<best;d+=K.by){q.set(x+cx*d,g+h,z+cz*d);if(q.x<ch.x0+1||q.x>ch.x0+CELL-1||q.z<ch.z0+1||q.z>ch.z0+CELL-1)break;if(!meets(q,K.by*0.6))continue;
       for(let b=0;b<4;b++){q.addScaledVector(n,-0.1);if(meets(q,0.06))break;}PER_O.copy(n);for(let b=0;b<4&&meets(q,0.02);b++)q.addScaledVector(PER_O,0.04);n.copy(PER_O); // on the face, or as good as: down to it, and out of it again
       if(n.y>K.lean||n.y<-0.9)break;f.set(0,-1,0).addScaledVector(n,n.y).normalize();e.crossVectors(n,f);PER_E.copy(e);const nx=n.x,ny=n.y,nz=n.z;let on=0;
       for(let s=0;s<K.lies.length;s++,on++){const l=K.lies[s];PER_O.copy(q).addScaledVector(f,l[0]).addScaledVector(e,l[1]);n.set(nx,ny,nz);PER_O.addScaledVector(n,-0.35);if(!meets(PER_O,0.12))break;n.set(nx,ny,nz);PER_O.addScaledVector(n,1);if(meets(PER_O,0.35))break;n.set(nx,ny,nz);} // the whole of it asked: rock behind it there, and none standing out in front
       n.set(nx,ny,nz);if(on<K.lies.length)break;PER_O.copy(q).addScaledVector(n,K.off+0.6);const shut=meets(PER_O,0.35);n.set(nx,ny,nz);if(shut)break; // room for its back
-      best=d;p.copy(q).addScaledVector(n,K.off);PER_N.copy(n);break;}}
-    if(best<1e9){n.copy(PER_N);return true;}}
+      best=d;p.copy(q).addScaledVector(n,K.off);N.copy(n);break;}}
+    if(best<1e9){n.copy(N);return true;}}
   return false;}
+function perchSpot(ch,x,z,p,n){const g=perchLook(ch,x,z,p,n);for(;;){const r=g.next();if(r.done)return !!r.value;}} // all of it at once
 // a face for a hook near (x, z), and with none there, near a place 14 m off or 28, in its own cell (one place asked about at a time): whether there is one, its place into p and the way it looks into n
 function* perchFind(ch,x,z,p,n){for(let r=0;r<3;r++)for(let k=0;k<(r?6:1);k++){const a=(k+r*0.5)*TAU/6,X=x+Math.cos(a)*14*r,Z=z+Math.sin(a)*14*r;if(X<ch.x0||X>ch.x0+CELL||Z<ch.z0||Z>ch.z0+CELL)continue;
-  if(perchSpot(ch,X,Z,p,n))return true;yield;}return false;}
+  if(yield* perchLook(ch,X,Z,p,n))return true;yield;}return false;}
 function perchOn(c,p,n){c.state='sit';if(c.soft)return;c.pos.copy(p);c.home.copy(p);(c.perch||(c.perch=V3())).copy(n);perchPose(c,1);c.g.position.copy(p);} // put at it, as its cell loads; a soft one is hidden on the floor (hideSpot)
 const perched=c=>c.perch!==null&&c.state==='sit'&&!c.soft; // whether it is on a face now
 function perchPass(c,a){if(c.perch===null)return;a.perch=c.perch;if(c.state==='sit'&&!c.soft&&!a.soft)a.state='sit';} // what it grows or moults into has its post
