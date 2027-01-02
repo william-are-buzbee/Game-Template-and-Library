@@ -26,8 +26,8 @@ const FX_TC=[0,0,0],FX_S={}; // v11.497: three numbers, as terrainColor writes t
 function fxSilt(x,y,z,n,sp){const s=sample(x,z,FX_S);terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC;fxEmit(0,x,Math.max(y,s.h+0.15),z,n,sp===undefined?0.6:sp,[c[0]*1.15+0.05,c[1]*1.15+0.05,c[2]*1.1+0.05]);}
 function fxBubbles(x,y,z,n){fxEmit(1,x,y,z,n,0.08,[0.86,0.93,0.95]);}
 const FX_BODY=[0.5,0.5,0.5];
-function bodyColor(o,out){ // a random vertex colour off the body's first coloured mesh: the prey's own flesh, whatever the coat
-  let m=null;o.g.traverse(q=>{if(!m&&q.isMesh&&q.geometry&&q.geometry.attributes.color)m=q;});if(!m)return out;const a=m.geometry.attributes.color.array,k=Math.floor(Math.random()*(a.length/3))*3;out[0]=a[k];out[1]=a[k+1];out[2]=a[k+2];return out;}
+function bodyColor(o,out){ // the mean of eight vertex colours at random off the body's first coloured mesh: the prey's own flesh, whatever the coat (v11.NNN; one alone to v11.511, and where that was the dark inside of a plate every scrap was black)
+  let m=null;o.g.traverse(q=>{if(!m&&q.isMesh&&q.geometry&&q.geometry.attributes.color)m=q;});if(!m)return out;const a=m.geometry.attributes.color.array;out[0]=out[1]=out[2]=0;for(let i=0;i<8;i++){const k=Math.floor(Math.random()*(a.length/3))*3;out[0]+=a[k]/8;out[1]+=a[k+1]/8;out[2]+=a[k+2]/8;}return out;}
 function fxScraps(o,at,n){if(!o||!o.g)return;const c=bodyColor(o,FX_BODY);fxEmit(2,at.x,at.y,at.z,n,1.4,[c[0]*0.9,c[1]*0.9,c[2]*0.9]);}
 // the emitters that run on their own clock: a body moving on the floor (the player's flop and walk, the crawlers, anything grounded and
 // going), a jet fired within reach of the sand, a trap striking out of it, the seeps' bubbles (chunks.js keeps a cell's seep tops)

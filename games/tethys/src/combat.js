@@ -523,7 +523,7 @@ const BL_N=Q.tier==='low'?240:480,blP=new Float64Array(BL_N*3),blPG=new Float32A
 // v11.NNN (the person watches their own death now, and a few paces off): a cloud and not a slab. To v11.511 a point grew by 0.27 m a second to a metre and a half across, each as dark as it had begun, and a wound's all lay in one
 // place. Now it is a third of a metre at the most, and it is the cloud that grows: each goes its own slow way (blW) and is the thinner the longer it has been out
 const BLPT={size:[0.45,0.8],grow:0.22,most:1.15, // of blM.size (0.3 m): at the start, what a second adds, the most
-  out:0.3,thin:0.55}; // m/s its own way at first, less as it goes; how fast it thins: 1/(1 + this × s)
+  out:0.3,dark:0.6,thin:0.9}; // m/s its own way at first, less as it goes; how dark one is at first, and how fast it thins: 1/(1 + this × s). A cloud is dark where many of them are
 const blW=new Float32Array(BL_N*3);{const r=mulberry(511);for(let i=0;i<BL_N;i++){const y=r()*2-1,a=r()*TAU,h=Math.sqrt(1-y*y),k=0.3+0.7*r();blW[i*3]=Math.cos(a)*h*k;blW[i*3+1]=y*k;blW[i*3+2]=Math.sin(a)*h*k;}}
 const blG=new THREE.BufferGeometry();blG.setAttribute('position',new THREE.BufferAttribute(blPG,3));/* v11.113: blP the simulation in doubles, blPG the GPU's copy against the render origin (atmosphere.js, the snow) */blG.setAttribute('color',new THREE.BufferAttribute(blC,3));blG.setAttribute('aSz',new THREE.BufferAttribute(blS,2));
 const blM=new THREE.PointsMaterial({color:0xcfe6ee,size:0.3,transparent:true,opacity:0.8,depthWrite:false,vertexColors:true});
@@ -547,7 +547,7 @@ function updateBlood(dt){
     live++;const x=blP[i3],y=blP[i3+1],z=blP[i3+2],f=blA[i]/blL[i],o=BLPT.out*f;flowAt(x,y,z,HV);
     blV[i3]=(blV[i3]+(HV.x+CURV.x+blW[i3]*o-blV[i3])*kf)*ks;blV[i3+1]=(blV[i3+1]+(HV.y+CURV.y-0.04+blW[i3+1]*o-blV[i3+1])*kf)*ks;blV[i3+2]=(blV[i3+2]+(HV.z+CURV.z+blW[i3+2]*o-blV[i3+2])*kf)*ks;
     blP[i3]=x+blV[i3]*dt;blP[i3+1]=y+blV[i3+1]*dt;blP[i3+2]=z+blV[i3+2]*dt;
-    blS[i*2]=Math.min(BLPT.most,blS[i*2]+dt*BLPT.grow);blS[i*2+1]=Math.min(1,f*2.5)*0.85/(1+BLPT.thin*(blL[i]-blA[i]));}
+    blS[i*2]=Math.min(BLPT.most,blS[i*2]+dt*BLPT.grow);blS[i*2+1]=Math.min(1,f*2.5)*BLPT.dark/(1+BLPT.thin*(blL[i]-blA[i]));}
   blLive=live;{const ox=ORIGIN.x,oz=ORIGIN.z;for(let i=0;i<BL_N;i++){blPG[i*3]=blP[i*3]-ox;blPG[i*3+1]=blP[i*3+1];blPG[i*3+2]=blP[i*3+2]-oz;}blood.position.set(ox,0,oz);}blG.attributes.position.needsUpdate=true;blG.attributes.aSz.needsUpdate=true;blG.attributes.color.needsUpdate=true;
 }
 // ---------- the player ----------

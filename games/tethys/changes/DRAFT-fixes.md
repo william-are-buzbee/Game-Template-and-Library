@@ -44,10 +44,22 @@ There are about a third fewer of them. That is what the rock has room for, and i
 
 **Where an animal is put** (`placeKind` and what serves it) went out of `chunks.js` into `src/placing.js`, word for word. GitHub flies through the clouds for every change to the file that builds the ground, and where a fish stands has nothing to do with that.
 
-**What it costs.**
-@COST@
+**What it costs.** The creatures' frame at the forest, ms of processor time a frame, 400 frames in Node, the mean of two to five runs each taken in turns:
 
-**Put right on the way.** @WAY@
+| the draw | before | now |
+|---|---|---|
+| 11 | 2.30 | 2.35 |
+| 22 | 2.30 | 2.31 |
+| 33 | 2.27 | 2.34 |
+| 44 | 2.77 | 2.60 |
+
+One version's own runs differ by up to 0.6, so that is no difference. Both had the same animals about, for which the hooks were left out of both: finding a hook its place draws from its cell's numbers, and every animal put there after it is another one. Left in, the bench read ×1.43 at its usual draw, with 19 arrows near where there had been 17 and other animals awake; the hooks' rule alone, put on and taken off, read ×0.82, 1.02 and 0.97 at three other draws. With the hooks out, the two simulations are the same to the bit.
+
+- **Finding a hook its face** takes about 3 ms, spread over the cell's loading in steps of 0.01 ms, 0.1 at one in a hundred.
+- **A death** builds one body: 6 to 22 ms, once, the first time it is that kind.
+- **What a frame asks of the GPU:** @GPU@
+
+**Put right on the way.** The scraps that fly at a bite took the colour of one corner of the body at random, and where that was the dark inside of a plate all of them were black; they take the mean of eight. One that goes down whole is "swallowed by" what ate it in the menu's words, whichever bite it was that killed it.
 
 **Tests changed.** test/hingeshells.js: a hook's climb to another post is asked at a place that has faces as long as it is, which the stage has not; its post is rock; and one that is put in open water goes down and does not hang there. test/player.js: the body seen is as soft as the player was; the page closed on a death. test/stub.js lets a test send the page an event. test/perf.js knows the new files.
 
