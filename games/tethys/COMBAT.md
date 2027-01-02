@@ -609,6 +609,22 @@ joints and the contact have the last word). The same code for the player's body 
 about 25° either side, then a haul backwards, every two seconds. Its rear half lies where it lay. The cycle is the roll's own, so what the saw
 gets through, it gets through when it did. This is §10.4's fourth point changed; and any holder that goes backwards keeps its face to what it holds.
 
+**Two jointed arms** (v11.506, arms.js `CATCH`; the arrow's). An upper arm, a forearm and a clasp of two toothed leaves, one a side. Its links keep their length
+and its elbow folds one way.
+
+- **At rest** they lie folded under the collar, at any speed: there is nothing to stream.
+- **To take** a prey they go out from where its arms would gather, each from its own side with the clasp open, and each has a place of its own on the near skin.
+  The clasp shuts there. Both on it is a hold; one is enough on what the arrow can swallow whole (`LAND`). As long as its arms are being drawn that, or
+  the prey at its very nose, is the only way it takes one (`LAND.nose`): by reach alone the prey died short of the two open clasps.
+  They start as much sooner as the two come together faster (`CATCH.ahead`, 0.25 s of it, 2 m at most). What it can swallow is drawn in at 3 m/s and held
+  at the mouth until it has been held 0.4 s (`LAND.reel`, `LAND.hold`), so that the second clasp has shut on it too, and is eaten there; the player's click does
+  the same, and a second click eats it at once.
+- **Held**, the prey comes to the mouth and the elbows fold out to the sides. One so slim that the place would be at the shoulder, where no elbow folds to, is
+  held further along (`CATCH.least`), each arm its own way.
+- **Losing one** (`AUTOTOMY.pair`). Held and about to be subdued it leaves one arm and never the other, where a ring of eight goes down to two. It hunts with one
+  meanwhile; the other is back in five days, the upper arm first. A save keeps it.
+- **The mouth** is six blades in the snout's end, a ring of 0.045 m where the squid's beak was 0.083. It is driven as a beak is and is as sharp, and its points take out 1.3 of the ring (`EDGE_RHO` `blades`): a bite of 0.058.
+
 **The pass this takes the place of:** §11.2's pass 3 as far as the arms go (each its own point on the held body). The swing limit on the joint is not built.
 
 ## 13. The weapons (31 Dec 2026; built v11.500)

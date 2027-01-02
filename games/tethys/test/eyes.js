@@ -7,7 +7,7 @@
 //   3. none is over 30 cm across, on the largest individual of its kind either;
 //   4. it is in the skin: a lens stands out of it by no more than PROUD of its own radius (a stalk's end is let off), and no plate or body lies over it;
 //   5. every eye off the middle line has its mirror (4, the plate, and 2 not asked of the children: a number moved by a quarter can put a collar under the shell; nor 5 of their stalks, which the seat brings to a lopsided bean one by one);
-//   6. for its length, a hunter in the dim has larger chief eyes than a grazer or a filterer;
+//   6. for its length, a hunter in the dim has larger chief eyes than a grazer or a filterer (the arrow is let off by name, with why, at the check);
 //   7. one maker: nothing but eye() and stalkEye() reads the coat's eye.
 //   node test/eyes.js          ONLY=eel,ridge node test/eyes.js          V=1: every body's eyes
 const fs=require('fs'),path=require('path'),J=require('./joints.js'),X=J.load(),ROOT=process.env.JROOT||path.join(__dirname,'..');
@@ -39,7 +39,10 @@ for(const id of KINDS){const sp=X.validate(X.SPECS[id]).spec,pal=palOf(sp),b=gam
   look(id+', young',game(X.juvDef(id),id),sp,pal,1);const W=X.varKind(id);if(W)for(let s=1;s<W.sets;s++){const vs=X.variantSpec(id,0,s,false);look(id+', set '+s,game(X.variantDef(id,vs),id),X.validate(vs).spec,pal,1);}
   if(sp.clade!=='drifters')for(let q=0;q<2;q++){const v=X.validate(J.child(X,id,q)).spec;look(id+', a child '+(q+1),X.compile(v),v,palOf(v),1);}}
 if(!ONLY){const OLD=JSON.parse(fs.readFileSync(path.join(__dirname,'presets308.json'),'utf8'));for(const [t,S] of [['a new ',X.SPEC_BLANK],['v11.308\'s ',OLD]])for(const k in S){const v=X.validate(JSON.parse(JSON.stringify(S[k]))).spec;look(t+k,X.compile(v),v,palOf(v),1);}
-  const dim=['arrow','lurker','ridge','eel','basker','plumb','ortho','trap','hook'],fed=['grazer','rasp','darter','veil','hoop','tread','comb'],lo=Math.min(...dim.map(k=>chief[k])),hi=Math.max(...fed.map(k=>chief[k]));if(!(lo>hi))bad.push('for its length a hunter in the dim ('+dim.find(k=>chief[k]===lo)+', '+lo.toFixed(3)+') has no larger an eye than '+fed.find(k=>chief[k]===hi)+' ('+hi.toFixed(3)+')');
+  // The one exception, by name: the arrow (v11.506). The person chose its new body as it was drawn ("H2 for sure", 1 January 2027; of its face, "keep the face (slightly recessed inside the shell)"),
+  // and it was drawn with eight eyes of 2.2 parts in its collar's shade, so it goes by what was drawn and not by rule 6, which stands as it was for every other hunter: its eyes may be small, not smaller than that (0.029: the same face was 0.032 on the longer body it was drawn at, for the measure goes by the length's 0.55)
+  const drawn={arrow:0.028};for(const k in drawn)if(!(chief[k]>=drawn[k]))bad.push(k+': its eyes ('+chief[k].toFixed(3)+') are smaller than they were drawn ('+drawn[k]+')');
+  const dim=['lurker','ridge','eel','basker','plumb','ortho','trap','hook'],fed=['grazer','rasp','darter','veil','hoop','tread','comb'],lo=Math.min(...dim.map(k=>chief[k])),hi=Math.max(...fed.map(k=>chief[k]));if(!(lo>hi))bad.push('for its length a hunter in the dim ('+dim.find(k=>chief[k]===lo)+', '+lo.toFixed(3)+') has no larger an eye than '+fed.find(k=>chief[k]===hi)+' ('+hi.toFixed(3)+')');
   for(const f of fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#'))fs.readFileSync(path.join(ROOT,'src',f+'.js'),'utf8').split('\n').forEach((l,i)=>{const c=l.replace(/\/\/.*/,'');if(/pal\.(eye|pupil)\b/.test(c)&&!/^function eye\(/.test(c)&&!/scol = /.test(c))bad.push('src/'+f+'.js:'+(i+1)+' makes an eye of its own');});}
 console.log('eyes: '+bodies+' bodies, '+eyes+' eyes'+(process.env.TIER?' ('+process.env.TIER+')':''));
 if(bad.length){console.log('EYES FAILED '+bad.length+'\n  '+bad.slice(0,60).join('\n  '));process.exit(1);}

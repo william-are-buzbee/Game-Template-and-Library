@@ -13,14 +13,14 @@
 // its clade's id is its founder's (creatures_defs.js founderOf), and a new game offers each clade's founder (FOUNDER_OF: the arrow, the needle, the
 // scuttle — a walker, which starts on the strand: startSpot) and every species seen up close. What the presets' id stood for besides — the kind of body,
 // for combat.js PLAYER_GRIP and the crusher's preyClade — is bodyKind's.
-const CAM_BODY={at:1.04,per:1.79}; // v11.75: the third-person arm, m, from the body's length (derive's, nose to tail with the parts): at + per × L — fitted to the old presets' hands (6.5 at 3.06 m, 7.5 at 3.62); a sickle at 11.4 m is framed from 21
+const CAM_BODY={at:1.04,per:1.79,share:2.47,least:3}; // v11.75: the third-person arm, m, from the body's length (derive's trunk: nose to tail with the parts, less a head ahead of the trunk): at + per × L — fitted to the old presets' hands (6.5 at 3.06 m, 7.5 at 3.62); a sickle at 11.4 m is framed from 21. A body under a metre and a half fills the share of the screen that one of that length does (v11.506: share, arm over trunk, the arrow's to v11.497), but is seen from no nearer than `least`, and under 1.1 m as it was
 // An ability is a part's (v11.75): each of the game's abilities tied to the part that makes it physically possible, in this order — the first that fits
-// is Q, and a body with none of them has none. ink: the mantle (the ink sac is a mantle-cavity organ); stun: a tail that swings (the finback's blow);
+// is Q, and a body with none of them has none. ink: the mantle, or the cups (the ink sac is an organ of the jet's cavity); stun: a tail that swings (the finback's blow);
 // withdraw: a coiled soft body with a shell wide enough to pull into (the shell's aperture at least the body's radius); ram: the ram's blow (combat.js
 // RAM, the world's rule for the striker); shut: the valves clamped (the hingeshells' hinge, PLANET: clamped shut when threatened — the covering reads
 // shell under them, combat.js coverAt, and the body is still; not invulnerable, the edge decides). The three roster players keep exactly the one they had
 const ABILITIES=[
-  {id:'ink',part:'the mantle',fits:sp=>sp.core.kind==='mantle'},
+  {id:'ink',part:'the jet',fits:sp=>sp.core.kind==='mantle'||sp.core.kind==='cups'}, // v11.506: the cups are a pump with a cavity as the mantle is
   {id:'stun',part:'the tail',fits:sp=>sp.parts.some(p=>p.kind==='tail'&&p.style!=='stub')},
   {id:'withdraw',part:'the shell',fits:sp=>sp.core.kind==='coilbody'&&sp.parts.some(p=>p.kind==='shell'&&(p.style==='coil'?p.R1:p.r0)>=(sp.core.R||0))},
   {id:'ram',part:'the ram',fits:sp=>sp.parts.some(p=>p.kind==='weapon'&&p.style==='ram')},
@@ -31,12 +31,13 @@ function legsBackOf(spec){let sp;try{sp=fillSpec(spec);}catch(e){return 0;}let k
 function abilitiesOf(spec){let sp;try{sp=fillSpec(spec);}catch(e){return [];}return ABILITIES.filter(a=>a.fits(sp)).map(a=>a.id);} // every ability the body has, in the table's order (fillSpec: the registry's defaults where the spec is silent)
 function bodyKind(spec){return spec.clade==='ringmouths'?(spec.core&&spec.core.kind==='coilbody'?'coiled':'arms'):'other';} // the kind of body a spec is (v11.309; presetFor's to v11.308): a coiled ringmouth, another ringmouth, anything else — combat.js PLAYER_GRIP, the crusher's preyClade
 function nameOf(id){const r=ROSTER.find(q=>q.id===id);return r&&r.name||id;}
+function camBody(L){return Math.min(CAM_BODY.at+CAM_BODY.per*L,Math.max(CAM_BODY.share*L,CAM_BODY.least));}
 function playerClade(spec,j){ // the player's clade object from a spec: what player.js, combat.js and the rest read as player.clade. j: a hatchling's scale (v11.69: ECO.juv until grown; v11.76 a hingeshell's steps at its moults), the numbers scaled as the world's juveniles' are (creatures_ai.js scaledDef)
   j=j||1;const st=statsOf(spec),fo=founderOf(spec),fd=founderDef(spec),ab=abilitiesOf(spec),sq=Math.sqrt(j);
   const wg=wingsOf(st,j); // v11.371 (flight.js): the wings' numbers, null on a body with none
   return {id:fo||spec.id,kind:bodyKind(spec),name:spec.id&&spec.id!==fo?spec.id:nameOf(fo||spec.id),spec:spec,build:j===1?()=>compile(spec):()=>compile(spec,j*(spec.s||1)),juv:j<1?j:0,
     speed:st.speed*sq,accel:st.accel,turn:st.turn,turnYaw:st.turnYaw,turnPitch:st.turnPitch,liftV:st.liftV*sq,mass:wg?+wg.m.toFixed(2):+(st.mass*1000*j*j*j).toFixed(1),bite:Math.round(st.mass*3+2)*j*j,size:spec.size*j,jet:!!st.jet,legs:!!st.legs,landSpeed:st.legs?st.walk*sq:wg?FLY.walk*sq:undefined,flies:wg, // bite for a spec without the lock: the lab's DEFS rule (specExport, dmg = mass × 3)
-    sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,buoy:wg?'floats':st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+(CAM_BODY.at+CAM_BODY.per*Math.max(st.length*j,wg?0.85*wg.b:0)).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
+    sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,buoy:wg?'floats':st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+camBody(Math.max(st.trunk*j,wg?0.85*wg.b:0)).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
 }
 const CLADES=['ringmouths','slowbloods','hingeshells'].map(k=>playerClade(SPECS[FOUNDER_OF[k]])); // v11.309: each clade's founder as a new game offers it (the arrow, the needle, the scuttle), in that order — the tests' and the benches' choose(0), choose(1), choose(2)
 // The stage (v11.280; TETHYS.md, the person, 4 Dec 2026: "the player should start in the shallows somewhere"): where the bestiary, the lab, the title
@@ -322,7 +323,7 @@ function finishPlayer(dt,near){
   const P=player,C=P.clade;
   if(CRV.mv!=='go')P.g.position.copy(crvPos(P));P.spd=P.vel.length();
   {const ro=P.sub>0.95?1:0;if(P.ro!==ro){P.ro=ro;P.g.traverse(o=>{if(o.isMesh)o.renderOrder=ro;});}} // the body's place in the opaque pass (v11.51, atmosphere.js refrMark): under water it draws after the refraction's copy of the frame, so the surface never samples it and smears its edge into the sky; in the air, or crossing, it is in the copy and seen through the surface refracted like the land
-  P.anim(t,P.spd,{fly:C.flies?P.fl:undefined,jet:(P.sprint&&C.jet)||(!!C.flies&&P.fl.on),withdrawn:P.withdrawn,pulse:P.pulse,strike:P.hold?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0,limb:!!P.wpn&&P.wpn.ph>0}); // strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
+  P.anim(t,P.spd,{fly:C.flies?P.fl:undefined,jet:(P.sprint&&C.jet)||(!!C.flies&&P.fl.on),withdrawn:P.withdrawn,pulse:P.pulse,strike:P.hold?1:0,snap:P.biteCD>0.2?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0,limb:!!P.wpn&&P.wpn.ph>0}); // snap (v11.506): it has just bitten, and arms with an elbow go out with the bite (the catchers); strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
   bodyPose(P,dt,P.byaw); // v11.53 (fx.js): squash and stretch, banking, the bite's snap — after the anim, before the rigs step. v11.77: the bank from the body's own turn, not the heading's
   stepRigs(P,near,dt);
   P.pulse=Math.max(0,P.pulse-dt*2);P.snapT=Math.max(0,(P.snapT||0)-dt);P.nudgeT=Math.max(0,(P.nudgeT||0)-dt);P.fovKickT=Math.max(0,(P.fovKickT||0)-dt); // v11.53 (fx.js): the bite's snap, the camera's nudge toward it, the hurt's fov kick; squash and stretch and banking

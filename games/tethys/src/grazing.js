@@ -16,6 +16,7 @@ const GRAZ={see:90,far:105, // m from the player within which it begins, and pas
   rest:[5,10], // s it goes about between one spell of feeding and the next, and
   spell:[8,14], // the meals in a spell
   rate:9,cap:1.5, // how fast its head goes down and comes up (/s, rad/s for a 2 m body; slower for a longer)
+  near:0.2,late:2, // m from its food within which its mouth shuts on it, and s it is waited for with the mouth open (v11.506: to v11.497 it bit on its beat, and as much as 0.6 m short)
   tug:0.34, // m it jerks back with the leaves in its mouth
   dip:0.75, // rad: as far down as it goes
   out:5}; // m: at low water, a home no deeper under the tide than this has wet sand near enough to walk out to
@@ -40,7 +41,7 @@ class Meal{constructor(c){this.st=0;this.f=-9; // st: 0 none, 1 going to it, 2 a
   this.s=(Math.floor(c.t0*1e5)^0x5bd1e995)>>>0; // its own draws: none are taken from the sim's (srnd), so what is near the player and what is not does not shift the rest
   this.x=0;this.y=0;this.z=0;this.top=0; // the place on the ground, and how high over it the mouth goes
   this.P=null;this.b=null;this.k=0;this.rec=-1; // the plant: its pool, its block, which of the block; its record in CROPS
-  this.ph=0;this.n=0;this.beat=1;this.t=0;this.left=0;this.wait=0;this.d0=0; // through the bite; bites to go; its beat (× the kind's); a clock; meals left in the spell; s till it looks again; the distance it had to go
+  this.ph=0;this.late=0;this.n=0;this.beat=1;this.t=0;this.left=0;this.wait=0;this.d0=0; // through the bite; s it has waited for its mouth to be there; bites to go; its beat (× the kind's); a clock; meals left in the spell; s till it looks again; the distance it had to go
   this.hx=0;this.hz=1;this.done=0; // the way a furrow goes, and how much of it is behind
   this.part=0; // how far its bulk has left off pushing the weeds aside (feedPart)
   this.r=0;this.g=0;this.bl=0;this.sub=0;this.tone=new Float64Array(6); // the ground's colour there; how much of it is rock; as sand and as rock
@@ -104,16 +105,17 @@ function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const 
   G.t+=dt;
   if(G.st===2){const T=K.t*G.beat,p0=G.ph;G.ph+=dt/T;
     if(walk){const s=smooth(0,0.8,G.t)*(0.75+0.25*Math.sin(G.ph*TAU)),sp=K.sp*G.beat*s,ex=p.x+G.hx*6,ez=p.z+G.hz*6;BP.set(ex,p.y,ez);v.x+=(G.hx*sp-v.x)*Math.min(1,2.5*dt);v.z+=(G.hz*sp-v.z)*Math.min(1,2.5*dt);settle();G.face.copy(BP);c.face=G.face;G.done+=sp*dt;
-      mealDip(c,want,sl,dt);c.st.strike=Math.max(c.st.strike,0.35+0.25*Math.sin(G.ph*TAU));if(G.ph>=1)G.ph-=1;c.shakeYaw=K.shake*Math.sin(G.ph*TAU);
+      mealDip(c,want,sl,dt);c.st.strike=Math.max(c.st.strike,0.35+0.25*Math.sin(G.ph*TAU));if(G.ph>=1)G.ph-=1;c.shakeYaw=K.shake*Math.sin(G.ph*TAU)*smooth(0,0.8,G.t); /* v11.506: come into, not begun part of the way over */
       if(K.w>1)mealSweeps(c,G,K,p0,R);else mealWalks(c,G,K,p0,R);
       if(G.done>K.on||Math.abs(groundAt(p.x+G.hx*(R+0.6),p.z+G.hz*(R+0.6))-groundAt(p.x,p.z))>GRAZ.steep*(R+0.6)||(G.t>2&&(frameNo+c.par)%16===0&&mealBlocked(c,G,K))){G.st=3;G.t=0;c.shakeYaw=0;}
       return true;}
     // standing at it: kept at arm's length from the place, its face to it
+    if(p0<0.35&&G.ph>=0.35&&G.late<GRAZ.late){const q=c.g.quaternion,fx=2*(q.x*q.z+q.w*q.y),fz=1-2*(q.x*q.x+q.y*q.y),l=R/(Math.sqrt(fx*fx+fz*fz)||1);if(hyp2(p.x+fx*l-G.x,p.z+fz*l-G.z)>GRAZ.near){G.ph=p0;G.late+=dt;}} // its mouth is not there yet
     const dx=G.x-p.x,dz=G.z-p.z,far=Math.sqrt(dx*dx+dz*dz)||1,tg=K.eats==='crop'?smooth(0.43,0.5,G.ph)*(1-smooth(0.66,0.94,G.ph)):0,e=clamp((far-R-GRAZ.tug*tg)*(tg>0?5:1.4),tg>0?-0.9:-0.24,0.3),kv=Math.min(1,(tg>0?11:4)*dt);v.x+=(dx/far*e-v.x)*kv; /* tg: it has hold of it and pulls back */v.z+=(dz/far*e-v.z)*kv;settle();G.face.set(G.x,G.y,G.z);c.face=G.face;if(far>R+1.6){mealEnd(c);return false;} // pushed off it
     const ph=G.ph,dn=smooth(0,0.3,ph)*(1-smooth(0.5,0.72,ph)),up=smooth(0.5,0.7,ph)*(1-smooth(0.76,0.94,ph));mealDip(c,want+0.05*dn-K.lift*up,sl,dt);
     c.st.strike=Math.max(c.st.strike,ph<0.36?smooth(0.02,0.24,ph):ph<0.46?1-smooth(0.36,0.46,ph):0.08);
     c.shakeYaw=ph>0.42&&ph<0.8?K.shake*Math.sin((ph-0.42)/0.38*TAU*(K.eats==='crop'?1.5:1))*smooth(0.42,0.5,ph)*(1-smooth(0.72,0.8,ph)):0;
-    if(p0<0.42&&ph>=0.42){G.n--;mealBite(c,G,K);}
+    if(p0<0.42&&ph>=0.42){G.late=0;G.n--;mealBite(c,G,K);}
     if(ph>=1){G.ph=0;if(K.eats==='crop'&&!G.P){const q=0.34/far;G.x+=dx*q;G.z+=dz*q;G.y=groundAt(G.x,G.z);} /* no weed here: it scrapes the green off the ground, on and on, a track as wide as its mouth */ else if(K.on>0&&K.sp>0){const q=T*K.sp*(0.6+gzRnd(G)*0.8),a=(gzRnd(G)-0.5)*1.2;G.x+=(dx*Math.cos(a)-dz*Math.sin(a))/far*q;G.z+=(dz*Math.cos(a)+dx*Math.sin(a))/far*q;G.y=groundAt(G.x,G.z);} // it creeps on over the rock
       if(G.n<=0){G.st=3;G.t=0;c.shakeYaw=0;}}
     return true;}

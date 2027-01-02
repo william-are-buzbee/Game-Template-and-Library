@@ -13,7 +13,7 @@ jetter), the **needle** (a slowblood) and the **scuttle** (a hingeshell that wal
 cdnjs (its module build since v11.215, copied onto the global `THREE`), the game itself no module, no framework; the one library is `@wb/core`. Old-school low-poly: boxes, lathes and spheres, flat shading
 (the bodies, the plants, the sea and loose rock; **the ground alone is smooth**, v11.400 and v11.435, at the person's word, ROCKS.md),
 countershaded vertex colours; the fog is the look. Text in the game: minimal, lowercase, letterspaced serif, only when needed. 1 unit = 1 m; the
-player is the size its species is (the arrow 2 m long, the scuttle 1.4 m).
+player is the size its species is (the arrow 1.8 m long, the scuttle 1.4 m).
 
 **The rule (the person, 3 Dec 2026; `TETHYS.md`): Tethys has Earth's physics and differs from Earth only in the givens `TETHYS.md` lists —
 anything not on the list is Earth's.** It sharpens 8 Sep's "the island is fully believable from its logic — no biomes, no magic, even for

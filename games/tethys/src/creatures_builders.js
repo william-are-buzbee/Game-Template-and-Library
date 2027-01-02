@@ -95,6 +95,26 @@ const PLAN242=[{phi:-0.55,len:1.35,w:0.95},{phi:0.55,len:1.35,w:0.95},{phi:-1.3,
   {phi:-2.05,len:0.5,w:1.7,sp:0.7},{phi:2.05,len:0.5,w:1.7,sp:0.7},{phi:-2.9,len:0.5,w:1.4,sp:-0.15},{phi:2.9,len:0.5,w:1.4,sp:-0.15}];
 // the mouth ring and beak at (0,y,z), radius R, facing +z
 function ringMouth(P,pal,y,z,R){P.push(part(G.pit([R*1.1,R*0.35],R*1.05,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
+// The catchers (v11.506; arms.js CATCH): a pair of arms from (±R sin a, R cos a) at z, a round from the top: an upper arm and a forearm each fuller a third of the way down, the upper arm's end a
+// ball the forearm turns in, so the elbow is shut however far it is folded, and a clasp of two leaves with a dark pad on the inner face of each and three teeth down it. Flat on its inner face, five-sided. o: {z, R,
+// a, len (the two links), hand, w, ks, damp, cosMax, far}
+const CATCH_SEC=[[0,1.1],[0.86,0.42],[0.66,-0.79],[-0.66,-0.79],[-0.86,0.42]],CATCH_LEAF=[[-0.05,0.4,0.44,0.02],[0.28,0.5,0.46,0.03],[0.68,0.34,0.3,0.035],[1,0.07,0.05,0]]; // a leaf: [along, half across, thick, off the middle], of its length and its width
+function catchArms(g,pal,col,o){const A=o.len*0.489,B=o.len-A,L=[A,B,o.hand],w0=o.w,w1=o.w*0.875,w2=o.w*0.536,W=o.hand*0.42,far=o.far,segd=[],chains=[];
+  const sec=(z,w)=>CATCH_SEC.map(q=>[q[0]*w/2,q[1]*w/2,z]),pad=i=>i===2?[0.7,0.74,0.78]:1,limb=(S,a)=>part(G.skin(()=>S.map(q=>sec(q[0],q[1])),{a:a,b:true,tone:pad}),0,0,0,col);
+  const leaf=s=>part(G.skin(()=>(far?[CATCH_LEAF[0],CATCH_LEAF[1],CATCH_LEAF[3]]:CATCH_LEAF).map(r=>[[0,r[2]*0.9*W],[r[1]*W,r[2]*0.5*W],[r[1]*W*0.8,r[3]*0.2*W],[-r[1]*W*0.8,r[3]*0.2*W],[-r[1]*W,r[2]*0.5*W]].map(q=>[q[0],q[1]*s,r[0]*o.hand])),{a:true,b:true,tone:i=>i===2?[0.58,0.53,0.545]:1}),0,0,0,col);
+  const teeth=s=>far?[]:[0.36,0.6,0.8].map(u=>{const z=u*o.hand,h=W*0.085;return part(G.skin(()=>[[[-h,0.004*s,z-h],[h,0.004*s,z-h],[0,0.004*s,z+h*1.2]],[0,1,2].map(()=>[0,-W*0.15*s,z-h*1.3])]),0,0,0,pal.claw||CUP.tooth);});
+  for(let i=0;i<2;i++){const c=makeChain(3,1,i?1:-1,0,0,{ks:o.ks,damp:o.damp,cosMax:o.cosMax});c.phi=i?o.a:-o.a;c.ph=0;c.z=o.z;c.ringR=Math.sin(o.a)*o.R;c.y0=Math.cos(o.a)*o.R;c.kind=3;c.i=i;c.elbow=1;c.clasp=true;
+    for(let k=0;k<3;k++){c.rl[k]=L[k];c.rr[k]=[w0,w1,w2][k]*0.5;}
+    segd.push({parts:[limb((far?[]:[[-w0*0.55,w0*0.45]]).concat([[0,w0],[A*0.38,(w0+(w1-w0)*0.38)*1.2],[A,w1*1.04],[A+w1*0.34,w1*0.8],[A+w1*0.52,w1*0.34]]),false)],chain:c,k:0});
+    segd.push({parts:[limb([[-w1*0.04,w1*0.9],[B*0.38,(w1+(w2-w1)*0.38)*1.24],[B,w2]],true)],chain:c,k:1});
+    segd.push({parts:[leaf(1)].concat(teeth(1)),chain:c,k:3},{parts:[leaf(-1)].concat(teeth(-1)),chain:c,k:4});
+    chains.push(c);}
+  const rig=makeRig(segd,o.mat||MAT,chains);rig.hold=1;catchPose(rig,0,0,0);rigRest(rig);g.add(rig.mesh);return rig;} // hold: folded, an arm with an elbow goes with the body when it jumps; it has no way to trail
+// The blades (v11.506): a small ring of six, each a low spike with its back to the lip, round a throat in the snout's own end; their points stand a third of the
+// mouth apart. far: a dark end, no more
+function bladeMouth(P,pal,y,z,R,far){const at=(a,r,d)=>[Math.sin(a)*r,y+Math.cos(a)*r,z+d],n=6;
+  P.push(part(G.skin(()=>[0,1].map(j=>Array.from({length:n},(_,i)=>at((i+0.5)/n*TAU,R*(j?0.35:1),far?j*R*0.2:j?-R*1.2:-R*0.08))),{b:true,flip:!far}),0,0,0,pal.mouth||pal.top));if(far)return;
+  for(let i=0;i<n;i++){const a=i/n*TAU,w=Math.PI/n*0.94;P.push(part(G.skin(()=>{const t=at(a,R*0.3,R*0.83);return [[at(a-w,R*1.02,-R*0.12),at(a,R*1.12,R*0.29),at(a+w,R*1.02,-R*0.12)],[t,t,t]];}),0,0,0,CUP.blade));}}
 // the three-lobed skirt at z (one up, two down and out), lobes of height h and length L on a body of radius R; returns the meshes
 function skirtTrio(g,pal,z,R,h,L,rz){const f=Math.min(R*0.45,(rz||R)*0.8),H=R*0.45+h-f; // rz: the body's radius there — each lobe's foot is in it (v11.478)
   const lobes=[];for(let i=0;i<3;i++){const G3=new THREE.Group();G3.position.set(0,0,z);G3.rotation.z=i*TAU/3;g.add(G3);const m=new THREE.Mesh(merge([part(G.box(R*0.14,H,L),0,f+H/2,0,pal.mantle||pal.top,{c2:pal.belly})]),MAT);G3.add(m);lobes.push(m);}return lobes;}

@@ -37,7 +37,7 @@ function cropK(C){return C/(C+0.5);} // the capacity's share at a lit crop C (mg
 const DEFS={
   darter:{build:()=>compile(SPECS.darter),stock:88,size:0.214,pace:0.65,flee:true,hp:1,edible:true,food:14,role:'boid',lodNear:18},
   glim:{build:()=>compile(SPECS.glim),stock:27,size:0.183,pace:0.6,flee:true,hp:1,edible:true,food:12,role:'boid',lodNear:16},
-  arrow:{build:()=>compile(SPECS.arrow),size:1.0,hp:1,edible:true,food:24,role:'hunter',jetter:true,prey:['darter','flicker','scuttle','sifter'],detect:14,reach:0.9,dmg:0,biteCD:1,home:26,cruise:8,cruiseF:0.5,cool:2}, // jetter (v11.228): mantle-first with the arms trailing in the chase (PLANET, the jet pose) — only the player's line carried it
+  arrow:{build:()=>compile(SPECS.arrow),size:0.9,hp:1,edible:true,food:12,role:'hunter',jetter:true,prey:['darter','flicker','sifter'],young:['scuttle'],detect:12,reach:1.05,dmg:0,biteCD:1,home:26,cruise:8,cruiseF:0.5,cool:2}, // v11.506, 1.8 m over all, of which size (1.0) is the half; detect (14) with it, the food (24) with the weight. young: a grown scuttle is 590 kg, and will still be half as heavy again as it is at its own size (BODIES.md): only the young of them are its prey. reach (0.9): where its catchers' clasps come together, 0.4 m past the snout. jetter (v11.228): mantle-first with the arms trailing in the chase (PLANET, the jet pose) — only the player's line carried it
   soarer:{build:()=>compile(SPECS.soarer),size:0.5,hp:1,edible:true,food:10,role:'hunter',jetter:true,prey:['darter','flicker','sifter','glim'],detect:40,reach:0.7,dmg:0,biteCD:1,home:200,cruise:40,cruiseF:0.5,cool:2,clear:0.22}, // v11.371 (FLIGHT.md): the flyer, the player's only yet: no SPAWN row, so none lives in the world
   grazer:{build:()=>compile(SPECS.grazer),stock:3,size:2.6,venom:{kind:'sting'},pace:0.55,flee:true,hp:70,role:'graze',home:32,floor:true}, // mortal since v11.26: the ridge's and the sickle's meal (it was 1e9 and every hunt ended bored)
   veil:{build:()=>compile(SPECS.veil),size:16,pace:0.19,hp:900,role:'wander',home:200,cruise:70,cruiseF:1},
@@ -343,7 +343,7 @@ const VARY_AUTO={arms:[['len',0.14]],legs:[['ll',0.1]],fins:[['len',0.12],['h',0
   flaps:[['len',0.1],['w',0.1]],weapon:[['len',0.1],['w',0.08]],comb:[['len',0.12]],eyes:[['len',0.15]],spines:[['h',0.2]],barbels:[['len',0.2]],
   chevrons:[['sz',0.1]],ridge:[['len',0.1],['h',0.15]],skirt:[['len',0.1],['h',0.1]],tailplate:[['w',0.1]],head:[['sy',0.08]],plates:[['w',0.08]],
   core:{lathe:[['prof',0.07],['sz',0.06]],trunk:[['w0',0.08],['w1',0.08],['h0',0.06],['h1',0.06],['L',0.05]],shield:[['sx',0.06],['sz',0.06]],
-    coilbody:[['sx',0.05],['sy',0.06],['sz',0.05]],mantle:[['L',0.08],['R',0.06]],bell:[['R',0.08],['H',0.1]],chain:[['L',0.08],['w0',0.1]],
+    coilbody:[['sx',0.05],['sy',0.06],['sz',0.05]],mantle:[['L',0.08],['R',0.06]],cups:[['L',0.08],['R',0.06]],bell:[['R',0.08],['H',0.1]],chain:[['L',0.08],['w0',0.1]],
     sac:[['R',0.06],['sy',0.06]],bean:[['sx',0.06],['sz',0.06]],arches:[['L',0.05],['w0',0.05]]}};
 // the rows (v11.225 the shelled ringmouths, v11.226 every placed species: the person, 24 Nov 2026, "variety for more species first"). grow: the law
 // (the clade's unless set); size: the adult band about the type; old: the age rank past which an animal is old (1.1: never); morphs: [name,
