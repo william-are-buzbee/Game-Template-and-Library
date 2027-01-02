@@ -13,7 +13,7 @@ js+='\nglobal.__hl={HALO,haloSet,P:HALO_P,C:HALO_C,plight,player,FX,chunk:THREE.
 js+='\nglobal.__pk={pick,pickSplit,menuPage,menu,scene,camera,player,mfoundersEl};';
 js+='\nglobal.__cn={CAM_NEAR,camNearSet,camNearFor,camera,player,get k(){return camNearK;}};';
 js+='\nglobal.__ox={oxyTick,oxySlow,oxyTol,OXYD,oxyAt,ability:()=>ability(),chemoHere:(x,z,c)=>{chemoInit();const B=CHEMO_B,i=Math.floor((x-B.x0)/B.G),j=Math.floor((z-B.z0)/B.G);B.lab[j*B.nx+i]=B.ch.length;B.ch.push(c);},chemoClear:()=>{CHEMO_B=null;}};';
-js+='\nglobal.__dy={DYE,DYING,simStep,camFrame,camera,DAY_H,get clockH(){return clockH;},shadow:()=>window.localStorage&&window.localStorage.getItem(\'tethys.last\')};';
+js+='\nglobal.__dy={DYE,DYING,die,spawn,chunkAt,mulberry,V3,removeCreature,simStep,camFrame,camera,DAY_H,get clockH(){return clockH;},shadow:()=>window.localStorage&&window.localStorage.getItem(\'tethys.last\')};';
 js+='\nglobal.__cb={coverAt,thruOf,MOULT,sheds,softPrey,findPrey,spawn,chunkAt,solidPush,V3,creatures,FI,groundAt};';
 js+='\nglobal.__cv={lab,open:()=>playerLay(),close:(d)=>conceiveClose(d),build:()=>labBuild(),load:(sp)=>labLoad(sp),price:(a,b)=>conceivePrice(a,b),budget:(g)=>conceiveBudget(g),BUDGET,paramOf,frame:(sp)=>compileFrame(sp),spark:()=>spark,gone:()=>playerGone(),hunter:(kind,dx)=>{const p=V3(player.pos.x+dx,player.pos.y+1,player.pos.z),c=spawn(chunkAt(p.x,p.z),kind,p,mulberry(11),{ent:-1});c.hunger=1;return c;},noSpark:()=>{spark=null;},bite:()=>{player.biteCD=0;playerBite();},mouth:()=>gripOf(player).at[2]*player.b.g.scale.x,put:(kind,dx,dz)=>{const p=V3(player.pos.x+dx,player.pos.y,player.pos.z+dz);return spawn(chunkAt(p.x,p.z),kind,p,mulberry(12),{ent:-1});},kill:(c,by)=>kill(c,by),eco:(k)=>ecoOf(k),K:()=>eaterK(player),carc:()=>carcasses,tick:(dt)=>hungerTick(player,dt),EAT,STARVE_T,ECO,cost:(s)=>clutchCost(s),fuel:(s)=>clutchHunger(s),hline:()=>hungerLine()};';
 const tmp=path.join(require('os').tmpdir(),'tethys_player.js');
@@ -368,6 +368,12 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   const q=Q.splice(0);for(const f of q)f();check(X.mode==='menu'&&X.rec(r.id).deaths.length===1,'its timers, when they come, do nothing more');Q.length=0;
   r=seen(X.CLADES.find(k=>k.id==='needle'));D.DYE.c&&check(D.DYE.c.b.cover.some(v=>v!=='skin')||P.b.cover.every(v=>v==='skin'),'a hard one is not softened by it');
   run(1);global.document.visibilityState='hidden';global.__fire('doc:visibilitychange');delete global.document.visibilityState;check(X.mode==='menu'&&X.rec(r.id).over===true,'and the same when the page is only put out of sight');
+  { // one that goes down whole is swallowed in the menu's words too, whichever bite it was that killed it
+    X.startNew(X.CLADES.find(k=>k.id==='arrow'));for(let i=0;i<300&&L.held();i++)__step(1);P.pos.y=L.groundAt(P.pos.x,P.pos.z)+4;P.sub=1;
+    const K=D.spawn(D.chunkAt(P.pos.x,P.pos.z),'eel',D.V3(P.pos.x+1.5,P.pos.y,P.pos.z),D.mulberry(4),{ent:-1}),B=D.spawn(D.chunkAt(P.pos.x,P.pos.z),'ortho',D.V3(P.pos.x-3,P.pos.y,P.pos.z),D.mulberry(4),{ent:-1});D.die('opened by a eel',K,'opened');
+    check(D.DYE.on&&D.DYE.whole&&P.cause==='swallowed by a eel','an arrow an eel has opened goes down whole, and the menu says so: '+P.cause);run(8);
+    X.startNew(X.CLADES.find(k=>k.id==='arrow'));for(let i=0;i<300&&L.held();i++)__step(1);P.pos.y=L.groundAt(P.pos.x,P.pos.z)+4;P.sub=1;B.pos.set(P.pos.x-2,P.pos.y,P.pos.z);D.die('opened by a ortho',B,'opened');
+    check(D.DYE.on&&!D.DYE.whole&&P.cause==='opened by a ortho','one an ortho has opened is eaten in pieces, and the words stand: '+P.cause);run(8);if(!K.gone)D.removeCreature(K);if(!B.gone)D.removeCreature(B);}
   Q.length=0;global.setTimeout=now;if(ls===undefined)delete global.localStorage;else global.localStorage=ls;}
 // ---- the oxygen debt (v11.101, DEEP §9): survivable in the minimum, a death only under a chemocline ----
 {const O=global.__ox,P=X.player,soft=X.CLADES.find(c=>c.id==='arrow'),fin=X.CLADES.find(c=>c.id==='needle');

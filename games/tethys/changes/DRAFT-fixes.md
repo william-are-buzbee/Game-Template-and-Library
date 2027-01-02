@@ -61,7 +61,7 @@ One version's own runs differ by up to 0.6, so that is no difference. Both had t
 
 **Put right on the way.** The scraps that fly at a bite took the colour of one corner of the body at random, and where that was the dark inside of a plate all of them were black; they take the mean of eight. One that goes down whole is "swallowed by" what ate it in the menu's words, whichever bite it was that killed it.
 
-**Tests changed.** test/hingeshells.js: a hook's climb to another post is asked at a place that has faces as long as it is, which the stage has not; its post is rock; and one that is put in open water goes down and does not hang there. test/player.js: the body seen is as soft as the player was; the page closed on a death. test/stub.js lets a test send the page an event. test/perf.js knows the new files.
+**Tests changed.** test/hingeshells.js: a hook's climb to another post is asked at a place that has faces as long as it is, which the stage has not; its post is rock; and one that is put in open water goes down and does not hang there. test/player.js: the body seen is as soft as the player was; the page closed on a death; whole from an eel and in pieces from an ortho, and the menu's words for each. test/combat.js: how large a square of blood gets, and how fast it thins. test/stub.js lets a test send the page an event. test/perf.js knows the new files.
 
 **Checked.** @CHECKED@
 
