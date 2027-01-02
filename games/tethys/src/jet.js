@@ -15,7 +15,7 @@
 //   the push      JET.push × the pace a jet held kept before (its swim and 0.4 of the old squeeze, derive's jetImp), m/s for a whole mantle
 // A tap is one whole throw, if the mantle is JET.full or more (else half of one: tapping is no faster than holding), kept JET.ask s if it is not ready for it. What each throws goes back as water (JETW): the drift in it is carried off (physics.js FLOW) and the
 // silt under it. Every jetter in a chase has the same mantle (jetPace), its pace the same over a stroke. Off in the effects list (`new jet`), the jet of v11.507.
-const JET={lo:0.1,sq:0.2,cut:0.5,fill:0.9,rest:1,side:1.25,carve:0.4,rev:1.18,at:[0.4,0.55],full:0.75,ask:0.3,push:1.6,glide:0.8,still:2.2,slow:1.2,top:1.75,share:0.6, // share: how much of the push goes with what slows an animal (blood, arms on it, the debt): as the swim under the old jet did
+const JET={lo:0.1,sq:0.2,cut:0.5,fill:0.9,rest:1,side:1.25,carve:0.4,rev:0.95,at:[0.4,0.55],full:0.75,ask:0.3,push:1.6,glide:0.8,still:2.2,slow:1.2,top:1.75,share:0.6, // share: how much of the push goes with what slows an animal (blood, arms on it, the debt): as the swim under the old jet did
   out:0.6, // the cups are all out at this much of a mantle: the rest of it is in the girth
   lag:0.02, // s from a cup's closing to the next one's, head to tail
   cam:0.055,camBack:3.2, // the camera is left this many metres more behind per m/s a throw gives, and is back at this rate (1/s)
