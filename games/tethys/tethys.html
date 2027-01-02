@@ -290,7 +290,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.511",wh:"cd4638368e1f9ed4"};</script>
+<script>window.TETHYS_BUILD={v:"v11.512",wh:"464fdcfcd61e7788"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -2102,7 +2102,7 @@ function envW(env,h,sl,f){let w=1;
   return w;}
 // The retention field (v11.81, PLANKTON.md §12; the canopy mask `canopyW` to v11.80): eddies in an island's wake — downstream of the current,
 // where the lee retains what drifts into it (PLANET, the colony). What is retained is productive (the island mass effect), so the crop is higher
-// here (plank, below), and the drifting colonies pile up in the convergence: the sailer fleets (chunks.js spawnChunkCreatures) and the buttons'
+// here (plank, below), and the drifting colonies pile up in the convergence: the sailer fleets (placing.js spawnChunkCreatures) and the buttons'
 // `leePer` (flora.js). Each eddy a core (1 inside 0.55 of its radius) with a halo thinning to 0 at its radius, its edge warped by noise; leeW(x,z)
 // is 0..1. What the mask no longer does: tint the water green (WATER_CANOPY), shade the floor, thicken the snow's floc, act as a lid for the light,
 // the shafts and the sound — a patch of green with nothing above it was exactly what the rule of 8 Sep forbids.
@@ -4741,6 +4741,7 @@ function updateDisturbers(dt){
     for(let i=trail.length-1;i>=0;i--){const s=trail[i],tau=t-s.t0;if(tau>1.7){trail.splice(i,1);continue;}if(s===trailLast&&tau<0.05)continue;put(s.x,s.y,s.z,R,s.x,s.y,s.z,impulse(tau));}
     const f=FLOW[flowN++];f.x=P.pos.x;f.y=P.pos.y;f.z=P.pos.z;f.a=fa;f.a4=f.a*4;f.ux=vx;f.uy=vy;f.uz=vz;
   }
+  flowN=jetFlow(dt,flowN); // v11.512: the water a jet has thrown (jet.js), in the places of the sixth and the fifth animal
   // the nearest creatures to the camera (a small insertion sort into NEAR6)
   const N6=updateDisturbers.N6||(updateDisturbers.N6=[]);N6.length=0;
   for(const c of creatures){if(!c.alive||!c.g.visible)continue;const d=c.pos.distanceTo(camera.position);if(d>70)continue;
@@ -4761,6 +4762,59 @@ function flowAt(x,y,z,out){
     vx+=inv*(3*ur*rx-f.ux)+f.ux*dr;vy+=inv*(3*ur*ry-f.uy)+f.uy*dr;vz+=inv*(3*ur*rz-f.uz)+f.uz*dr;}
   out.x=vx;out.y=vy;out.z=vz;
 }
+
+// jet.js — the jet (v11.512; the person, 2 Jan 2027: "Jet propulsion could feel better")
+//
+// To v11.511 a jet was a clock: while the sprint was held a push came every half second, each like the last, spread over 0.18 s on top of a steady swim at the full pace, and the
+// body was drawn by a second clock of its own (player.pulse, falling at 2 a second). So the first squeeze was no stronger than the tenth, the speed hummed between 6.6 and 9.2 m/s
+// under a lid it was always pressed against, there was no glide to speak of, and nothing was seen to leave. Now there is one thing, the mantle, and how full it is (m, 1 to
+// JET.lo) is both: what goes out of it in a step is the push, and the cups stand where it says (creatures_spec.js). A squid that is frightened throws the whole of a full mantle
+// at once and is at its best speed in a sixth of a second; then it glides on that, the key held or not, and held it keeps the pace with strokes of half a mantle, one each two thirds of a second.
+//   the throw     the first of a run is all there is in it, down to JET.lo; the ones after it JET.cut of a mantle each. It goes out evenly over JET.sq, from the first step at its full force and never at more: nothing the body carries is flung by it
+//   the fill      JET.fill a second. The first throw waits for JET.at[0] of a mantle, so that the key is never late; the rest for JET.at[1]
+//   the glide     between throws the body only slows, by JET.glide a second of what it goes at; across its length the water holds it, JET.side × as hard as it did, so it turns as it did, and JET.carve of what it goes sideways at is
+//                 turned along it by its fins: it comes out of a turn with most of its speed
+//                 With the key let go it glides on, down to what its fins would keep or, with nothing asked of it, by JET.still a second down to JET.slow; s ends it (jetGlides). To v11.511 a tap was
+//                 over in a tenth of a second: 3.2 m/s and 1.9 m of way for an arrow at rest, where it is 9.5 and 5.6
+//   the lid       JET.top of its pace, which a throw reaches from a swim
+//   the push      JET.push × the pace a jet held kept before (its swim and 0.4 of the old squeeze, derive's jetImp), m/s for a whole mantle
+// A tap is one whole throw, if the mantle is JET.full or more (else half of one: tapping is no faster than holding), kept JET.ask s if it is not ready for it. What each throws goes back as water (JETW): the drift in it is carried off (physics.js FLOW) and the
+// silt under it. Every jetter in a chase has the same mantle (jetPace), its pace the same over a stroke. Off in the effects list (`new jet`), the jet of v11.511.
+const JET={lo:0.1,sq:0.2,cut:0.5,fill:0.9,rest:1,side:1.25,carve:0.4,rev:0.95,at:[0.4,0.55],full:0.75,ask:0.3,push:1.6,glide:0.8,still:2.2,slow:1.2,top:1.75,share:0.6, // share: how much of the push goes with what slows an animal (blood, arms on it, the debt): as the swim under the old jet did
+  out:0.6, // the cups are all out at this much of a mantle: the rest of it is in the girth
+  lag:0.02, // s from a cup's closing to the next one's, head to tail
+  cam:0.055,camBack:3.2, // the camera is left this many metres more behind per m/s a throw gives, and is back at this rate (1/s)
+  ai:1.1,aiTop:1.3, // a creature's: its pace's share a whole mantle gives, and the most a throw takes it to
+  water:{n:4,u:0.75,v:2.2,a:0.42,grow:1.1,drag:2.4,life:0.9}}; // the thrown water: how many are kept; its speed as a share of the push and at least; its width for a body of 1 m and how it widens (m/s); how it slows and how long it lasts
+class Mantle{constructor(){this.m=1;this.from=1;this.to=0;this.on=false;this.sq=false;this.gl=false;this.n=0;this.T=0;this.ask=0;this.lag=0;this.g=1;this.back=0;this.i=0;this.h=new Float32Array(16).fill(1);}} // on: wanted at the last step; n: the throws of this run; T: s in this throw; gl: gliding on one; g: a creature's pace now as a share of its mean; back: how far the camera is behind for it (m); h: m at the last steps, for the cups
+function mantleReset(M){M.m=1;M.on=M.sq=M.gl=false;M.n=0;M.T=M.ask=M.back=0;M.g=1;M.i=0;M.h.fill(1);}
+// a step of it; what of a mantle went out in the step
+function mantleStep(M,want,dt){const K=JET;let d=0;if(want&&!M.on){M.ask=K.ask;if(M.m>=K.full)M.n=0;}else M.ask=Math.max(0,M.ask-dt);M.on=want;const go=want||M.ask>0;
+  if(!M.sq&&go&&M.m>=K.at[M.n>0?1:0]){M.sq=true;M.from=M.m;M.to=M.n>0?Math.max(K.lo,M.m-K.cut):K.lo;M.T=0;M.ask=0;M.n++;}
+  if(M.sq){M.T+=dt;const m=M.from+(M.to-M.from)*Math.min(1,M.T/K.sq);d=M.m-m;M.m=m;if(M.T>=K.sq-1e-6)M.sq=false;}
+  else if(M.m<1)M.m=Math.min(1,M.m+(go?K.fill:K.rest)*dt);
+  M.i=(M.i+1)&15;M.h[M.i]=M.m;return d;}
+function mantleAt(M,s){return M.h[(M.i-Math.min(15,Math.round(s/SIM_STEP)))&15];} // how full it was s ago
+// a creature's pace in a chase: over a stroke its mean is 1, so it goes as far as it did
+function jetPace(c,dt){const M=c.jt;if(M===null||!FX.jet)return 1;const g0=M.g,d=mantleStep(M,true,dt);M.g=Math.min(Math.max(g0,JET.aiTop),g0*Math.exp(-JET.glide*dt)+d*JET.ai);c.vel.multiplyScalar(M.g/g0);
+  if(M.T===dt&&M.sq&&c.d6<40&&c.g.visible)jetWater(c,c.def.size,c.vel.length()*0.5);return M.g;}
+function jetRest(c,dt){const M=c.jt;if(M.m<1||M.on||M.ask>0){mantleStep(M,false,dt);M.ask=0;}M.g+=(1-M.g)*Math.min(1,3*dt);} // out of the chase it fills and is still
+// ---------- what it throws ----------
+// A slug of water behind the body, going back: it slows, widens and is gone in a second. The snow, the blood and the silt in it go with it (physics.js updateDisturbers puts the last two in FLOW, whose
+// places it shares: no more bodies for the drift to ask about than before)
+const JETW=[];for(let i=0;i<JET.water.n;i++)JETW.push({x:0,y:0,z:0,vx:0,vy:0,vz:0,a:0,age:9});let jetWi=0;
+function jetWater(o,size,u){const K=JET.water,q=o.g.quaternion,fx=2*(q.x*q.z+q.w*q.y),fy=2*(q.y*q.z-q.w*q.x),fz=1-2*(q.x*q.x+q.y*q.y),w=JETW[jetWi];jetWi=(jetWi+1)%JETW.length;const b=size*0.9,v=Math.max(K.v,u*K.u);
+  w.x=o.pos.x-fx*b;w.y=o.pos.y-fy*b;w.z=o.pos.z-fz*b;w.vx=-fx*v+o.vel.x*0.1;w.vy=-fy*v+o.vel.y*0.1;w.vz=-fz*v+o.vel.z*0.1;w.a=K.a*size;w.age=0;}
+function jetFlow(dt,n){const K=JET.water;for(let k=0;k<JETW.length;k++){const w=JETW[(jetWi+JETW.length-1-k)%JETW.length];if(w.age>K.life)continue;w.age+=dt;const e=Math.exp(-K.drag*dt);w.vx*=e;w.vy*=e;w.vz*=e;w.x+=w.vx*dt;w.y+=w.vy*dt;w.z+=w.vz*dt;w.a+=K.grow*dt*0.5;
+    if(k<2&&n<FLOW.length){const f=FLOW[n++],q=1-smooth(0.5,1,w.age/K.life);f.x=w.x;f.y=w.y;f.z=w.z;f.a=w.a;f.a4=w.a*4;f.ux=w.vx*q;f.uy=w.vy*q;f.uz=w.vz*q;}}return n;}
+// ---------- the player's ----------
+// bf its axis, th what the keys ask along it, k what slows it: the throw and the glide, in place of the swim (player.js updatePlayer). dir back with s, at the funnel's share
+// after a throw it glides, the key held or not, till it is down to what its fins would keep (or, with nothing asked of it, to JET.slow); a brake ends it
+function jetGlides(P,bf,pace,moving,brake){const M=P.jt,v=P.vel;if(!M.gl)return false;if(!M.sq&&(brake||v.x*bf.x+v.y*bf.y+v.z*bf.z<(moving?pace:JET.slow)))M.gl=false;return M.gl;}
+function jetSwim(P,C,bf,th,k,rev,buoy,sub,dt){const M=P.jt,v=P.vel,d=mantleStep(M,!!P.sprint,dt),dir=th<0?-rev*JET.rev:1,u=v.x*bf.x+v.y*bf.y+v.z*bf.z,px=v.x-bf.x*u,py=v.y-bf.y*u,pz=v.z-bf.z*u,ka=Math.exp(-C.accel*JET.side*sub*dt);
+  const p=C.jetJ*d*sub*(1-JET.share+JET.share*k)*dir,u1=u*Math.exp(-(th!==0?JET.glide:JET.still)*sub*dt)+p+(u>0?JET.carve*(1-ka)*Math.sqrt(px*px+py*py+pz*pz):0);
+  v.x=px*ka+bf.x*u1;v.y=py*ka+bf.y*u1+buoy*C.accel*dt;v.z=pz*ka+bf.z*u1;M.back=M.back*Math.exp(-JET.camBack*dt)+Math.abs(p)*JET.cam;
+  if(M.sq&&M.T===dt){P.jetT=0.5;M.gl=dir>0;jetWater(P,C.size,C.jetJ*(M.m-M.to+d));}else P.jetT=Math.max(0.1,P.jetT-dt);} // jetT: the squeeze's sound and its silt read it (audio.js, fx.js)
 
 // arms.js — where an arm wants to be (v11.486; COMBAT.md §12). physics.js simulates the chains; this says what pose they are drawn to when the body has something to
 // do with them: a prey to take, or water to go through fast. Nothing of it runs for a body that has neither, whose chains keep the pose its own anim gives them.
@@ -8262,8 +8316,8 @@ const CORES = {
           ridge: {w: R * 0.2, h: R * 0.26, len: L * 0.72, y: R * 0.86, z: -L * 0.44}
         },
         anim: (t, spd, st, B) => {
-          const pu = 1 + 0.05 * Math.sin(t * 3) + (st.pulse || 0) * 0.15;
-          B.body.scale.set(pu, pu, 1 - (st.pulse || 0) * 0.1);
+          const M = st.mant, e = M ? 1 - mantleAt(M, JET.lag) : 0, pu = (1 + 0.05 * Math.sin(t * 3) * (1 - e) + (st.pulse || 0) * 0.15) * (1 - 0.24 * e); // v11.512: as thick as it is full (jet.js)
+          B.body.scale.set(pu, pu, (1 - (st.pulse || 0) * 0.1) * (1 + 0.06 * e));
         },
         hit: [{a: [0, 0, -L + 0.1], b: [0, 0, 0.6], r: R * 0.95}],
         volume: mvol + (4 / 3) * Math.PI * Math.pow(R * 1.06, 3) * 0.92 * 0.72,
@@ -8335,7 +8389,7 @@ const CORES = {
         }
       }
       let ck = null;
-      const go = easer(2.5), puff = easer(5), beat = ctx.beat || (ctx.spec && ctx.spec.core.beat) || [1.8, 0.45];
+      const go = easer(2.5), puff = easer(5), hush = easer(9), beat = ctx.beat || (ctx.spec && ctx.spec.core.beat) || [1.8, 0.45];
       return {
         L: L,
         nose: nose,
@@ -8364,7 +8418,12 @@ const CORES = {
           const u = (ck(t, spd) / TAU) % 1, w = u < 0.2 ? 1 - smooth(0, 0.2, u) : smooth(0.2, 1, u), g = go(t, st.jet ? 1 : smooth(0.3, 2, spd)), pu = st.pulse || 0;
           let f = lerp(0.12 + 0.3 * w, CUP_IN + (1 - CUP_IN) * w, g);
           f = lerp(f, lerp(1, CUP_IN, Math.min(1, pu * 1.15)), puff(t, pu > 0.03 ? 1 : 0));
-          for (const q of cups) q.o.position.z = -q.d * f;
+          const M = st.mant;
+          if (M && (M.on || M.sq || M.m < 0.995)) { // v11.512: on the jet the cups stand by what is in them (jet.js), each a moment after the one before it; the beat has them again as they fill past it
+            f = lerp(f, 1, hush(t, M.on || M.sq ? 1 : 0));
+            let z = 0, d0 = 0;
+            for (let i = 0; i < cups.length; i++) {const q = cups[i], full = (mantleAt(M, i * JET.lag) - JET.lo) / (JET.out - JET.lo); z += (q.d - d0) * Math.min(f, lerp(CUP_IN, 1, clamp(full, 0, 1))); d0 = q.d; q.o.position.z = -z;}
+          } else {hush(t, 0); for (const q of cups) q.o.position.z = -q.d * f;}
         },
         hit: [{a: [0, 0, -L * 0.85], b: [0, 0, nose - R * 0.9], r: R * 0.9}],
         volume: vol * CUP.fill,
@@ -17967,7 +18026,7 @@ function stOf(e){return e.st!==undefined?e.st:DEFS[e.kind].station;}
 // Habitat's second scale, where in its cell an animal stands (the first is SPAWN's envelope, the cells; the third the clock). A kind names its
 // stations (DEFS.station); each is a score 0..1 at a point from the ground round it, and the kind's is their product. The ledger weighs a cell's
 // capacity by it point by point (ecology.js ecoCap, ecoPatchCap: a cell with no wall holds no plumb) and placeKind stands the animal at the best
-// of the cell's points (chunks.js stationPoint). wall: the ground rises steeply beside the point — the rise to its highest neighbour over their
+// of the cell's points (placing.js stationPoint). wall: the ground rises steeply beside the point — the rise to its highest neighbour over their
 // distance, a smooth step from lo to hi (over 36 m: an 11 m face starts it, a 27 m one is full) — and the face reaches up past the deepest the body may be (deepY) by `reach` m, so it hangs beside rock and
 // not over a step far below it. lee: still water, 1 at flow lo to 0 at hi (a body hung vertical is a mast in a current). canopy (v11.227): in
 // the weed forest, by the stalks' own envelope. Seven are proposed (wall, lee, lip, edge, canopy, open, crevice); these three are built.
@@ -18556,9 +18615,9 @@ function hideSpot(ch,p,rng,d){const r=d.size*0.5,cl=(d.clear!==undefined?d.clear
 function softPrey(c,o){return kgOf(c)>=MOULT.prey*kgOf(o);} // whether c, a hunter, takes o, a soft body (findPrey)
 // the soft state's clock: hardened out of sight (a new adult in its place); true when c is gone
 function updateSoft(c,dt,dp){c.softT-=dt;if(c.softT>0)return false;if(dp>90||!c.g.visible){harden(c);return true;}c.softT=20;return false;}
-function harden(c){const a=spawn(c.chunk,c.kind,c.pos,SIMR,{ent:c.ent,soft:false,seed:c.seed});a.home.copy(c.home);removeCreature(c);return a;}
+function harden(c){const a=spawn(c.chunk,c.kind,c.pos,SIMR,{ent:c.ent,soft:false,seed:c.seed});a.home.copy(c.home);perchPass(c,a);removeCreature(c);return a;}
 // the moult itself, out of sight: the soft twin where the animal was, its cast carapace on the floor beside it
-function moult(c){const s=spawn(c.chunk,c.kind,c.pos,SIMR,{ent:c.ent,soft:true,seed:c.seed});s.home.copy(c.home);dropShed(c.chunk,c.kind,c.pos,c.g.quaternion,c.b.g.scale.x);removeCreature(c);return s;}
+function moult(c){const s=spawn(c.chunk,c.kind,c.pos,SIMR,{ent:c.ent,soft:true,seed:c.seed});s.home.copy(c.home);perchPass(c,s);dropShed(c.chunk,c.kind,c.pos,c.g.quaternion,c.b.g.scale.x);removeCreature(c);return s;}
 const sheds=[]; // the cast carapaces dropped in play (a mesh each, MOULT.shedT days); the old ones are flora (shedFlora)
 function dropShed(ch,kind,pos,q,s){const geo=shedGeo(kind);if(!geo)return null;const m=new THREE.Mesh(geo,MAT);m.position.set(pos.x,groundAt(pos.x,pos.z),pos.z);T4.set(0,0,1).applyQuaternion(q);m.rotation.y=Math.atan2(T4.x,T4.z);m.scale.setScalar(s*MOULT.keep);scene.add(m);
   const sh={mesh:m,chunk:ch,t:MOULT.shedT*DAY_S*(0.7+0.6*SIMR())};sheds.push(sh);ch.sheds.push(sh);return sh;}
@@ -18581,7 +18640,7 @@ function shedFlora(){const byKind={};SPAWN.forEach(e=>{if(e.land||!moults(e.kind
     const f={id:'shed_'+kind,shed:kind,geo:geo,mat:MAT,tints:[[1,1,1],[0.94,0.92,0.88],[0.9,0.9,0.86]],s:[MOULT.keep*0.9,MOULT.keep*1.05],sink:0.08,tilt:true,per:Math.max(1,Math.round(dens)),rare:Math.min(1,dens),envs:K.envs,top:d.size*0.6,maxSlope:1.0};
     FLORA.push(f);FLORA_BY_ID[f.id]=f;}}
 shedFlora();
-/** @typedef {{kind:any,def:any,g:any,anim:any,pos:any,vel:any,home:any,hp:any,state:any,t0:any,lastSpd:any,lastYaw:any,roll:any,rollV:any,sq:any,stunSide:any,target:any,biteT:any,wanderT:any,wander:any,alive:any,gone:any,stun:any,bored:any,cool:any,scanT:any,alarm:any,fleeT:any,lungeT:any,ramT:any,school:any,off:any,offT:any,chunk:any,lod:any,parts:any,lodMeshes:any,sub:any,wet:any,grounded:any,flopT:any,b:any,mass:any,mass0:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,holding:any,armT:any,touchF:any,armG:any,armS:any,armF:any,hold:any,held:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,armsLost:any,regrow:any,sickT:any,poison:any,poisT:any,commitT:any,coastT:any,missN:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,d6:any,par:any,st:any,tellT:any,strikeT:any,recoverT:any,burstT:any,face:any,bit:any,accT:any,threat:any,ent:any,hunger:any,starveT:any,hunt:any,feedT:any,feedAt:any,dead:any,flesh:any,deadT:any,scav:any,scavT:any,glow:any,lumL:any,lumF:any,lumD:any,lumH:any,juv:any,k:any,cls:any,soft:any,softT:any,moultT:any,shM:any,cast:any,lodNear:any,lodFar:any,nearR:any,stepR:any,carried:any,cur:any,curT:any,turnedF:any,turnV:any,accV:any,shapeF:any,rigV:any,rigO:any,hitN:any,hitB:any,hitL:any,chaseT:any,lungeP:any,strikeP:any,gapMin:any,pivotT:any,sw:any,swT:any,filtT:any,q:any,pig:any,hand:any,fall:any,brood:any,fxStruck:any,fxAcc:any,stam:any,shook:any,shakeYaw:any,shakeP:any,pointD:any,lenM:any,lastHurt:any,eaten:any,liveMass:any,fullMass:any,wallD:any,seed:any,vk:any,awake:any,sink:any,inspT:any,deter:any,dread:any,crypt:any,cov:any,covT:any,goal:any,waitT:any,inkT:any,post:any,roamD:any,pel:any,bodyT:any,therm:any,thmT:any,den:any,seq:any,cgI:any,low:any,lay:any,layX:any,layZ:any,corpse:any,chew:any,chewF:any,chewP:any,eatB:any,eatF:any,band:any,ph:any,phT:any,az:any,el:any,rad:any,shy:any,wpn:any,clasp:any,gz:any,dip:any,door:any,dside:any,coil:any,long:any,perch:any}} Creature — every key a creature carries, closed: Cr's constructor below (spawn's literal to v11.257) in the same order (CLAUDE.md, "one shape"); a key added to the literal goes here too, and the type checker flags one misspelt or set that is not here (v11.193, test/types.js) */
+/** @typedef {{kind:any,def:any,g:any,anim:any,pos:any,vel:any,home:any,hp:any,state:any,t0:any,lastSpd:any,lastYaw:any,roll:any,rollV:any,sq:any,stunSide:any,target:any,biteT:any,wanderT:any,wander:any,alive:any,gone:any,stun:any,bored:any,cool:any,scanT:any,alarm:any,fleeT:any,lungeT:any,ramT:any,school:any,off:any,offT:any,chunk:any,lod:any,parts:any,lodMeshes:any,sub:any,wet:any,grounded:any,flopT:any,b:any,mass:any,mass0:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,holding:any,armT:any,touchF:any,armG:any,armS:any,armF:any,hold:any,held:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,armsLost:any,regrow:any,sickT:any,poison:any,poisT:any,commitT:any,coastT:any,missN:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,d6:any,par:any,st:any,tellT:any,strikeT:any,recoverT:any,burstT:any,face:any,bit:any,accT:any,threat:any,ent:any,hunger:any,starveT:any,hunt:any,feedT:any,feedAt:any,dead:any,flesh:any,deadT:any,scav:any,scavT:any,glow:any,lumL:any,lumF:any,lumD:any,lumH:any,juv:any,k:any,cls:any,soft:any,softT:any,moultT:any,shM:any,cast:any,lodNear:any,lodFar:any,nearR:any,stepR:any,carried:any,cur:any,curT:any,turnedF:any,turnV:any,accV:any,shapeF:any,rigV:any,rigO:any,hitN:any,hitB:any,hitL:any,chaseT:any,lungeP:any,strikeP:any,gapMin:any,pivotT:any,sw:any,swT:any,filtT:any,q:any,pig:any,hand:any,fall:any,brood:any,fxStruck:any,fxAcc:any,stam:any,shook:any,shakeYaw:any,shakeP:any,pointD:any,lenM:any,lastHurt:any,eaten:any,liveMass:any,fullMass:any,wallD:any,seed:any,vk:any,awake:any,sink:any,inspT:any,deter:any,dread:any,crypt:any,cov:any,covT:any,goal:any,waitT:any,inkT:any,post:any,roamD:any,pel:any,bodyT:any,therm:any,thmT:any,den:any,seq:any,cgI:any,low:any,lay:any,layX:any,layZ:any,corpse:any,chew:any,chewF:any,chewP:any,eatB:any,eatF:any,band:any,ph:any,phT:any,az:any,el:any,rad:any,shy:any,wpn:any,clasp:any,gz:any,dip:any,door:any,dside:any,coil:any,long:any,perch:any,jt:any}} Creature — every key a creature carries, closed: Cr's constructor below (spawn's literal to v11.257) in the same order (CLAUDE.md, "one shape"); a key added to the literal goes here too, and the type checker flags one misspelt or set that is not here (v11.193, test/types.js) */
 // A creature is made by a constructor, not a literal (v11.259; CLAUDE.md "the shape rule"). Its 172 keys are past V8's 128 for a literal's shared map
 // (the native context's map cache): such a literal is made a dictionary and then a fast object with a map of its own, and until spawn has its feedback
 // vector (its first ten calls or so) no literal site holds a boilerplate to share — so the first school spawned at a load kept a map each, and the census
@@ -18591,7 +18650,7 @@ shedFlora();
 class Cr{constructor(ch,kind,pos,rng,D,d,b,EK,ent,juv,vary,k,cls,soft,seed,vx,crypt){
   this.kind=kind;this.def=d;this.g=b.g;this.anim=b.anim;this.pos=pos.clone();this.vel=V3(0,0,0);this.home=pos.clone();this.hp=d.hp;this.state='wander';this.t0=rng()*100;this.lastSpd=0;this.lastYaw=0;this.roll=0;this.rollV=0;this.sq=0;this.stunSide=rng()<0.5?-1:1;this.target=null;this.biteT=0;this.wanderT=0;this.wander=pos.clone();this.alive=true;this.gone=false;this.stun=0;this.bored=0;this.cool=rng()*3;this.scanT=rng()*0.5;this.alarm=0;this.fleeT=0;this.lungeT=0;this.ramT=0;this.school=null;this.off=null;this.offT=0;this.chunk=ch;this.lod=-1;this.parts=null;this.lodMeshes=null;this.sub=1;this.wet=true;this.grounded=false;this.flopT=0;
     this.b=b;this.mass=0;this.mass0=0;this.bound=0;this.reach=0;this.shapesW=null;this.chainW=null;this.grab=null;this.holding=0;this.armT=0;this.touchF=-1;this.armG=0;this.armS=0;this.armF=false;this.hold=null;this.held=0;this.bleed=0;this.blood=0;this.wounds=null;this.paraT=0;this.stungT=0;this.armsLost=0;this.regrow=null;this.sickT=0;this.poison=0;this.poisT=rng()*2;this.commitT=0;this.coastT=0;this.missN=0;this.speedK=1;this.turnK=1;this.live=null;this.lost=null;this.cWith=null;this.d6=0;this.par=creatures.length&7; // hold: the hold it has on something, held: how many have hold of it, bleed: the rate its wounds drain at, blood: the share of its blood lost (combat.js, v11.91); mass: kg (combat.js kgOfBody; 1e6 while it sits), mass0 its own
-    this.st={tell:0,strike:0,jet:false,soft:undefined,lx:undefined,lz:undefined,turn:undefined,acc:undefined,limb:false,w0:0,w1:0,sv:0,low:0,dist:0,fed:0};this.tellT=0; /* st: every key it takes later declared, unset (v11.149: one shape, as the creature's) */this.strikeT=0;this.recoverT=0;this.burstT=rng()*2;this.face=null;this.bit=false;this.accT=0;this.threat=null;
+    this.st={tell:0,strike:0,jet:false,soft:undefined,lx:undefined,lz:undefined,turn:undefined,acc:undefined,limb:false,w0:0,w1:0,sv:0,low:0,dist:0,fed:0,mant:null};this.tellT=0; /* st: every key it takes later declared, unset (v11.149: one shape, as the creature's) */this.strikeT=0;this.recoverT=0;this.burstT=rng()*2;this.face=null;this.bit=false;this.accT=0;this.threat=null;
     this.ent=ent;this.hunger=EK.hunter?rng():0;this.starveT=0;this.hunt=0;this.feedT=0;this.feedAt=null;this.dead=false;this.flesh=0;this.deadT=0;this.scav=null;this.scavT=rng()*0.5;this.glow=0;this.lumL=0;this.lumF=0;this.lumD=0;this.lumH=0;this.juv=juv?EK.grow*DAY_S*(0.8+0.4*rng()):0; // ent: the ledger entry; hunger 0 fed..1 starving (ecology.js); juv: seconds until it grows up // st: what the anim reads (creatures_builders.js); the tell and the strike as clocks
     this.k=k;this.cls=cls;this.soft=soft;this.softT=soft?MOULT.soft*Math.pow(EK.mass,0.25)*DAY_S*(0.7+0.6*rng()):0;this.moultT=vary&&!soft&&!juv&&moults(kind)&&D.role!=='boid'?MOULT.every*Math.pow(EK.mass,0.25)*DAY_S*(0.5+rng()):0;
     this.shM=null;this.cast=false;this.lodNear=0;this.lodFar=0;this.nearR=0;this.stepR=0; // set below, in this order
@@ -18600,7 +18659,7 @@ class Cr{constructor(ch,kind,pos,rng,D,d,b,EK,ent,juv,vary,k,cls,soft,seed,vx,cr
     this.lenM=undefined;this.lastHurt=undefined;this.eaten=undefined;this.liveMass=undefined;this.fullMass=undefined;this.wallD=undefined;this.seed=seed;this.vk=vx?vx.key:undefined;this.awake=1;this.sink=1;this.inspT=0;this.deter=0;this.dread=null;this.crypt=crypt;this.cov=0;this.covT=-1;this.goal=null;this.waitT=0;this.inkT=0;this.post=null;this.roamD=0;this.pel=false;this.bodyT=-99;this.therm=1;this.thmT=0;this.den=null;this.seq=++CSEQ;this.cgI=-1;this.low=1;this.lay=0;this.layX=0;this.layZ=0;
     this.corpse=null;this.chew=0;this.chewF=-1;this.chewP=null;this.eatB=null;this.eatF=-9;
     this.band=null;this.ph=0;this.phT=0;this.az=0;this.el=0;this.rad=0;this.shy=0;this.wpn=null;this.clasp=false;
-    this.gz=null;this.dip=0;this.door=0;this.dside=1;this.coil=0;this.long=!!(b.F&&b.F.lk);this.perch=null;}} // door, dside, coil, long (v11.507, longback.js LKH): the way a long body's hole faces (rad), the side of its face its ring lies to, how far it is in going to rest there; whether it is one // perch (v11.511, HOOK): the way the rock looks that a hook lies against at its post, or null // gz, dip (v11.497, grazing.js): the meal it is at on the ground, and how far its head is down for it (rad) // band, ph, phT, az, el, rad, shy (v11.493, orthos.js): an ortho's pack; what it is about in a look or a ring and for how long yet; the bearing, the height (rad) and the distance (m) it keeps from what it is at; how often it has been sent back // corpse (v11.487, eating.js): what it carries once it is dead: its turning, the way it lies; chew, chewF, chewP: how far through a mouthful it is (0..1), the step it last ate at a body, where on the body its mouth is; eatB, eatF: the body it is at a mouthful of, and the step it last was (dine) // low, lay (v11.481, LIE): the share of its clearance it keeps, eased; how it lies on the ground (0 not, 1 settling, 2 settled); layX, layZ (v11.511): where it was laid // seq, cgI (v11.238): its place in `creatures` (spawn order, which every splice keeps) and its entry in the scans' grid (CG.list) // den (v11.232): a hingeshell's kept den (DEN) // bodyT, therm, thmT (v11.231): a slowblood's body's warmth (°C; -99 unread), the activity it allows (THERM), when it is next read // post, pel (v11.230.1): a hanger's post, round which its station roams (a stand's one, shared); placed in the water column (a SPAWN row's mid), it keeps to its depth there // wallD (v11.223): the way to the wall from a station (chunks.js stationPoint), a unit vector; seed, vk (v11.225): the individual's seed and its variant's key // the individual (v11.66): its size factor, its coat class, the soft state and its clocks // awake, sink, inspT, deter, dread (v11.228, BEHAVIOUR.md): how much it is about (awakeOf, at its last scan), its clearance's share (a buried rest), the look's clock and how far it has been stood up to (RISK), what it flees; crypt, cov, covT (v11.229): how well it matches its ground (SENSE), the weed's cover where it is and when that was read; goal, waitT, inkT (v11.230): where it makes for (a plumb foraging), how long it has waited (a plumb, a lurker) or a quill hides, how long until it inks again (an arrow)
+    this.gz=null;this.dip=0;this.door=0;this.dside=1;this.coil=0;this.long=!!(b.F&&b.F.lk);this.perch=null;this.jt=d.jetter===true?new Mantle():null;if(this.jt!==null)this.st.mant=this.jt;}} // door, dside, coil, long (v11.507, longback.js LKH): the way a long body's hole faces (rad), the side of its face its ring lies to, how far it is in going to rest there; whether it is one // perch (v11.511, HOOK): the way the rock looks that a hook lies against at its post, or null // gz, dip (v11.497, grazing.js): the meal it is at on the ground, and how far its head is down for it (rad) // band, ph, phT, az, el, rad, shy (v11.493, orthos.js): an ortho's pack; what it is about in a look or a ring and for how long yet; the bearing, the height (rad) and the distance (m) it keeps from what it is at; how often it has been sent back // corpse (v11.487, eating.js): what it carries once it is dead: its turning, the way it lies; chew, chewF, chewP: how far through a mouthful it is (0..1), the step it last ate at a body, where on the body its mouth is; eatB, eatF: the body it is at a mouthful of, and the step it last was (dine) // low, lay (v11.481, LIE): the share of its clearance it keeps, eased; how it lies on the ground (0 not, 1 settling, 2 settled); layX, layZ (v11.511): where it was laid // seq, cgI (v11.238): its place in `creatures` (spawn order, which every splice keeps) and its entry in the scans' grid (CG.list) // den (v11.232): a hingeshell's kept den (DEN) // bodyT, therm, thmT (v11.231): a slowblood's body's warmth (°C; -99 unread), the activity it allows (THERM), when it is next read // post, pel (v11.230.1): a hanger's post, round which its station roams (a stand's one, shared); placed in the water column (a SPAWN row's mid), it keeps to its depth there // wallD (v11.223): the way to the wall from a station (placing.js stationPoint), a unit vector; seed, vk (v11.225): the individual's seed and its variant's key // the individual (v11.66): its size factor, its coat class, the soft state and its clocks // awake, sink, inspT, deter, dread (v11.228, BEHAVIOUR.md): how much it is about (awakeOf, at its last scan), its clearance's share (a buried rest), the look's clock and how far it has been stood up to (RISK), what it flees; crypt, cov, covT (v11.229): how well it matches its ground (SENSE), the weed's cover where it is and when that was read; goal, waitT, inkT (v11.230): where it makes for (a plumb foraging), how long it has waited (a plumb, a lurker) or a quill hides, how long until it inks again (an arrow)
 function spawn(ch,kind,pos,rng,opt){
   const juv=!!(opt&&opt.juv),D0=juv?juvDef(kind):DEFS[kind],EK=ecoOf(kind),ent=opt&&opt.ent!==undefined?opt.ent:-1,vary=ent>=0&&kind!=='lab';
   // the individual (v11.66, above): the size band, the coat class of the place, the soft state; plain outside the ledger. v11.225: a kind with a
@@ -18711,7 +18770,7 @@ function crMW(force){if(!MW.hide){THREE.Object3D.prototype.updateMatrixWorld.cal
 function removeCreature(c){disposeCreature(c);let k=creatures.indexOf(c);if(k>=0)creatures.splice(k,1);if(c.chunk){k=c.chunk.creatures.indexOf(c);if(k>=0)c.chunk.creatures.splice(k,1);}
   if(c.school){k=c.school.members.indexOf(c);if(k>=0)c.school.members.splice(k,1);}k=carcasses.indexOf(c);if(k>=0)carcasses.splice(k,1);}
 // a juvenile grows up: the adult is spawned in its place with its ledger entry, school and state, and the small one goes
-function growUp(c){const ch=c.chunk,a=spawn(ch,c.kind,c.pos,SIMR,{ent:c.ent,seed:c.seed});a.vel.copy(c.vel);a.home.copy(c.home);a.g.quaternion.copy(c.g.quaternion);a.hunger=c.hunger;a.brood=c.brood; // a brood's young stays its brood's (line.js)
+function growUp(c){const ch=c.chunk,a=spawn(ch,c.kind,c.pos,SIMR,{ent:c.ent,seed:c.seed});a.vel.copy(c.vel);a.home.copy(c.home);a.g.quaternion.copy(c.g.quaternion);a.hunger=c.hunger;a.brood=c.brood;perchPass(c,a); // a brood's young stays its brood's (line.js)
   
   if(c.school){a.school=c.school;c.school.members.push(a);}if(c.state==='sit'){a.state='sit';}removeCreature(c);return a;}
 
@@ -18774,8 +18833,8 @@ function findPrey(c,R,thr){
 // killed it, by the scavengers it draws and by the water, ECO.carc days untouched. `by` is what killed it: it feeds
 function kill(c,by,whole){if(!c.alive)return;c.alive=false;c.target=null;c.grab=null;c.threat=null;c.scav=null;c.bleed=0;c.wounds=null;c.paraT=0;releaseAll(c);ecoDebit(c);POP.kills++;
   const mass=bioMass(c.def);
-  if(by){const K=eaterK(by),food=ecoOf(c.kind).food;if(c.poison>POISON.min&&!by.def.immune)sicken(by);else if(feeds(by)){by.hunger=Math.max(0,by.hunger-food/K.meal);by.starveT=0;}if(mass<=K.meal*0.35)whole=true;} // a body fed at the seeps is no meal: the eater is sick (combat.js POISON, v11.56). v11.73: the player's stomach is fed by the same line — its kind's meal, the prey's food. v11.74: a brooding ringmouth kills and is not fed (line.js feeds)
-  if(whole||c.def.role==='boid'&&c.def.size<0.5){gulpShow(c,by);removeCreature(c);return;} // v11.487: out of the world here, and seen into the mouth (eating.js)
+  if(by){const K=eaterK(by),food=ecoOf(c.kind).food;if(c.poison>POISON.min&&!by.def.immune)sicken(by);else if(feeds(by)&&(whole||c!==DYE.c)){by.hunger=Math.max(0,by.hunger-food/K.meal);by.starveT=0;}if(mass<=K.meal*0.35&&c!==DYE.c)whole=true;} // a body fed at the seeps is no meal: the eater is sick (combat.js POISON, v11.56). v11.73: the player's stomach is fed by the same line — its kind's meal, the prey's food. v11.74: a brooding ringmouth kills and is not fed (line.js feeds)
+  if(whole||c.def.role==='boid'&&c.def.size<0.5){if(dyeTake(c,by))return;gulpShow(c,by);removeCreature(c);return;} // v11.487: out of the world here, and seen into the mouth (eating.js)
   c.dead=true;c.flesh=mass;c.deadT=0;carcasses.push(c); // v11.487: it keeps the way it was going (to v11.481 a third of it)
   if(c.def.size>=FALL.size){c.fall=fallAdd(c.kind,c.pos.x,c.pos.y,c.pos.z,mass,c.def.size,Math.atan2(c.vel.x,c.vel.z)||0,(POP.kills*7919)>>>0);c.fall.c=c;} // a fall (v11.99, DEEP §4): its record outlives the cell
   corpseMake(c,mass,c.fall?c.fall.seed:(POP.kills*7919)>>>0); // v11.487: limp from here (eating.js); to v11.481 it was turned a quarter over about its own length and its limbs snapped to their rest
@@ -18961,38 +19020,53 @@ function toDen(c,th){const dn=c.den;if(!dn)return false;const ax=dn.x-c.pos.x,az
 function premoult(c){return c.moultT>0&&c.moultT<MOULT.cue*DAY_S/DAY_H;}
 function awakeC(c){return premoult(c)?0:awakeOf(c.def);}
 // The hook (HOOK; PLANET's roster: "structure hunter, climbs"): it hangs in the structure and drops on what passes under it (DEFS.below), climbs back
-// to its post at HOOK.climb m/s after, and — hungry in its hours, HOOK.give s at a post with nothing taken — climbs to another HOOK.step m off,
-// HOOK.hang m over the floor there, out of any solid and beside one if it can (hangSpot)
+// to its post at HOOK.climb m/s after, and — hungry in its hours, HOOK.give s at a post with nothing taken — climbs to another HOOK.step m off (hangSpot)
 // v11.511: its post is the face of a rock or a steep slope, and it lies flat to it, head down, its legs spread over it (perchSpot; `c.perch`, the way that face looks). To v11.499 it hung by nothing in the
-// open water, 5 to 14 m over the ground, most of them with no rock within three metres: that was all there was to see of a thing that hunts by not being seen. Where no face will do it hangs as before
-const HOOK={climb:1,give:120,step:[6,20],hang:[5,14],
+// open water, 5 to 14 m over the ground, most of them with no rock within three metres: that was all there was to see of a thing that hunts by not being seen
+// v11.512: and where no face will do there is no hook (to v11.511 it hung there as before; the person, 2 January 2027: "Hanging hingeshells are still floating in the middle of nowhere"): a cell that has no face for one has none (placing.js placeKind), and one that is off its post goes back to it, or to another, on the
+// ground: it drops to the floor, walks to the foot of the face and climbs it (hookWay). One that can find no face lies on the floor till it does
+const HOOK={climb:1,give:120,step:[6,20],
+  tries:6, // places in a cell asked about for each one owed, before the cell goes without
+  fall:2,foot:1.2, // m/s it sinks to the floor at when it is off its post; m off the post, across, at which it starts to climb
+  lost:[25,60], // s on the way after which it goes straight for its post, and after which it gives it up
   face:[2.2,4.5], // m over the ground at which it looks round for a face
   far:16,by:0.5, // m off as far as it looks, and by how much at a time
   lean:0.78, // the most a face may look up (the up part of its normal): one that is less steep is a floor, and nothing passes under it there
   off:0.3, // m its middle lies off the rock: its belly nearly on it (the legs' `floor`, creatures_spec.js)
   out:0.15,up:0.7, // what it will spring at from there: how far out from the rock, and how far up, as shares of the way to it
-  wide:0.9}; // m up, down and to either side the rock must still be there, three of the four
-const PER_F=V3(),PER_E=V3(),PER_Q=V3(),PER_W=V3(),PER_O=V3(),PER_N=V3();
+  lies:[[1.4,0],[-1.6,0],[0,1.4],[0,-1.4],[0.7,0],[-0.8,0]]}; // v11.512: m down and across from its middle at which there must be rock, 0.45 m behind it at the most: one of the larger is 3.2 m long and 3.9 over its legs, and a plant, a ledge or a pillar smaller than it is will not do
+const PER_F=V3(),PER_E=V3(),PER_Q=V3(),PER_W=V3(),PER_O=V3(),PER_E2=V3();
 // a face near (x, z) for it to lie on: where its middle goes into p, the way the face looks into n. Only the cell's own solids are asked, and nothing is drawn
-function perchSpot(ch,x,z,p,n){const K=HOOK,f=PER_F,e=PER_E,q=PER_Q,w=PER_W,g=groundAt(x,z);let best=1e9;
+function* perchLook(ch,x,z,p,n){const K=HOOK,f=PER_F,e=PER_E,q=PER_Q,w=PER_W,N=V3(),g=groundAt(x,z);let best=1e9; // in parts, a few ways looked each: among a reef's solids the whole of it is some milliseconds. What it has found is its own (N, p), for a hook of the sim may look between two of them
   const meets=(o,r)=>{const u=groundAt(o.x,o.z)+r;if(o.y<u){n.set(groundAt(o.x-0.4,o.z)-groundAt(o.x+0.4,o.z),0.8,groundAt(o.x,o.z-0.4)-groundAt(o.x,o.z+0.4)).normalize();return true;}w.copy(o);if(!solidPush(w,r,null,ch,true,true))return false;n.copy(w).sub(o);const l=n.length();if(l<1e-4)return false;n.multiplyScalar(1/l);return true;};
   for(const h of K.face){if(g+h>-3)continue;q.set(x,g+h,z);if(meets(q,0.6))continue;
-    for(let a=0;a<12;a++){const cx=Math.cos(a*TAU/12),cz=Math.sin(a*TAU/12);for(let d=K.by;d<K.far&&d<best;d+=K.by){q.set(x+cx*d,g+h,z+cz*d);if(q.x<ch.x0+1||q.x>ch.x0+CELL-1||q.z<ch.z0+1||q.z>ch.z0+CELL-1)break;if(!meets(q,K.by*0.6))continue;
+    for(let a=0;a<12;a++){if(a%3===0)yield;const cx=Math.cos(a*TAU/12),cz=Math.sin(a*TAU/12);for(let d=K.by;d<K.far&&d<best;d+=K.by){q.set(x+cx*d,g+h,z+cz*d);if(q.x<ch.x0+1||q.x>ch.x0+CELL-1||q.z<ch.z0+1||q.z>ch.z0+CELL-1)break;if(!meets(q,K.by*0.6))continue;
       for(let b=0;b<4;b++){q.addScaledVector(n,-0.1);if(meets(q,0.06))break;}PER_O.copy(n);for(let b=0;b<4&&meets(q,0.02);b++)q.addScaledVector(PER_O,0.04);n.copy(PER_O); // on the face, or as good as: down to it, and out of it again
       if(n.y>K.lean||n.y<-0.9)break;f.set(0,-1,0).addScaledVector(n,n.y).normalize();e.crossVectors(n,f);PER_E.copy(e);const nx=n.x,ny=n.y,nz=n.z;let on=0;
-      for(let s=0;s<4;s++){PER_O.copy(q).addScaledVector(s<2?f:e,s%2?K.wide:-K.wide);if(meets(PER_O,0.35))on++;} // its four sides asked
-      n.set(nx,ny,nz);if(on<3)break;PER_O.copy(q).addScaledVector(n,K.off+0.6);const shut=meets(PER_O,0.35);n.set(nx,ny,nz);if(shut)break; // room for its back
-      best=d;p.copy(q).addScaledVector(n,K.off);PER_N.copy(n);break;}}
-    if(best<1e9){n.copy(PER_N);return true;}}
+      for(let s=0;s<K.lies.length;s++,on++){const l=K.lies[s];PER_O.copy(q).addScaledVector(f,l[0]).addScaledVector(e,l[1]);n.set(nx,ny,nz);PER_O.addScaledVector(n,-0.35);if(!meets(PER_O,0.12))break;n.set(nx,ny,nz);PER_O.addScaledVector(n,1);if(meets(PER_O,0.35))break;n.set(nx,ny,nz);} // the whole of it asked: rock behind it there, and none standing out in front
+      n.set(nx,ny,nz);if(on<K.lies.length)break;PER_O.copy(q).addScaledVector(n,K.off+0.6);const shut=meets(PER_O,0.35);n.set(nx,ny,nz);if(shut)break; // room for its back
+      best=d;p.copy(q).addScaledVector(n,K.off);N.copy(n);break;}}
+    if(best<1e9){n.copy(N);return true;}}
   return false;}
-// a hook put at the face nearest its post, and with none there, at one near a place 14 m off or 28, in its own cell (as that loads, chunks.js placeKind: one place asked about at a time)
-function* perchAt(c,ch){const n=V3(),p=V3(),x=c.pos.x,z=c.pos.z;for(let r=0;r<3;r++)for(let k=0;k<(r?6:1);k++){const a=(k+r*0.5)*TAU/6,X=x+Math.cos(a)*14*r,Z=z+Math.sin(a)*14*r;if(X<ch.x0||X>ch.x0+CELL||Z<ch.z0||Z>ch.z0+CELL)continue;
-  if(perchSpot(ch,X,Z,p,n)){c.pos.copy(p);c.home.copy(p);c.perch=n;perchPose(c,1);return;}yield;}}
+function perchSpot(ch,x,z,p,n){const g=perchLook(ch,x,z,p,n);for(;;){const r=g.next();if(r.done)return !!r.value;}} // all of it at once
+// a face for a hook near (x, z), and with none there, near a place 14 m off or 28, in its own cell (one place asked about at a time): whether there is one, its place into p and the way it looks into n
+function* perchFind(ch,x,z,p,n){for(let r=0;r<3;r++)for(let k=0;k<(r?6:1);k++){const a=(k+r*0.5)*TAU/6,X=x+Math.cos(a)*14*r,Z=z+Math.sin(a)*14*r;if(X<ch.x0||X>ch.x0+CELL||Z<ch.z0||Z>ch.z0+CELL)continue;
+  if(yield* perchLook(ch,X,Z,p,n))return true;yield;}return false;}
+function perchOn(c,p,n){c.state='sit';if(c.soft)return;c.pos.copy(p);c.home.copy(p);(c.perch||(c.perch=V3())).copy(n);perchPose(c,1);c.g.position.copy(p);} // put at it, as its cell loads; a soft one is hidden on the floor (hideSpot)
+const perched=c=>c.perch!==null&&c.state==='sit'&&!c.soft; // whether it is on a face now
+function perchPass(c,a){if(c.perch===null)return;a.perch=c.perch;if(c.state==='sit'&&!c.soft&&!a.soft)a.state='sit';} // what it grows or moults into has its post
 // it lies along the face, head down, its back to the water: as much nearer to that as k
 function perchPose(c,k){const n=c.perch;T3.set(0,-1,0).addScaledVector(n,n.y).normalize();_m.lookAt(T3,O3,n);_q.setFromRotationMatrix(_m);c.g.quaternion.slerp(_q,k);}
-function hangSpot(c,p){const ch=c.chunk;if(!ch)return false;for(let k=0;k<12;k++){const a=SIMR()*TAU,r=srnd(HOOK.step[0],HOOK.step[1]),x=c.pos.x+Math.cos(a)*r,z=c.pos.z+Math.sin(a)*r,fh=groundAt(x,z);if(fh>-8)continue;
-    T1.set(x,Math.min(fh+srnd(HOOK.hang[0],HOOK.hang[1]),-6),z);if(solidPush(T1,2.5,null,ch,true))continue;const n=c.perch||V3();if(perchSpot(ch,x,z,p,n)){c.perch=n;return true;}if(k<8){T2.copy(T1);if(!solidPush(T2,6,null,ch,true))continue;}p.copy(T1);c.perch=null;return true;} // the first eight beside a solid (the structure), the rest anywhere open
-  return false;}
+const PER_G=V3();
+// another post: one place HOOK.step m off asked about, the post into p if there is a face by it
+function hangSpot(c,p){const ch=c.chunk;if(!ch)return false;const a=SIMR()*TAU,r=srnd(HOOK.step[0],HOOK.step[1]),x=c.pos.x+Math.cos(a)*r,z=c.pos.z+Math.sin(a)*r;if(x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL||groundAt(x,z)>-8||!perchSpot(ch,x,z,PER_E2,PER_G))return false;
+  p.copy(PER_E2);(c.perch||(c.perch=V3())).copy(PER_G);return true;}
+// the way to its post (c.home), a step of it
+function hookWay(c,dt){const h=c.home,d=c.def,K=HOOK,dx=h.x-c.pos.x,dz=h.z-c.pos.z,l=Math.sqrt(dx*dx+dz*dz),g=floorAt(c.pos.x,c.pos.z,c.pos.y)+bodyClear(d);c.waitT+=dt;
+  if(c.waitT>K.lost[1]){c.perch=null;h.set(c.pos.x,g,c.pos.z);c.waitT=0;}
+  if(c.perch===null||c.pos.distanceTo(h)<K.foot||l<K.foot||c.waitT>K.lost[0]){seek(c,h,c.perch===null?K.fall:K.climb,dt,2);return;}
+  const off=c.pos.y-g,k=K.climb/l;T2.set(dx*k,0,dz*k);if(off>0.5){T2.multiplyScalar(0.4);T2.y=-Math.min(K.fall,off*2);}else T2.y=(floorAt(c.pos.x+dx/l,c.pos.z+dz/l,c.pos.y+1)+bodyClear(d)-c.pos.y)*0.8;
+  c.vel.lerp(T2,1-Math.exp(-3*dt));}
 // The scuttles on the flats (TIDEW; Earth: the fiddler crabs out on the sand the ebb leaves): a tidal walker in its hours, the tide under TIDEW.lo, makes
 // for the wet sand just above the waterline (TIDEW.band m over it) within TIDEW.r m of home — the water's scuttles up out of it, the strand's down to
 // it — and back with the flood. Out of the water no fish follows it (updateHunter's ashore)
@@ -19313,13 +19387,13 @@ function updateHunter(c,dt){
       else if(c.strikeT>0){c.strikeT-=dt;c.st.strike=1;c.face=c.strikeP;seekTurn(c,c.strikeP,S.speed,dt,4,STRIKE.steer);if(!c.bit&&landsOn(c,tg)){c.bit=true;c.face=null;landBite(c,tg);}if(c.strikeT<=0){c.face=null;if(!c.bit)missed(c,tg);else c.biteT=d.biteCD||1.5;c.grab=null;}} // the strike is the commit (v11.92): a burst at the point aimed, the steering low (updateCreatures, STRIKE.steer), the bite on contact (landsOn); none by its end is a miss
       else if(c.tellT>0){c.tellT-=dt;c.st.tell=Math.min(1,c.st.tell+dt/S.tell*1.5);c.vel.multiplyScalar(1-3*dt);c.face=W&&W.side>0?wpnLine(c,W,tg,S.speed,dt):tpos;if(c.tellT<=0){c.strikeT=S.dur+(W?WPN.rush:0);c.bit=false;c.face=null;if(W){wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()));const v=c.vel.length();if(v<d.speed*0.5){T3.set(0,0,1).applyQuaternion(c.g.quaternion);c.vel.copy(T3).multiplyScalar(v);} /* as a lunge does (commit): from a hover it starts where the nose points, not backwards */}else aimAt(c,tg,c.strikeP||(c.strikeP=V3()));}}
       else if(pivots(c,tg,tpos,dist,dt))c.grab=null; // a slow prey beside it: it stops and turns (v11.184, PIVOT)
-      else{const k=burstK(c,dt)*chaseK,near=dist<reachOf(c,tg)*(S.range||1.6)&&(!W||wpnRuns(c,W,tg,S)&&wpnRoom(c,W,tg,S)),pt=W&&W.side>0&&near?wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()),S.tell):null;if(!pt)aimAt(c,tg,T2);seekTurn(c,pt||T2,d.speed*k,dt,2.2*k);c.grab=null; // pt: a point is brought to bear before it is cocked
+      else{const k=burstK(c,dt)*chaseK*jetPace(c,dt),near=dist<reachOf(c,tg)*(S.range||1.6)&&(!W||wpnRuns(c,W,tg,S)&&wpnRoom(c,W,tg,S)),pt=W&&W.side>0&&near?wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()),S.tell):null;if(!pt)aimAt(c,tg,T2);seekTurn(c,pt||T2,d.speed*k,dt,2.2*k);c.grab=null; // pt: a point is brought to bear before it is cocked
         if(near&&W&&W.head&&!atFront(c,tpos))c.pivotT=-PIVOT.out; /* v11.511: behind its mouth, where no rush brings that to it: out on its heading, and round */
         else if(near&&c.biteT<=0&&ahead(c,pt||tpos,pt?WPN.line:STRIKE.face)){c.tellT=S.tell;c.st.tell=0;c.chaseT=0;if(W)wpnBegin(c,S.tell);}}
       if(c.strikeT>0)c.grab=(c.b.rigs&&dist<armReach(c,tg,1.3))?tg:null;
     }
     else{
-      c.biteT-=dt;const k=burstK(c,dt)*chaseK;
+      c.biteT-=dt;const k=burstK(c,dt)*chaseK*jetPace(c,dt);
       c.grab=(c.b.rigs&&dist<armReach(c,tg,1.3))?tg:null; // the arms reach for prey in range and close on it (physics.js)
       // the strike (v11.92, COMBAT.md §10.3): the chase aims where the prey will be (aimAt); in strike range (strikeRange) it commits — the heading locked on
       // that point, a burst at the sprint with the steering low (updateCreatures, STRIKE.steer), the mouth open (the tell) — and the bite is the contact
@@ -19454,19 +19528,20 @@ function scavenge(c,dt,R){const d=c.def;if(!d.scav)return false; // R (v11.228):
 const LURK={give:90}; // s at a post, hungry in its hours, with nothing taken, before it moves
 function updateLurker(c,dt){
   const d=c.def;if(hungerTick(c,dt))return;
-  if(c.state==='sit'){c.vel.set(0,0,0);if(c.pos.distanceTo(c.home)>0.01)c.pos.lerp(c.home,1-Math.exp(-3*dt));c.cool-=dt;c.scanT-=dt;if(c.scanT<=0){c.scanT=0.25;c.awake=awakeC(c);const thr=huntAt(c); /* v11.481: it settles onto its post (to v11.480 it was put there, up to 0.8 m in a step) */if(c.cool<=0&&c.hunger>thr){const tg=findPrey(c,d.radius*lerp(REST.see,1,c.awake),thr);if(tg){c.state='lunge';c.target=tg;c.lungeT=1.3;c.waitT=0;POP.chases++;}}
-      if(c.state==='sit'){if(c.hunger>thr&&c.awake>=REST.on){c.waitT+=0.25;if(c.waitT>(d.hang?HOOK.give:LURK.give)&&c.chunk){const g=c.goal||(c.goal=V3());if(d.hang?hangSpot(c,g):coverSpot(c,g)){c.home.copy(g);c.state='return';}c.waitT=0;}}else c.waitT=0;}}} // v11.232: the hook climbs to another post in the structure (HOOK) // v11.228: out of its hours it waits hungrier and strikes only what comes close; v11.230 (LURK): a post where nothing passes is given up
+  if(c.state==='sit'){c.vel.set(0,0,0);if(d.hang&&c.perch===null)c.home.y=Math.max(floorAt(c.home.x,c.home.z,c.home.y)+bodyClear(d),c.home.y-HOOK.fall*dt);if(c.pos.distanceTo(c.home)>0.01)c.pos.lerp(c.home,1-Math.exp(-3*dt));c.cool-=dt;c.scanT-=dt;if(c.scanT<=0){c.scanT=0.25;c.awake=awakeC(c);const thr=huntAt(c); /* v11.481: it settles onto its post (to v11.480 it was put there, up to 0.8 m in a step) */if(c.cool<=0&&c.hunger>thr){const tg=findPrey(c,d.radius*lerp(REST.see,1,c.awake),thr);if(tg){c.state='lunge';c.target=tg;c.lungeT=1.3;c.waitT=0;POP.chases++;}}
+      if(d.hang&&c.perch===null&&c.state==='sit'&&c.pos.y-c.home.y>0.5&&c.home.y<floorAt(c.home.x,c.home.z,c.home.y)+bodyClear(d)+0.05){const a=SIMR()*TAU;c.home.x+=Math.cos(a)*1.2;c.home.z+=Math.sin(a)*1.2;} // what it came down on stands between it and the floor: off it, one side or another
+      if(c.state==='sit'){if(d.hang&&c.perch===null||c.hunger>thr&&c.awake>=REST.on){c.waitT+=0.25;if(c.waitT>(d.hang?c.perch===null?0:HOOK.give:LURK.give)&&c.chunk){const g=c.goal||(c.goal=V3()),to=d.hang?hangSpot(c,g):coverSpot(c,g);if(to){c.home.copy(g);c.state='return';}if(to||!d.hang)c.waitT=0;else c.waitT-=3;}}else c.waitT=0;}}} /* v11.512: a hook asks about one place every three seconds, till one has a face */ // v11.232: the hook climbs to another post in the structure (HOOK) // v11.228: out of its hours it waits hungrier and strikes only what comes close; v11.230 (LURK): a post where nothing passes is given up
   else if(c.state==='lunge'){const tg=c.target,tp=tg===player?player.pos:tg?tg.pos:c.home,dist=c.pos.distanceTo(tp);c.lungeT-=dt;c.biteT-=dt;c.grab=c.b.rigs&&tg&&dist<armReach(c,tg,1.6)?tg:null;if(d.hang||d.strikeOnLunge)c.st.strike=1;if(d.hang)c.st.tell=c.hold||(tg&&dist<d.reach)?1:0; /* v11.511: its hooks are thrown wide as it falls, and shut on what comes within its reach (plated.js platedGrip) */ // strikeOnLunge (v11.66): the hood's claws open on the way up
     if(c.hold)c.vel.multiplyScalar(1-1.5*dt); // holding: the pair drifts (v11.92)
     else{if(d.hang&&tg){aimAt(c,tg,T2);T3.set(0,0,1).applyQuaternion(c.g.quaternion);T2.addScaledVector(T3,-noseD(c));seek(c,T2,Math.min(d.lunge,3+c.pos.distanceTo(T2)*6),dt,6);c.face=tp;} /* v11.500: the hook brings its mouth to it, two metres before its middle; to v11.493 its middle, and it bit what was beside it */else seek(c,tp,d.lunge,dt,6);if(tg&&c.biteT<=0&&landsOn(c,tg)){c.biteT=1;landBite(c,tg);if(!c.hold&&tg!==player&&!tg.alive)c.state='feed';}} // the lunge is the commit: the bite on contact (v11.92)
     if(c.state==='lunge'&&((c.lungeT<=0&&!c.hold)||!tg||(tg!==player&&!tg.alive)||(tg===player&&playerGone()))){if(!c.hold&&c.lungeT<=0&&tg&&!c.bit)missed(c,tg);c.state='return';}if(d.hang&&(c.hold||c.state!=='lunge'))c.face=null;}
   else if(c.state==='feed'){const f=c.feedAt;c.feedT-=dt;if(!f||f.gone||f.flesh<=0||c.feedT<=0){c.state='return';c.feedAt=null;c.face=null;return;}dine(c,f,dt,reachOf(c,f)*0.8,3);}
-  else{c.grab=null;if(!c.hold)c.target=null;seek(c,c.home,d.hang?HOOK.climb:4,dt,2);if(c.pos.distanceTo(c.home)<0.8){c.state='sit';c.cool=3;}} // v11.31: what it has hold of comes home with it; v11.232: the hook climbs (HOOK.climb)
+  else{c.grab=null;if(!c.hold)c.target=null;if(d.hang)hookWay(c,dt);else seek(c,c.home,4,dt,2);if(c.pos.distanceTo(c.home)<0.8){c.state='sit';c.cool=3;c.waitT=0;}} // v11.31: what it has hold of comes home with it; v11.232: the hook climbs (HOOK.climb)
   if(c.state==='flee'){c.state='return';c.dread=null;}
 }
 // ---------- the plumb (v11.223; CLADES, The radiation) ----------
 // A straightshell with no ballast in its chambers: the gas holds it shell-up, so it hangs nose-down at its station — beside a wall, in still water
-// (chunks.js stationPoint) — at the depth of the swarm's daily layer over its floor (swarmDepth: deep by day, near the surface by night, as what it
+// (placing.js stationPoint) — at the depth of the swarm's daily layer over its floor (swarmDepth: deep by day, near the surface by night, as what it
 // eats follows the layer), climbed and sunk by buoyancy at HANG.rise m/s, never under its arms' reach of the floor (clear) or its shell's floor (deepY),
 // never closer to the surface than its shell is long (HANG.above × size) and HANG.surf more. It strikes only at what passes under it (DEFS.below;
 // findPrey's reachable): it tips toward the prey at its own slow turn and drops, the ring closing on the way down (the cone pose) and blooming on the
@@ -19487,7 +19562,7 @@ function plumbY(d,floor,c){let lo=floor+(d.clear||0)+d.size*HANG.gap;if(d.deepY!
 // depth"): the share of the layer's climb a plumb follows by its size factor (c.k, its age's: VARIETY), 1 to PLUMB.trim[0], none from PLUMB.trim[1] —
 // the young and the typical rise every night, the oldest few (30 m and more) hang at their day depth; and its buoyant rate is HANG.rise over its size
 function trimOf(c){return 1-smooth(PLUMB.trim[0],PLUMB.trim[1],c.k||1);}
-// a stand's phase (v11.230): the quills of a stand (placed within 3 m of their station's point, chunks.js placeKind) sway and drift as one — their phase
+// a stand's phase (v11.230): the quills of a stand (placed within 3 m of their station's point, placing.js placeKind) sway and drift as one — their phase
 // the stand's square of STAND m, not each animal's own t0 (shrimpfish move together); a plumb's its own
 const STAND=6;
 function phaseOf(c){if(!c.def.canopy)return c.t0;const o=c.post||c.home;return ((Math.imul(Math.floor(o.x/STAND),73856093)^Math.imul(Math.floor(o.z/STAND),19349663))>>>0)%997/9.97;} // v11.230.1: the stand's post (one, shared), so a stand that roams keeps its phase
@@ -19751,7 +19826,7 @@ function updateCreatures(dt0){
     // holds station facing into the flow with its tail beating, and is swept only when the current outruns it
     c.carried=sub>0&&!c.grounded&&(c.state!=='sit'||d.upright===true)&&d.role!=='trap'&&!d.floor&&!(c.state==='rest'&&(d.rest==='cover'||d.rest==='floor'||d.rest==='bury')); // v11.228: an animal resting on the floor holds on, as one sitting does // upright (v11.223.1): a hanging plumb is in the water, not on anything — the current carries it and it drifts back
     if(dp<200&&c.carried){if(!c.cur){c.cur=V3(0,0,0);c.curT=0;}c.curT-=dt;if(c.curT<=0){c.curT=WHIRL.on&&Math.abs(c.pos.x-WHIRL.x)+Math.abs(c.pos.z-WHIRL.z)<WHIRL.rc*6?0.08:0.4+SIMR()*0.2;currentAt(c.pos.x,c.pos.z,c.pos.y,c.cur);}c.pos.addScaledVector(c.cur,dt*sub);if(dp<120&&c.pos.y>TIDE-ORB_D&&!d.surface)c.pos.addScaledVector(orbitAt(c.pos.x,c.pos.y,c.pos.z,groundAt(c.pos.x,c.pos.z)+d.size*0.5,ORBV),dt*sub);} // v11.383: the waves move it as they move the player
-    let pad=null;if(dp<200&&!d.ghost&&!(c.perch!==null&&c.state==='sit'))pad=c.long?bodyPush(c.pos,c.vel,c.g.quaternion,c.g.scale.x*0.6,c.g.scale.x*0.42,c.g.scale.x*0.3):bodyPush(c.pos,c.vel,c.g.quaternion,d.size*0.75,d.size*0.35,d.size*0.28); // v11.507: a long body is pushed by its head, and its links find their own way (physics.js); by the whole of its length it stood a metre off every rock and could not lie in a gap
+    let pad=null;if(dp<200&&!d.ghost&&!perched(c))pad=c.long?bodyPush(c.pos,c.vel,c.g.quaternion,c.g.scale.x*0.6,c.g.scale.x*0.42,c.g.scale.x*0.3):bodyPush(c.pos,c.vel,c.g.quaternion,d.size*0.75,d.size*0.35,d.size*0.28); // v11.507: a long body is pushed by its head, and its links find their own way (physics.js); by the whole of its length it stood a metre off every rock and could not lie in a gap
     {const lw=(c.sink<1||(c.state==='rest'&&c.lay>0))?lieAt(c)/bodyClear(d):c.gz===null?1:feedLow(c);if(c.low!==lw){const s=LIE.rise*dt/bodyClear(d);c.low=lw>c.low?Math.min(lw,c.low+s):Math.max(lw,c.low-s);}} // v11.481 (LIE): to v11.480 the clearance was c.sink's at once, and a buried body stood up out of the sand in one step
     const fh=floorAt(c.pos.x,c.pos.z,c.pos.y)+(d.clear!==undefined?d.clear:d.size*0.35)*c.low;c.grounded=false;if(c.pos.y<fh){c.pos.y=fh;if(c.vel.y<0)c.vel.y*=-0.15;c.grounded=true;}if(d.deepY!==undefined&&c.pos.y<d.deepY&&!c.held){c.pos.y=d.deepY;if(c.vel.y<0)c.vel.y=0;} /* deepY (v11.223): a gas-chambered body is held above the depth its chambers flood at (derive; the person, 23 Nov 2026: no exceptions) — a held one goes where its holder takes it */ // clear: how high the origin sits over the floor (a buried trap sits low). v11.92 tried the body's own radius (a ridge hangs 3 m up on 0.35 × size, its mouth over a floor prey's head) and wedged it in the floor's rocks: the lunge pitches down instead
     if(d.surface){c.pos.y=waveH(c.pos.x,c.pos.z)+(d.ys||0);c.vel.y=0;c.grounded=false;} // a float: on the wave, always (the sailers)
@@ -19763,14 +19838,14 @@ function updateCreatures(dt0){
     const wet=sub>0.5;if(wet!==c.wet){if(dp<160&&Math.abs(c.vel.y)>2.5)splash(c.pos,Math.abs(c.vel.y)*(0.5+d.size*0.12));c.wet=wet;}
     c.pos.x=worldX(c.pos.x,12);c.pos.z=worldZ(c.pos.z,12);
     if(!d.noOrient){const sh=c.shook||0;if(sh){_q.setFromAxisAngle(UP,-sh);c.g.quaternion.multiply(_q);c.shook=0;} // the shake (v11.93, combat.js holderWork): last frame's head yaw taken off before the facing is steered, and this frame's put on after — a yaw about the body's own up, composed on the facing, never fought by it
-      if(c.perch!==null&&c.state==='sit'){c.lay=0;perchPose(c,1-Math.exp(-3*dt));}else if(lies(c,fh))layDown(c,dt);
+      if(perched(c)){c.lay=0;perchPose(c,1-Math.exp(-3*dt));}else if(lies(c,fh))layDown(c,dt);
       else if((c.lay=0,c.face)&&!(c.commitT>0||c.strikeT>0&&!(d.role==='trap'&&c.wpn!==null&&c.wpn.ph<3))){ /* v11.511: cocked, a trap goes on turning to what is coming to it; it kept the way it had at the end of its tell, and what passed over was behind its claws as they shut */ _m.lookAt(c.face,c.pos,UP);_q.setFromRotationMatrix(_m);const r=(d.turn||2)*(c.turnK||1)*dt;turnTo(c.g.quaternion,_q,r*(c.pivotT>0?PIVOT.rate:2),r*TURN_CAP);}
       else if(c.face&&(c.face.x-c.pos.x)*c.vel.x+(c.face.y-c.pos.y)*c.vel.y+(c.face.z-c.pos.z)*c.vel.z>0){_m.lookAt(c.face,c.pos,UP);_q.setFromRotationMatrix(_m);const r=(d.turn||2)*(c.turnK||1)*TURN_STRIKE*dt;turnTo(c.g.quaternion,_q,r,r*0.5);} // in a strike the head snaps to the point (TURN_STRIKE, v11.92): the mouth dips to a prey under it — until the body is past it (v11.481: to v11.480 the head swung back after the point it had missed, a lash's right round, and whipped forward again when the strike was over) // turning to a thing (the tell, the watcher's stare)
       else if(c.vel.lengthSq()>0.02&&!c.clasp&&!(c.stun>0)&&!(c.hold&&T2.set(0,0,1).applyQuaternion(c.g.quaternion).dot(c.vel)<0)){T2.copy(c.pos).add(c.vel);_m.lookAt(T2,c.pos,UP);_q.setFromRotationMatrix(_m);const r=(d.turn||2)*(c.turnK||1)*(c.hold?kgOf(c)/(kgOf(c)+kgOf(c.hold.b)):1)*dt,st=c.turnedF===frameNo,s=d.top?clamp(c.vel.length()/d.top,TURN_MIN,1):1;turnTo(c.g.quaternion,_q,r*(st?TURN_FACE:s),r*(st?TURN_CAP:s));} // v11.92: a body steered by seekTurn already turns its velocity at its rate, so its facing follows the velocity TURN_FACE times faster (it points where it goes; the lunge's low steering is seekTurn's); holding, the pair turns by the holder's share of its mass // v11.92: in the committed lunge the steering is STRIKE.steer of the rate (it overshoots a dodge); holding, the pair turns by the holder's share of its mass; and one that hauls what it holds backwards keeps its face to it (v11.486: it would come about to look where it went); and one knocked senseless goes the way it lay (v11.500: thrown by a blow, it came about in a quarter of a second to look where it was going) // v11.71: d.turn is the rate at the top speed (derive); a turn is speed over a radius that goes as the length, so an ambling body comes round at its pace's share of it, floored at TURN_MIN
       const sy=c.shakeYaw||(Math.abs(sh)>0.004?sh*Math.exp(-3*dt):0);if(sy){_q.setFromAxisAngle(UP,sy);c.g.quaternion.multiply(_q);c.shook=sy;}} // v11.481: what is left of the shake when it lets go dies away (it was dropped in a frame)
     c.g.position.copy(c.pos);if(CG.on)cgMove(c); // its square in the scans' grid, now that it has moved (CG)
     // the action state the anim reads: the tell and the strike are set by the behaviours above and let go here
-    const st=c.st;if(c.tellT<=0&&c.strikeT<=0){st.tell*=Math.exp(-4*dt);st.strike*=Math.exp(-7*dt);if(d.role==='ambush'&&c.state!=='lunge')st.strike*=Math.exp(-7*dt);}st.jet=c.state==='chase'&&d.jetter===true;st.turn=c.turnV||0;st.acc=c.accV||0;st.low=c.lay>0||(c.perch!==null&&c.state==='sit')?1:0;st.dist=dp;st.limb=c.wpn!==null&&c.wpn.on;
+    const st=c.st;if(c.tellT<=0&&c.strikeT<=0){st.tell*=Math.exp(-4*dt);st.strike*=Math.exp(-7*dt);if(d.role==='ambush'&&c.state!=='lunge')st.strike*=Math.exp(-7*dt);}st.jet=c.state==='chase'&&d.jetter===true;if(c.jt!==null){st.mant=FX.jet?c.jt:null;if(!st.jet)jetRest(c,dt);}st.turn=c.turnV||0;st.acc=c.accV||0;st.low=c.lay>0||perched(c)?1:0;st.dist=dp;st.limb=c.wpn!==null&&c.wpn.on;
     const vis=dp<c.lodFar;c.g.visible=vis;
     if(vis){visibleCreatures++;if(dp<SEEN_R&&mode==='play')seeSpec(c.kind);if(dp>=c.lodNear&&SCHOOL_INST.on&&d.role==='boid'&&!c.hold&&!c.held&&siPush(c))setLOD(c,2);else if(dp<c.lodNear){setLOD(c,0);if(d.filter>0)st.sv+=((c.state==='filter'?0:1)-st.sv)*Math.min(1,0.8*dt);if(c.anim)c.anim(t+c.t0,Math.min(4,c.vel.length()/(d.size*0.5)),st);T4.set(0,0,1).applyQuaternion(c.g.quaternion);bodyPose(c,dt,Math.atan2(T4.x,T4.z));}else setLOD(c,1);} // bodyPose (fx.js, v11.53): squash and stretch, banking, the stun's list // seen within SEEN_R (save.js, v11.47): the creator's parts
     if(vis&&dp<c.lodNear&&c.lod===0)simList.push(c);
@@ -19849,7 +19924,7 @@ function bandMake(p){const b=/** @type {Band} */({members:[],pos:p.clone(),home:
 function bandHour(dt){bandHiT-=dt;if(bandHiT>0)return;bandHiT=1;const s=CK.sun,r=skyDir(sunHA(clockH+0.1),OV3,sunDec(clockH+0.1)).y>s;bandHi=r?s<-0.1:s<0.08;}
 function bandNear(p,R,kind){let best=null,bd=R;for(const b of BANDS){const n=b.members.length;if(!n||n>=BAND.max||b.members[0].kind!==kind)continue;const d=b.pos.distanceTo(p);if(d<bd&&(n<BAND.size||d<BAND.near)){bd=d;best=b;}}return best;}
 function bandJoin(c){const b=bandNear(c.pos,BAND.join,c.kind)||bandMake(c.pos);b.members.push(c);c.band=b;c.ph=0;c.az=SIMR()*TAU;return b;}
-// an ortho as its cell loads (chunks.js placeKind): with the pack that is near, if no one sees it put there; the first of a pack on the ground of the hour
+// an ortho as its cell loads (placing.js placeKind): with the pack that is near, if no one sees it put there; the first of a pack on the ground of the hour
 // (true: it is the first of one)
 function bandPut(c){const b0=bandNear(c.pos,BAND.join,c.kind),b=bandJoin(c);if(!b0)b.you=Math.max(bandYou,srnd(BAND.new[0],BAND.new[1]));if(!unseenAt(c.pos))return !b0;
   if(b0){const a=SIMR()*TAU,r=srnd(8,16);OV1.set(b.pos.x+Math.cos(a)*r,0,b.pos.z+Math.sin(a)*r);const h=groundAt(OV1.x,OV1.z);OV1.y=clamp(b.pos.y,h+4,-14);if(h<BAND.least&&unseenAt(OV1)){c.pos.copy(OV1);c.home.copy(OV1);c.wander.copy(OV1);}return false;}
@@ -20823,77 +20898,6 @@ function steadyOf(ch,x,z,y,out){
   const sp=CUR_MAX*fl*(0.45+0.55*smooth(0,8,y-h));out.set(dx*sp,0,dz*sp);return out;}
 const CURV=V3(0,0,0),CURT=V3(0,0,0);
 function currentOf(ch,x,z,y,out){steadyOf(ch,x,z,y,out);const r=tideRate(clockH);if(r!==0){tidalAt(x,z,CURT);const bl=r*(0.45+0.55*smooth(0,8,y-ch.h(x,z)));out.x+=CURT.x*bl;out.z+=CURT.z*bl;}return out;}
-// ---------- creatures per cell ----------
-// a point in the cell where the envelope holds (weighted rejection); swimmers get proper water (floor under -5), not the surf
-function chunkPoint(ch,rng,env,land){for(let k=0;k<40;k++){const x=ch.x0+rng()*CELL,z=ch.z0+rng()*CELL,h=ch.h(x,z);if(land?h<=0.5:h>=-5)continue;if(env&&rng()>=ch.w(env,x,z))continue;return V3(x,h,z);}return null;}
-// the cell's mean tolerance for an envelope, over a 6x6 grid of points
-// (v11.33: cellW is gone — ecology.js ecoCap does the same 6x6 mean over a cell and is the one the ledger uses.)
-function openY(ch,p,rng,lo,hi){if(p.y<OXY.top)return -60-rng()*260; // over the deep the open water's hunters keep above the oxygen minimum (DEEP §2; the chemocline's -450 to v11.95)
-  return clamp(p.y+lo+rng()*(hi-lo),p.y+4,-8);}
-// v11.26: a cell spawns what the ledger holds for it (ecology.js ecoTake), placed by kind through placeKind — the same routine the
-// ledger's recruits use (ecoTick), with off:true (out of the player's sight) and juv:true (born small). The sailers' fleets are the
-// lee's and outside the ledger: drifters die of nothing.
-function* spawnChunkCreatures(ch,rng){
-  const c=ecoCellOf(ch);if(c<0)return;ecoCap(c,ch); // the ledger's cell (v11.105: its patch split if it was coarse)
-  // the sailers' fleets: where the eddies keep drifters (the retention field, world.js leeW), on the water, over deep ground; one great sailer in three cells
-  const cw=cellLee(ch);if(cw>0.3){const n=Math.round((1+3*cw)*Q.creatures);let g=rng()<0.35;
-    for(let k=0;k<n+(g?1:0);k++){let p=null;for(let tr=0;tr<12&&!p;tr++){const x=ch.x0+rng()*CELL,z=ch.z0+rng()*CELL;if(leeW(x,z)>0.3&&ch.h(x,z)<-40)p=V3(x,0,z);}if(!p)break;
-      const kind=g&&k===n?'greatsailer':'sailer',c=spawn(ch,kind,p,rng);c.g.rotation.y=rng()*TAU;yield;}}
-  for(let ei=0;ei<SPAWN.length;ei++){const e=SPAWN[ei];if(POP.k[ei][c]<0.02)continue;const n=ecoTake(ei,c,rng);if(n>0){const placed=yield* placeKind(ch,e,n,rng,{ent:ei});POP.n[ei][c]=placed/Q.creatures;}} // the ledger holds what stood (a hook with no structure to hang in is not owed)
-}
-// a point for a kind in the cell, off the player's screen if asked (further than 110 m, or behind the camera and past 30): the
-// recruits are never seen appearing
-function kindPoint(ch,rng,e,off){for(let tr=0;tr<(off?8:1);tr++){const p=chunkPoint(ch,rng,e.env,!!e.land);if(!p)return null;if(!off||mode!=='play')return p;
-  const dx=p.x-player.pos.x,dz=p.z-player.pos.z,d2=dx*dx+dz*dz;if(d2>110*110)return p;if(d2>30*30){T1.set(dx,0,dz);T2.set(0,0,-1).applyQuaternion(camera.quaternion);T2.y=0;if(T1.dot(T2)<0)return p;}}return null;}
-// the best of a cell's points for a kind's stations (v11.223, creatures_defs.js STATION): an 8×8 grid jittered over the cell, each scored by the kind's
-// envelope and its stations off the cell's own heights (the rise to a neighbour STATION_RUN m off in eight directions — the ledger's 6×6 points are as
-// far apart), one drawn by its score squared. Writes the point (on the ground) into p and the wall's way (toward the higher ground) into dir; false
-// when the cell has none
-const STATION_RUN=CELL/6,ST_DIR=[[1,0],[-1,0],[0,1],[0,-1],[0.7071,0.7071],[0.7071,-0.7071],[-0.7071,0.7071],[-0.7071,-0.7071]],ST_W=new Float32Array(64),ST_X=new Float32Array(64),ST_Z=new Float32Array(64),ST_D=new Int8Array(64);
-function stationPoint(ch,e,D,rng,p,dir,st){let tot=0; // st: the row's stations (stOf, v11.230.1)
-  for(let n=0;n<64;n++){const x=ch.x0+((n&7)+0.2+0.6*rng())/8*CELL,z=ch.z0+((n>>3)+0.2+0.6*rng())/8*CELL,h=ch.h(x,z);let rise=0,k=0;
-    for(let q=0;q<8;q++){const r=ch.h(x+ST_DIR[q][0]*STATION_RUN,z+ST_DIR[q][1]*STATION_RUN)-h;if(r>rise){rise=r;k=q;}}
-    const f=ch.f(x,z);let w=envW(e.env,h,ch.slope(x,z),f);if(w>0)w*=stationW(st,h,rise,STATION_RUN,f,D.deepY,x,z);if(w>0&&ccOn(x,z,h))w=0;w*=w;ST_W[n]=w;ST_X[n]=x;ST_Z[n]=z;ST_D[n]=k;tot+=w;}
-  if(tot<1e-6)return false;let u=rng()*tot;
-  for(let n=0;n<64;n++){u-=ST_W[n];if(u<=0||n===63){p.set(ST_X[n],ch.h(ST_X[n],ST_Z[n]),ST_Z[n]);dir.set(ST_DIR[ST_D[n]][0],0,ST_DIR[ST_D[n]][1]);return true;}}
-  return false;}
-// whether a column stands over the ground h there (v11.501): no animal is hung in its rock
-function ccOn(x,z,h){return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]&&ccFloor(x,z)>h+0.5;}
-// whether p is out of the player's sight for a recruit (kindPoint's rule: past 110 m, or behind the camera and past 30)
-function unseenAt(p){if(mode!=='play')return true;const dx=p.x-player.pos.x,dz=p.z-player.pos.z,d2=dx*dx+dz*dz;if(d2>110*110)return true;if(d2>30*30){T1.set(dx,0,dz);T2.set(0,0,-1).applyQuaternion(camera.quaternion);T2.y=0;if(T1.dot(T2)<0)return true;}return false;}
-// place `count` of an entry's kind in the cell in its groups (e.grp), each the way its kind lives: a school for the boids, a pack or
-// herd or three spread round a point, a trap or stone lying on its floor, a hook hung in the structure, a lurker among rock, the
-// pall in the dark, a floor kind on the floor, the big swimmers in open water. Yields after every member (a build is 1–5 ms);
-// returns how many it placed
-function* placeKind(ch,e,count,rng,opt){
-  const kind=e.kind,D=DEFS[kind],ent=opt.ent!==undefined?opt.ent:-1,o={ent:ent,juv:!!opt.juv},st=stOf(e);let placed=0;
-  while(count>0){const g=e.grp?Math.min(e.grp,count):1;count-=g;
-    const p=opt.at?opt.at.clone():kindPoint(ch,rng,e,opt.off);if(!p)break;if(opt.at)p.y=ch.h(p.x,p.z); // at: a hatch, at the clutch
-    if(e.land){p.y+=0.5;spawn(ch,kind,p,rng,o);placed++;yield;continue;}
-    if(D.role==='boid'){if(!opt.juv&&!opt.at){const q=schoolSpot(ch,e);if(q)p.copy(q);} // v11.168: the block's spot for the kind, so the cells round it put their ribbons together
-      p.y=D.mid?openY(ch,p,rng,10,50):clamp(p.y+1.5+rng()*5,p.y+1,-4); // mid (v11.66): a swarm of the water column
-      let s=schoolNear(kind,p,opt.juv?60:SCHOOL.join),left=g; // v11.168: a recruit, or a cell's school at its block's spot, joins a ribbon of its kind with room
-      if(s){const k=Math.min(left,SCHOOL.max-schoolLive(s));for(let i=0;i<k;i++){const q=s.pos.clone().add(V3((rng()-0.5)*4,(rng()-0.5)*2,(rng()-0.5)*4));q.y=clamp(q.y,groundAt(q.x,q.z)+1,-4);const m=spawn(ch,kind,q,rng,schoolOpt(o,rng));m.school=s;s.members.push(m);placed++;yield;}left-=k;}
-      if(left>0){yield* makeSchool(ch,kind,p,left,rng,o);placed+=left;}}
-    else if(D.role==='swarm'){p.y=openY(ch,p,rng,10,40);const c=spawn(ch,kind,p,rng,o);c.pig=swarmPig(p.x,p.y,p.z);c.q=rng();c.home.copy(p);c.flesh=bioMass(c.def);placed++;yield;} // v11.84: a swarm in the open water over its place, its pigment kind read off the crop there; v11.85: its biomass, which the filter feeders eat through (creatures_ai.js filterIntake)
-    else if(st){const dir=V3(0,0,0);if(!stationPoint(ch,e,D,rng,p,dir,st)||(opt.off&&!unseenAt(p)))break; // a kind with stations (v11.223): at the best of the cell's, or not at all — the ledger holds what stood
-      const p0=p.clone(),post=p0.clone(),wall=st.indexOf('wall')>=0;for(let i=0;i<g;i++){const q=i===0?p0:p0.clone().add(V3((rng()-0.5)*6,0,(rng()-0.5)*6));if(i&&ccOn(q.x,q.z,ch.h(q.x,q.z)))q.copy(p0);const fl=i===0?p0.y:ch.h(q.x,q.z); // v11.227.1: a group (e.grp) stands round the station's point, each at its own floor — the quills' stand, as shrimpfish hang together
-        q.y=fl+(D.clear!==undefined?D.clear:D.size*0.35);const c=spawn(ch,kind,q,rng,o);c.wallD=wall?dir:undefined;c.post=post;c.state='sit';if(D.upright){c.pos.y=c.home.y=plumbY(c.def,fl,c);plumbPose(c,true);}else c.home.copy(c.pos);placed++;if(i<g-1)yield;}}
-    else if(e.grp){const sp=kind==='grazer'?16:kind==='arrow'?8:5;for(let i=0;i<g;i++){const q=p.clone().add(V3((rng()-0.5)*sp,0,(rng()-0.5)*sp)),h=ch.h(q.x,q.z);if(e.mid){q.y=h;q.y=openY(ch,q,rng,10,50);}else q.y=D.floor?h+1.5+rng()*1.5:clamp(h+1+rng()*4,h+1,-5);const c=spawn(ch,kind,q,rng,o);if(e.mid)c.pel=true;placed++;yield;}} // mid (v11.230.1): a pack in the water column, which keeps to its depth (setWander)
-    else if(D.role==='trap'){p.y+=(D.clear!==undefined?D.clear:D.size*0.35)+0.05;if(solidPush(p,1.5,null,ch))continue;p.y-=0.05;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;placed++;} // the trap, the stone: lying on its floor, any way round (by role since v11.66)
-    else if(D.role==='ambush'&&D.hang){let ok=false;for(let tr=0;tr<6&&!ok;tr++){const q=chunkPoint(ch,rng,e.env);if(!q)break;p.copy(q);p.y=clamp(p.y+5+rng()*9,p.y+4,-6);ok=!solidPush(p,2.5,null,ch);}if(!ok)continue;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;yield* perchAt(c,ch);placed++;} // the hook: hung up in the structure; v11.511: flat to a face of it (HOOK)
-    else if(D.role==='ambush'){let ok=false;for(let tr=0;tr<6&&!ok;tr++){const q=chunkPoint(ch,rng,e.env);if(!q)break;p.copy(q);p.y+=(D.clear!==undefined?D.clear:D.size*0.35)+0.1;ok=!solidPush(p,2,null,ch);}if(!ok)continue;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;placed++;} // the lurker among rock, the hood under the sand (v11.66: by role, at its own clearance)
-    else if(kind==='pall'){if(p.y>OXY.core[0]+20)continue;p.y=Math.max(p.y+10,OXY.core[0]-rng()*(OXY.core[0]-OXY.core[1]));spawn(ch,'pall',p,rng,o);placed++;} // in the oxygen minimum's core, -500..-800, off the mud (v11.96, DEEP §2; below the chemocline to v11.95)
-    else if(D.floor){p.y+=D.size*0.35+0.3;spawn(ch,kind,p,rng,o);placed++;} // rasp, watcher, tread, picker, scuttle: on the floor
-    else if(kind==='veil'){p.y=openY(ch,p,rng,30,110);spawn(ch,'veil',p,rng,o);placed++;}
-    else if(kind==='ridge'||kind==='ortho'||kind==='abyssal'){p.y=openY(ch,p,rng,15,80);const c=spawn(ch,kind,p,rng,o);placed++;if(D.spear&&!opt.off&&bandPut(c)&&!opt.juv)for(let q=bandGather(ch,ent);q>0;q--){yield;bandPut(spawn(ch,kind,p,mulberry((ch.i*7919^ch.j*104729^q*31)>>>0),o));placed++;}} // v11.493: an ortho with the pack that is near (orthos.js)
-    else if(kind==='great'){p.y=openY(ch,p,rng,4,12);spawn(ch,'great',p,rng,o);placed++;}
-    else if(kind==='eel'){p.y=openY(ch,p,rng,2,12);spawn(ch,'eel',p,rng,o);placed++;}
-    else{p.y=openY(ch,p,rng,6,60);spawn(ch,kind,p,rng,o);placed++;}
-    yield;
-  }
-  return placed;
-}
 // ---------- streaming ----------
 // Generation is a generator so it can be spread over frames under a time budget.
 // v11.447: a cell is the one thing built with the reef's blocks on its ground (world.js RB_OFF), so they are on from step to step here and off between
@@ -20958,6 +20962,79 @@ function cullChunks(dt){
   reefDraw(); // the reef's skin (v11.404, coral.js)
   flDraw(); // the animals in its shade (v11.448, flowers.js)
   poolCull(dt); // the species pools follow the cells' visibility (v11.52.1; v11.125 by flags)
+}
+
+// placing.js — where the animals of a cell are put as it loads, and the ledger's recruits after (v11.512: out of chunks.js, word for word, so that a change to where an animal stands does not touch the file that builds the ground).
+// ---------- creatures per cell ----------
+// a point in the cell where the envelope holds (weighted rejection); swimmers get proper water (floor under -5), not the surf
+function chunkPoint(ch,rng,env,land){for(let k=0;k<40;k++){const x=ch.x0+rng()*CELL,z=ch.z0+rng()*CELL,h=ch.h(x,z);if(land?h<=0.5:h>=-5)continue;if(env&&rng()>=ch.w(env,x,z))continue;return V3(x,h,z);}return null;}
+// the cell's mean tolerance for an envelope, over a 6x6 grid of points
+// (v11.33: cellW is gone — ecology.js ecoCap does the same 6x6 mean over a cell and is the one the ledger uses.)
+function openY(ch,p,rng,lo,hi){if(p.y<OXY.top)return -60-rng()*260; // over the deep the open water's hunters keep above the oxygen minimum (DEEP §2; the chemocline's -450 to v11.95)
+  return clamp(p.y+lo+rng()*(hi-lo),p.y+4,-8);}
+// v11.26: a cell spawns what the ledger holds for it (ecology.js ecoTake), placed by kind through placeKind — the same routine the
+// ledger's recruits use (ecoTick), with off:true (out of the player's sight) and juv:true (born small). The sailers' fleets are the
+// lee's and outside the ledger: drifters die of nothing.
+function* spawnChunkCreatures(ch,rng){
+  const c=ecoCellOf(ch);if(c<0)return;ecoCap(c,ch); // the ledger's cell (v11.105: its patch split if it was coarse)
+  // the sailers' fleets: where the eddies keep drifters (the retention field, world.js leeW), on the water, over deep ground; one great sailer in three cells
+  const cw=cellLee(ch);if(cw>0.3){const n=Math.round((1+3*cw)*Q.creatures);let g=rng()<0.35;
+    for(let k=0;k<n+(g?1:0);k++){let p=null;for(let tr=0;tr<12&&!p;tr++){const x=ch.x0+rng()*CELL,z=ch.z0+rng()*CELL;if(leeW(x,z)>0.3&&ch.h(x,z)<-40)p=V3(x,0,z);}if(!p)break;
+      const kind=g&&k===n?'greatsailer':'sailer',c=spawn(ch,kind,p,rng);c.g.rotation.y=rng()*TAU;yield;}}
+  for(let ei=0;ei<SPAWN.length;ei++){const e=SPAWN[ei];if(POP.k[ei][c]<0.02)continue;const n=ecoTake(ei,c,rng);if(n>0){const placed=yield* placeKind(ch,e,n,rng,{ent:ei});POP.n[ei][c]=placed/Q.creatures;}} // the ledger holds what stood (a hook with no structure to hang in is not owed)
+}
+// a point for a kind in the cell, off the player's screen if asked (further than 110 m, or behind the camera and past 30): the
+// recruits are never seen appearing
+function kindPoint(ch,rng,e,off){for(let tr=0;tr<(off?8:1);tr++){const p=chunkPoint(ch,rng,e.env,!!e.land);if(!p)return null;if(!off||mode!=='play')return p;
+  const dx=p.x-player.pos.x,dz=p.z-player.pos.z,d2=dx*dx+dz*dz;if(d2>110*110)return p;if(d2>30*30){T1.set(dx,0,dz);T2.set(0,0,-1).applyQuaternion(camera.quaternion);T2.y=0;if(T1.dot(T2)<0)return p;}}return null;}
+// the best of a cell's points for a kind's stations (v11.223, creatures_defs.js STATION): an 8×8 grid jittered over the cell, each scored by the kind's
+// envelope and its stations off the cell's own heights (the rise to a neighbour STATION_RUN m off in eight directions — the ledger's 6×6 points are as
+// far apart), one drawn by its score squared. Writes the point (on the ground) into p and the wall's way (toward the higher ground) into dir; false
+// when the cell has none
+const STATION_RUN=CELL/6,ST_DIR=[[1,0],[-1,0],[0,1],[0,-1],[0.7071,0.7071],[0.7071,-0.7071],[-0.7071,0.7071],[-0.7071,-0.7071]],ST_W=new Float32Array(64),ST_X=new Float32Array(64),ST_Z=new Float32Array(64),ST_D=new Int8Array(64);
+function stationPoint(ch,e,D,rng,p,dir,st){let tot=0; // st: the row's stations (stOf, v11.230.1)
+  for(let n=0;n<64;n++){const x=ch.x0+((n&7)+0.2+0.6*rng())/8*CELL,z=ch.z0+((n>>3)+0.2+0.6*rng())/8*CELL,h=ch.h(x,z);let rise=0,k=0;
+    for(let q=0;q<8;q++){const r=ch.h(x+ST_DIR[q][0]*STATION_RUN,z+ST_DIR[q][1]*STATION_RUN)-h;if(r>rise){rise=r;k=q;}}
+    const f=ch.f(x,z);let w=envW(e.env,h,ch.slope(x,z),f);if(w>0)w*=stationW(st,h,rise,STATION_RUN,f,D.deepY,x,z);if(w>0&&ccOn(x,z,h))w=0;w*=w;ST_W[n]=w;ST_X[n]=x;ST_Z[n]=z;ST_D[n]=k;tot+=w;}
+  if(tot<1e-6)return false;let u=rng()*tot;
+  for(let n=0;n<64;n++){u-=ST_W[n];if(u<=0||n===63){p.set(ST_X[n],ch.h(ST_X[n],ST_Z[n]),ST_Z[n]);dir.set(ST_DIR[ST_D[n]][0],0,ST_DIR[ST_D[n]][1]);return true;}}
+  return false;}
+// whether a column stands over the ground h there (v11.501): no animal is hung in its rock
+function ccOn(x,z,h){return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]&&ccFloor(x,z)>h+0.5;}
+// whether p is out of the player's sight for a recruit (kindPoint's rule: past 110 m, or behind the camera and past 30)
+function unseenAt(p){if(mode!=='play')return true;const dx=p.x-player.pos.x,dz=p.z-player.pos.z,d2=dx*dx+dz*dz;if(d2>110*110)return true;if(d2>30*30){T1.set(dx,0,dz);T2.set(0,0,-1).applyQuaternion(camera.quaternion);T2.y=0;if(T1.dot(T2)<0)return true;}return false;}
+// place `count` of an entry's kind in the cell in its groups (e.grp), each the way its kind lives: a school for the boids, a pack or
+// herd or three spread round a point, a trap or stone lying on its floor, a hook hung in the structure, a lurker among rock, the
+// pall in the dark, a floor kind on the floor, the big swimmers in open water. Yields after every member (a build is 1–5 ms);
+// returns how many it placed
+function* placeKind(ch,e,count,rng,opt){
+  const kind=e.kind,D=DEFS[kind],ent=opt.ent!==undefined?opt.ent:-1,o={ent:ent,juv:!!opt.juv},st=stOf(e);let placed=0;
+  while(count>0){const g=e.grp?Math.min(e.grp,count):1;count-=g;
+    const p=opt.at?opt.at.clone():kindPoint(ch,rng,e,opt.off);if(!p)break;if(opt.at)p.y=ch.h(p.x,p.z); // at: a hatch, at the clutch
+    if(e.land){p.y+=0.5;spawn(ch,kind,p,rng,o);placed++;yield;continue;}
+    if(D.role==='boid'){if(!opt.juv&&!opt.at){const q=schoolSpot(ch,e);if(q)p.copy(q);} // v11.168: the block's spot for the kind, so the cells round it put their ribbons together
+      p.y=D.mid?openY(ch,p,rng,10,50):clamp(p.y+1.5+rng()*5,p.y+1,-4); // mid (v11.66): a swarm of the water column
+      let s=schoolNear(kind,p,opt.juv?60:SCHOOL.join),left=g; // v11.168: a recruit, or a cell's school at its block's spot, joins a ribbon of its kind with room
+      if(s){const k=Math.min(left,SCHOOL.max-schoolLive(s));for(let i=0;i<k;i++){const q=s.pos.clone().add(V3((rng()-0.5)*4,(rng()-0.5)*2,(rng()-0.5)*4));q.y=clamp(q.y,groundAt(q.x,q.z)+1,-4);const m=spawn(ch,kind,q,rng,schoolOpt(o,rng));m.school=s;s.members.push(m);placed++;yield;}left-=k;}
+      if(left>0){yield* makeSchool(ch,kind,p,left,rng,o);placed+=left;}}
+    else if(D.role==='swarm'){p.y=openY(ch,p,rng,10,40);const c=spawn(ch,kind,p,rng,o);c.pig=swarmPig(p.x,p.y,p.z);c.q=rng();c.home.copy(p);c.flesh=bioMass(c.def);placed++;yield;} // v11.84: a swarm in the open water over its place, its pigment kind read off the crop there; v11.85: its biomass, which the filter feeders eat through (creatures_ai.js filterIntake)
+    else if(st){const dir=V3(0,0,0);if(!stationPoint(ch,e,D,rng,p,dir,st)||(opt.off&&!unseenAt(p)))break; // a kind with stations (v11.223): at the best of the cell's, or not at all — the ledger holds what stood
+      const p0=p.clone(),post=p0.clone(),wall=st.indexOf('wall')>=0;for(let i=0;i<g;i++){const q=i===0?p0:p0.clone().add(V3((rng()-0.5)*6,0,(rng()-0.5)*6));if(i&&ccOn(q.x,q.z,ch.h(q.x,q.z)))q.copy(p0);const fl=i===0?p0.y:ch.h(q.x,q.z); // v11.227.1: a group (e.grp) stands round the station's point, each at its own floor — the quills' stand, as shrimpfish hang together
+        q.y=fl+(D.clear!==undefined?D.clear:D.size*0.35);const c=spawn(ch,kind,q,rng,o);c.wallD=wall?dir:undefined;c.post=post;c.state='sit';if(D.upright){c.pos.y=c.home.y=plumbY(c.def,fl,c);plumbPose(c,true);}else c.home.copy(c.pos);placed++;if(i<g-1)yield;}}
+    else if(e.grp){const sp=kind==='grazer'?16:kind==='arrow'?8:5;for(let i=0;i<g;i++){const q=p.clone().add(V3((rng()-0.5)*sp,0,(rng()-0.5)*sp)),h=ch.h(q.x,q.z);if(e.mid){q.y=h;q.y=openY(ch,q,rng,10,50);}else q.y=D.floor?h+1.5+rng()*1.5:clamp(h+1+rng()*4,h+1,-5);const c=spawn(ch,kind,q,rng,o);if(e.mid)c.pel=true;placed++;yield;}} // mid (v11.230.1): a pack in the water column, which keeps to its depth (setWander)
+    else if(D.role==='trap'){p.y+=(D.clear!==undefined?D.clear:D.size*0.35)+0.05;if(solidPush(p,1.5,null,ch))continue;p.y-=0.05;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;placed++;} // the trap, the stone: lying on its floor, any way round (by role since v11.66)
+    else if(D.role==='ambush'&&D.hang){const n=V3();for(let tr=0;tr<HOOK.tries;tr++){const q=chunkPoint(ch,rng,e.env);if(!q)break;if(opt.off&&!unseenAt(q)||!(yield* perchFind(ch,q.x,q.z,p,n)))continue;const c=spawn(ch,kind,p,rng,o);perchOn(c,p,n);placed++;break;}} // the hook: flat to a face of the rock (creatures_ai.js HOOK), and where there is none, none (v11.512)
+    else if(D.role==='ambush'){let ok=false;for(let tr=0;tr<6&&!ok;tr++){const q=chunkPoint(ch,rng,e.env);if(!q)break;p.copy(q);p.y+=(D.clear!==undefined?D.clear:D.size*0.35)+0.1;ok=!solidPush(p,2,null,ch);}if(!ok)continue;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;placed++;} // the lurker among rock, the hood under the sand (v11.66: by role, at its own clearance)
+    else if(kind==='pall'){if(p.y>OXY.core[0]+20)continue;p.y=Math.max(p.y+10,OXY.core[0]-rng()*(OXY.core[0]-OXY.core[1]));spawn(ch,'pall',p,rng,o);placed++;} // in the oxygen minimum's core, -500..-800, off the mud (v11.96, DEEP §2; below the chemocline to v11.95)
+    else if(D.floor){p.y+=D.size*0.35+0.3;spawn(ch,kind,p,rng,o);placed++;} // rasp, watcher, tread, picker, scuttle: on the floor
+    else if(kind==='veil'){p.y=openY(ch,p,rng,30,110);spawn(ch,'veil',p,rng,o);placed++;}
+    else if(kind==='ridge'||kind==='ortho'||kind==='abyssal'){p.y=openY(ch,p,rng,15,80);const c=spawn(ch,kind,p,rng,o);placed++;if(D.spear&&!opt.off&&bandPut(c)&&!opt.juv)for(let q=bandGather(ch,ent);q>0;q--){yield;bandPut(spawn(ch,kind,p,mulberry((ch.i*7919^ch.j*104729^q*31)>>>0),o));placed++;}} // v11.493: an ortho with the pack that is near (orthos.js)
+    else if(kind==='great'){p.y=openY(ch,p,rng,4,12);spawn(ch,'great',p,rng,o);placed++;}
+    else if(kind==='eel'){p.y=openY(ch,p,rng,2,12);spawn(ch,'eel',p,rng,o);placed++;}
+    else{p.y=openY(ch,p,rng,6,60);spawn(ch,kind,p,rng,o);placed++;}
+    yield;
+  }
+  return placed;
 }
 
 // ---------- the bank: loose ground against what lies on it (v11.472) ----------
@@ -21304,7 +21381,7 @@ function ecoBubble(px,pz){const P=ECO_PT;if(!P.on)return;
 // runs the model every ECO_STEP real seconds over the game hours that passed, then squares the loaded cells with the ledger: where the
 // ledger holds more of an entry than the cell has alive or in eggs, or the cell is owed births (POP.ow), the difference is a clutch (up to a group's worth)
 // near an adult of its kind; the strand's scuttles and the floats, which lay nowhere the game can show, walk in out of sight
-// (chunks.js placeKind with off:true), two a tick
+// (placing.js placeKind with off:true), two a tick
 const ECO_CNT=new Float32Array(64);
 function ecoTick(dt0){
   if(POP.gen){const r=POP.gen.next();if(r.done)POP.gen=null;}
@@ -22298,7 +22375,7 @@ function playerClade(spec,j){ // the player's clade object from a spec: what pla
   const wg=wingsOf(st,j); // v11.371 (flight.js): the wings' numbers, null on a body with none
   return {id:fo||spec.id,kind:bodyKind(spec),name:spec.id&&spec.id!==fo?spec.id:nameOf(fo||spec.id),spec:spec,build:j===1?()=>compile(spec):()=>compile(spec,j*(spec.s||1)),juv:j<1?j:0,
     speed:st.speed*sq,accel:st.accel,turn:st.turn,turnYaw:st.turnYaw,turnPitch:st.turnPitch,liftV:st.liftV*sq,mass:wg?+wg.m.toFixed(2):+(st.mass*1000*j*j*j).toFixed(1),bite:Math.round(st.mass*3+2)*j*j,size:spec.size*j,jet:!!st.jet,legs:!!st.legs,landSpeed:st.legs?st.walk*sq:wg?FLY.walk*sq:undefined,flies:wg, // bite for a spec without the lock: the lab's DEFS rule (specExport, dmg = mass × 3)
-    sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,buoy:wg?'floats':st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+camBody(Math.max(st.trunk*j,wg?0.85*wg.b:0)).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
+    sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,jetJ:st.jet?JET.push*(st.speed+0.4*st.jetImp)*sq:undefined,buoy:wg?'floats':st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+camBody(Math.max(st.trunk*j,wg?0.85*wg.b:0)).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
 }
 const CLADES=['ringmouths','slowbloods','hingeshells'].map(k=>playerClade(SPECS[FOUNDER_OF[k]])); // v11.309: each clade's founder as a new game offers it (the arrow, the needle, the scuttle), in that order — the tests' and the benches' choose(0), choose(1), choose(2)
 // The stage (v11.280; TETHYS.md, the person, 4 Dec 2026: "the player should start in the shallows somewhere"): where the bestiary, the lab, the title
@@ -22318,8 +22395,8 @@ const dispY=floor0+4.5,spawnPos=V3(STAGE.x,floor0+3,STAGE.z);
 const START_H=[-16,-6],START_LAND=[5.5,14];
 function startSpot(C){if(C&&C.flies){const p=startSpot(null);p.y=FLY_H;return p;} // v11.371: a flyer starts gliding (flight.js flyStart)
   const land=!!(C&&C.legs),h=land?START_LAND:START_H;for(let k=0;k<20000;k++){const x=WX0+2000+(WX1-WX0-4000)*Math.random(),z=WZ0+2000+(WZ1-WZ0-4000)*Math.random();if(shallowAt(x,z,h[0],h[1])&&!rbOn(()=>rbNear(x,z)))return V3(x,sampleH(x,z)+(land?(C.clear||0.3)+0.3:3),z);}return spawnPos.clone();}
-/** @typedef {{clade:any,pos:any,vel:any,camO:any,camF:any,yaw:any,pitch:any,byaw:any,bpitch:any,angV:any,g:any,b:any,anim:any,inkT:any,withdrawn:any,cd:any,jetT:any,hurtT:any,lastHurt:any,dead:any,pulse:any,spd:any,biteCD:any,sub:any,wet:any,grounded:any,flopT:any,camAbove:any,camFlipT:any,fp:any,mass:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,grabT:any,heldT:any,heldK:any,holding:any,armT:any,touchF:any,armG:any,armS:any,armF:any,hold:any,held:any,grabKey:any,grabCD:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,sickT:any,hunger:any,starveT:any,waste:any,soft:any,shut:any,armsLost:any,regrow:any,cause:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,onPad:any,def:any,hitRk:any,hitFl:any,landV:any,wasGrounded:any,away:any,sprint:any,eaten:any,oxyD:any,chokeT:any,hopT:any,snapT:any,fovKickT:any,nudgeT:any,nudgeD:any,sw:any,swT:any,ro:any,fl:any,rollV:any,rollBias:any,turnV:any,accV:any,fxAcc:any,fxJet:any,fxFlop:any,wpn:any}} Player — every key the player carries, closed: the literal below in the same order; a key added to it goes here too (v11.193, test/types.js: its last twenty keys — fovKickT, eaten, away… — were set only as play went; they are declared in the literal now, unset, so the player is one shape) */
-const player=/** @type {Player} */({clade:null,pos:V3(STAGE.x,dispY,STAGE.z),vel:V3(0,0,0),camO:V3(0,0,0),camF:false,yaw:0,pitch:0,byaw:0,bpitch:0,angV:0,g:null,b:null,anim:null,inkT:0,withdrawn:false,cd:0,jetT:0,hurtT:0,lastHurt:-100,dead:true,pulse:0,spd:0,biteCD:0,sub:1,wet:true,grounded:false,flopT:0,camAbove:false,camFlipT:0,fp:false,
+/** @typedef {{clade:any,pos:any,vel:any,camO:any,camF:any,yaw:any,pitch:any,byaw:any,bpitch:any,angV:any,g:any,b:any,anim:any,inkT:any,withdrawn:any,cd:any,jetT:any,hurtT:any,lastHurt:any,dead:any,pulse:any,jt:any,spd:any,biteCD:any,sub:any,wet:any,grounded:any,flopT:any,camAbove:any,camFlipT:any,fp:any,mass:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,grabT:any,heldT:any,heldK:any,holding:any,armT:any,touchF:any,armG:any,armS:any,armF:any,hold:any,held:any,grabKey:any,grabCD:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,sickT:any,hunger:any,starveT:any,waste:any,soft:any,shut:any,armsLost:any,regrow:any,cause:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,onPad:any,def:any,hitRk:any,hitFl:any,landV:any,wasGrounded:any,away:any,sprint:any,eaten:any,oxyD:any,chokeT:any,hopT:any,snapT:any,fovKickT:any,nudgeT:any,nudgeD:any,sw:any,swT:any,ro:any,fl:any,rollV:any,rollBias:any,turnV:any,accV:any,fxAcc:any,fxJet:any,fxFlop:any,wpn:any}} Player — every key the player carries, closed: the literal below in the same order; a key added to it goes here too (v11.193, test/types.js: its last twenty keys — fovKickT, eaten, away… — were set only as play went; they are declared in the literal now, unset, so the player is one shape) */
+const player=/** @type {Player} */({clade:null,pos:V3(STAGE.x,dispY,STAGE.z),vel:V3(0,0,0),camO:V3(0,0,0),camF:false,yaw:0,pitch:0,byaw:0,bpitch:0,angV:0,g:null,b:null,anim:null,inkT:0,withdrawn:false,cd:0,jetT:0,hurtT:0,lastHurt:-100,dead:true,pulse:0,jt:new Mantle(),spd:0,biteCD:0,sub:1,wet:true,grounded:false,flopT:0,camAbove:false,camFlipT:0,fp:false,
   mass:6,bound:0,reach:0,shapesW:null,chainW:null,grab:null,grabT:0,heldT:0,heldK:1,holding:0,armT:0,touchF:-1,armG:0,armS:0,armF:false,hold:null,held:0,grabKey:false,grabCD:0,bleed:0,blood:0,wounds:null,paraT:0,stungT:0,sickT:0,hunger:0,starveT:0,waste:0,soft:false,shut:false,armsLost:0,regrow:null,cause:'',speedK:1,turnK:1,live:null,lost:null,cWith:null,onPad:null,def:{size:1.6},hitRk:0,hitFl:0,landV:0,wasGrounded:false,away:undefined,sprint:undefined,eaten:undefined,oxyD:undefined,chokeT:undefined,hopT:undefined,snapT:undefined,fovKickT:undefined,nudgeT:undefined,nudgeD:undefined,sw:undefined,swT:undefined,ro:undefined,fl:flyState(),rollV:undefined,rollBias:undefined,turnV:undefined,accV:undefined,fxAcc:undefined,fxJet:undefined,fxFlop:undefined,wpn:null}); // hitRk/hitFl: this frame's push was against rock / a plant; landV: the speed of the last landing on the floor (audio.js consumes both) // def.size: creatures read it when the player is their target
 // Out of the world (v11.72.1, the person, 21 Sep 2026: "the game should teleport the player out of existence temporarily or make them invis/invuln while
 // they edit"): while the editor at conception is open (line.js conceiveOpen) the body is hidden and nothing in the world can see, smell, chase, hold,
@@ -22418,10 +22495,10 @@ function hurtPlayer(dmg,from){
   P.hurtT=0.7;P.lastHurt=t;P.fovKickT=0.2;P.rollV=(P.rollV||0)+srnd(-1,1)*2.5;hurtEl.style.opacity=1;setTimeout(()=>{hurtEl.style.opacity=0;},240);thump(0.6,80,30,from,0.5,0.1);
   if(from){T4.copy(P.pos).sub(from).normalize();P.vel.addScaledVector(T4,7);}
 }
-function die(cause){ // v11.55: a placed act (combat.js killBy) — swallowed, opened, skewered, crushed, the nerve cord; the slot's animal is dead (the person, 15 Sep 2026): its world kept, the menu, a new animal on continue
-  const P=player;if(P.dead)return;if(crvSafe()){if(cause!=='old'&&cause!=='spent'){releaseAll(P);P.hold=null;P.held=0;for(const c of creatures)if(c.target===P)dropTarget(c,20);}return;} /* v11.376: unhurt, nothing ends it */crvStop();camNote();P.dead=true;P.cause=cause||'';P.bleed=0;P.blood=0;P.eaten=0;P.wounds=null;P.paraT=0;P.stungT=0;releaseAll(P);fadeEl.style.opacity=1;const slot=curSave; // camNote (save.js, v11.47.2): the title screen opens from the spot you died in
-  setTimeout(()=>{if(slot&&curSave!==slot)return;if(curSave&&mode==='play'){slotDeath(P.cause);return;} // v11.74: a death is the slot's it happened in — a new game started inside the fade (seen driving the look by hand) must not be ended by it // a slot: the death is written and the menu comes back (save.js); without one (the tests, the lab) the respawn as before
-    P.pos.copy(spawnPos);P.vel.set(0,0,0);P.inkT=0;P.bleed=0;P.blood=0;P.wounds=null;P.hold=null;P.held=0;P.camAbove=false;P.camFlipT=0;snapMed=true;P.wet=true;P.sub=1;for(const c of creatures){if(c.target===player)dropTarget(c);}camera.position.copy(P.pos).add(V3(0,2,8));setTimeout(()=>{fadeEl.style.opacity=0;P.dead=false;},500);},2800);
+function die(cause,by,act){ // v11.55: a placed act (combat.js killBy) — swallowed, opened, skewered, crushed, the nerve cord; the slot's animal is dead (the person, 15 Sep 2026): its world kept, the menu, a new animal on continue
+  const P=player;if(P.dead)return;if(crvSafe()){if(cause!=='old'&&cause!=='spent'){releaseAll(P);P.hold=null;P.held=0;for(const c of creatures)if(c.target===P)dropTarget(c,20);}return;} /* v11.376: unhurt, nothing ends it */crvStop();camNote();P.dead=true;P.cause=cause||'';P.bleed=0;P.blood=0;P.eaten=0;P.wounds=null;P.paraT=0;P.stungT=0;releaseAll(P);if(!dyeBegin(by,act))fadeEl.style.opacity=1;const slot=curSave; /* v11.512: the death is seen first (dying.js), and the dark falls at its end */ // camNote (save.js, v11.47.2): the title screen opens from the spot you died in
+  dyeWait(()=>{if(slot&&curSave!==slot)return;if(curSave&&mode==='play'){slotDeath(P.cause);return;} // v11.74: a death is the slot's it happened in — a new game started inside the fade (seen driving the look by hand) must not be ended by it // a slot: the death is written and the menu comes back (save.js); without one (the tests, the lab) the respawn as before
+    P.pos.copy(spawnPos);P.vel.set(0,0,0);P.inkT=0;P.bleed=0;P.blood=0;P.wounds=null;P.hold=null;P.held=0;P.camAbove=false;P.camFlipT=0;snapMed=true;P.wet=true;P.sub=1;for(const c of creatures){if(c.target===player)dropTarget(c);}camera.position.copy(P.pos).add(V3(0,2,8));setTimeout(()=>{fadeEl.style.opacity=0;P.dead=false;},500);});
 }
 function bite(){if(CRV.mv)return;playerBite();} // v11.31: combat.js — a gulp, a mouthful of a carcass, or a wound (a tear on what you hold)
 function ability(){
@@ -22473,7 +22550,7 @@ function updateSplashes(dt){
     const y=waveH(r.x,r.z),sc=r.r0*(1+1.0*(1-Math.exp(-r.t/1.5))),op=0.6*(1-k)*(1-k);r.up.position.y=y+RES_UP;r.dn.position.y=y-RES_DN;r.up.scale.set(sc,1,sc);r.dn.scale.set(sc*1.2,1,sc*1.2);r.up.material.opacity=op;r.dn.material.opacity=op*0.7;if(r.ring){const rk=Math.min(1,r.t/3),rs=r.r0*(1+3.2*rk);r.ring.position.y=y+RES_UP+0.02;r.ring.scale.set(rs,1,rs);r.ring.material.opacity=0.5*(1-rk)*(1-rk);}} // the ring runs out to four times the patch over three seconds // the patch doubles over ~4 s and fades by the square, riding the wave
 }
 function updatePlayer(dt){
-  const P=player,C=P.clade;
+  const P=player,C=P.clade;if(dyeing())return; // v11.512: what is dead is a body in the water (dying.js dyeStep)
   P.cd=Math.max(0,P.cd-dt);P.biteCD=Math.max(0,P.biteCD-dt);P.inkT=Math.max(0,P.inkT-dt);P.hurtT=Math.max(0,P.hurtT-dt);
   if(crvSafe())crvKeep(P);if(CRV.mv&&!P.dead){crvStep(dt);return;} // v11.376 (creative.js)
   if(!P.dead&&!P.away&&C&&eaterK(P).hunter&&hungerTick(P,dt))return; // the stomach (v11.73): the ledger's clock on the player's line kind, and starvation is a death like any other. v11.75: a body whose founder hunts nothing (a grazer) feeds off the model as the world's grazers do — no clock, as they have none. v11.85: a body with a sieve is a hunter of the swarms (ecoOf) and runs the clock
@@ -22529,9 +22606,11 @@ function updatePlayer(dt){
   P.grabT=Math.max(0,P.grabT-dt);if(P.grabT<=0||(P.grab&&!P.grab.alive))P.grab=null;
   if(still)sprint=false;
   T2.copy(move).multiplyScalar(spd);if(!walker)T2.y+=((BUOY_V[C.buoy]||0)*liftOf(C,P.vel.length())-(C.canSwim?0:WALK.sink))*sub; // the thrust along the body, and derive's buoyancy as a drift (a sinking body swims a little nose-up to hold its depth); a legs-only body off the floor sinks
+  const jetting=!!C.jet&&FX.jet&&!still&&!P.dead&&!walker&&sub>=0.5&&(sprint||P.jt.sq||P.jt.ask>0||jetGlides(P,bf,spd,moving,brake));
   const gl=FX.glide&&!walker&&sub>=0.5&&!still?FX.glideK:0,ak=C.accel*(brake?lerp(STEER.brake,GLIDE.brake,gl):moving?1:Math.pow(GLIDE.coast,gl)); // v11.502: let go of, it glides
   if(walker){const k=1-Math.exp(-WALK.acc*dt);P.vel.x=lerp(P.vel.x,T2.x,k);P.vel.z=lerp(P.vel.z,T2.z,k);if(sub>=0.5)P.vel.y=lerp(P.vel.y,T2.y,k);else P.vel.y-=GRAV*(1-sub)*dt; // along the slope; on the strand gravity holds it down
     if(my>0&&!still&&P.vel.y<=0.1){P.vel.y=sub>=0.5?WALK.hop:(C.jump||5);P.hopT=0.3;}} // the hop off the floor, the jump on the strand
+  else if(jetting)jetSwim(P,C,bf,th,spd/C.speed*(dirK?al:1),rev,T2.y-move.y*spd,sub,dt); // v11.512 (jet.js): under the jet it is thrown and glides, and the fins are still
   else if(sub>=0.999)P.vel.lerp(T2,1-Math.exp(-ak*dt));
   else{
     P.vel.lerp(T2,1-Math.exp(-ak*sub*dt));P.vel.y-=GRAV*(1-sub)*dt;P.vel.multiplyScalar(1-0.12*(1-sub)*dt);
@@ -22542,11 +22621,12 @@ function updatePlayer(dt){
   }
   // the jet: every 0.5 s a squeeze, its impulse (jetImp) delivered as a thrust over the first JET_W of the cycle — the same
   // push, but a velocity that ramps over ten frames rather than jumps, so the body and the arms behind it aren't whipped. Along the body's axis (v11.77), back at the funnel's share with s
-  if(C.jet&&sprint&&!still&&!P.dead&&sub>0.3){P.jetT-=dt;if(P.jetT<=0){P.jetT=0.5;P.pulse=1;}
+  if(C.jet&&FX.jet){if(!jetting){jetRest(P,dt);P.jt.back*=Math.exp(-JET.camBack*dt);P.jetT=Math.min(P.jetT,0.1);}}
+  else if(C.jet&&sprint&&!still&&!P.dead&&sub>0.3){P.jetT-=dt;if(P.jetT<=0){P.jetT=0.5;P.pulse=1;}
     const w=P.jetT-(0.5-JET_W);if(w>-dt){const f=Math.min(dt,w+dt)/JET_W;P.vel.addScaledVector(bf,C.jetImp*sub*f*(th<0?-rev:1));}} // the squeeze along the body, back at the funnel's share with s
   else P.jetT=Math.min(P.jetT,0.1);
   if(P.withdrawn||P.shut){P.vel.y-=0.6*dt;P.vel.multiplyScalar(1-1.5*dt);}
-  const vmax=C.speed*(C.sprint||1)*1.7;
+  const vmax=C.speed*(C.sprint||1)*(jetting?JET.top:1.7);
   if(sub>=0.5){if(P.vel.length()>vmax&&!C.flies)P.vel.setLength(vmax);} // v11.371: a diver goes in at its dive's speed and the water slows it (the thrust's rate, above)
   else{const hv=Math.hypot(P.vel.x,P.vel.z);if(hv>vmax){P.vel.x*=vmax/hv;P.vel.z*=vmax/hv;}if(P.vel.y<-30)P.vel.y=-30;}
   }
@@ -22581,10 +22661,10 @@ function updatePlayer(dt){
 // After the creatures have moved and bodies have pushed apart (creatures_ai.js): the body where it ended up, the pose, the
 // arms simulated against the creatures around it. The camera is camFrame's, once a frame (v11.210).
 function finishPlayer(dt,near){
-  const P=player,C=P.clade;
+  const P=player,C=P.clade;if(dyeing())return;
   if(CRV.mv!=='go')P.g.position.copy(crvPos(P));P.spd=P.vel.length();
   {const ro=P.sub>0.95?1:0;if(P.ro!==ro){P.ro=ro;P.g.traverse(o=>{if(o.isMesh)o.renderOrder=ro;});}} // the body's place in the opaque pass (v11.51, atmosphere.js refrMark): under water it draws after the refraction's copy of the frame, so the surface never samples it and smears its edge into the sky; in the air, or crossing, it is in the copy and seen through the surface refracted like the land
-  P.anim(t,P.spd,{fly:C.flies?P.fl:undefined,jet:(P.sprint&&C.jet)||(!!C.flies&&P.fl.on),withdrawn:P.withdrawn,pulse:P.pulse,strike:P.hold?1:0,snap:P.biteCD>0.2?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0,limb:!!P.wpn&&P.wpn.ph>0}); // snap (v11.506): it has just bitten, and arms with an elbow go out with the bite (the catchers); strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
+  P.anim(t,P.spd,{fly:C.flies?P.fl:undefined,jet:(C.jet&&(P.sprint||FX.jet&&P.jt.sq))||(!!C.flies&&P.fl.on),withdrawn:P.withdrawn,pulse:P.pulse,mant:C.jet&&FX.jet?P.jt:null,strike:P.hold?1:0,snap:P.biteCD>0.2?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0,limb:!!P.wpn&&P.wpn.ph>0}); // snap (v11.506): it has just bitten, and arms with an elbow go out with the bite (the catchers); strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
   bodyPose(P,dt,P.byaw); // v11.53 (fx.js): squash and stretch, banking, the bite's snap — after the anim, before the rigs step. v11.77: the bank from the body's own turn, not the heading's
   stepRigs(P,near,dt);
   P.pulse=Math.max(0,P.pulse-dt*2);P.snapT=Math.max(0,(P.snapT||0)-dt);P.nudgeT=Math.max(0,(P.nudgeT||0)-dt);P.fovKickT=Math.max(0,(P.fovKickT||0)-dt); // v11.53 (fx.js): the bite's snap, the camera's nudge toward it, the hurt's fov kick; squash and stretch and banking
@@ -22600,7 +22680,7 @@ function camDip(C){const arm=camArm(C);return Math.atan2(arm*CAM_LIFT*(1-CAM_AIM
 const CAM_SHY=0.5;
 function camClear(p){for(const c of nearList)if(c.alive&&c.shapesW&&c.pos.distanceTo(p)<c.bound+CAM_SHY)sphereOutOf(p,CAM_SHY,null,c.shapesW);}
 function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepped — from the body as drawn (P.g.position, set between the last two steps by lerpApply) and the heading as the mouse left it, so the look has no step's lag and the body does not slide in the frame while the camera orbits. Nothing the sim reads is the camera's
-  const P=player,C=P.clade,cf=P.camF;P.camF=false;if(!C)return;if(ABV.on){abvCam(dt);return;}if(CRV.mv==='cam'){crvCam(dt);return;}if(CRV.mv==='go'){crvTravel(dt);return;}const bp=P.g.position;
+  const P=player,C=P.clade,cf=P.camF;P.camF=false;if(!C)return;if(ABV.on){abvCam(dt);return;}if(CRV.mv==='cam'){crvCam(dt);return;}if(CRV.mv==='go'){crvTravel(dt);return;}if(dyeing()){dyeCam(dt);return;}const bp=P.g.position;
   if(CRV.mv==='fly'){if(CRV.lx===CRV.lx){const c=camera.position;c.x+=bp.x-CRV.lx;c.y+=bp.y-CRV.ly;c.z+=bp.z-CRV.lz;}CRV.lx=bp.x;CRV.ly=bp.y;CRV.lz=bp.z;} // v11.376: at 500 m/s the eased camera would trail 60 m behind: it rides with the body, and only its turn is eased
   // the camera's angles are the heading's — the mouse's, as before v11.77 (v11.77.1, the person: a camera that moves on its own disorients); the heading
   // is held within HEAD_MAX of the body's facing (updatePlayer), so the camera never looks the animal in the face. Its up is composed from the same
@@ -22610,7 +22690,7 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   const fwd=T3.set(-sy*cp,sp,-cy*cp); // the heading's direction: where the camera's arm runs back from, and (dipped) where it looks — its up is composed at the look, below
   const arm=camArm(C),lift=arm*CAM_LIFT; // the third-person arm and how far above the body's line it sits — a share of the arm, so a 21 m sickle is looked down on as much as a 3 m finback (v11.79: 1.4 m flat put the camera on the body's own axis, "positioned exactly behind … like I was driving a racecar")
   if(P.fp){const nose=(P.b&&P.b.F?P.b.F.nose*P.g.scale.x:C.size)+FP_AHEAD;T2.copy(bp).addScaledVector(bodyFwd(P,T1),nose);} // at the nose, along the body
-  else{T2.copy(bp).addScaledVector(fwd,-arm).addScaledVector(UP,lift);if(P.fl.on)T2.addScaledVector(P.vel,CAM_FLY); /* v11.371: the camera eases after the body at 8/s, an eighth of a second behind: at a dive's 40 m/s the body left the frame */ // v11.48: CAM_K.arm from the readout's tuner
+  else{T2.copy(bp).addScaledVector(fwd,-arm).addScaledVector(UP,lift);if(FX.jet&&FX.camFx&&P.jt.back>0.001)T2.addScaledVector(bodyFwd(P,T1),-P.jt.back); /* v11.512: left behind by a throw, and catching up (jet.js) */if(P.fl.on)T2.addScaledVector(P.vel,CAM_FLY); /* v11.371: the camera eases after the body at 8/s, an eighth of a second behind: at a dive's 40 m/s the body left the frame */ // v11.48: CAM_K.arm from the readout's tuner
   const ch=floorAt(T2.x,T2.z,T2.y)+1.0;if(T2.y<ch)T2.y=ch;}
   // camAbove is which side the camera's natural spot is on, with hysteresis: it flips CAM_FLIP past the wave and never within CAM_DWELL of
   // the last flip (a wave passing the spot is not a reason to change the light). Since v11.42 it drives only the light's crossfade, the sound
@@ -25169,7 +25249,7 @@ function openWound(o,by,ci,rho,at,vessel){const cl=cladeOf(o),rT=trunkR(o),a=Mat
   return w;}
 // the kill by the edge where it bit: through the vitals
 function killAt(o,by,at,edge,act){const cl=cladeOf(o);bloodBurst(at,16,cl);hitFx(o,by,at,24);thump(0.6,90,40,o===player?null:at,1,0.1);
-  if(o===player){die((act||actOf(edge))+' by a '+(by===player?'player':by?by.kind:'bite'));return;}
+  if(o===player){die((act||actOf(edge))+' by a '+(by===player?'player':by?by.kind:'bite'),by,act||'bitten');return;}
   kill(o,by,false);}
 const WL=[0,0,0],WL2=[0,0,0];
 // how far up capsule ci the point is (0 its tail end, 1 its head's), and whether a bite of that depth there is through to the vitals (the nape from above, or the front)
@@ -25455,7 +25535,7 @@ function placedAct(h){const a=h.a,b=h.b;if(b!==player&&!b.alive)return;
   dropTarget(a,SUBDUE.bored);}
 function actOf(e){return e==='point'?'skewered':e==='crush'?'crushed':e==='cut'?'opened':e==='beak'||e==='blades'?'bitten at the nerve cord':'dismembered';}
 function killBy(h,act){const a=h.a,b=h.b,at=h.at||b.pos,cl=cladeOf(b);bloodBurst(at,16,cl);hitFx(b,a,at,24);thump(0.6,90,40,b===player?null:at,1,0.1);
-  if(b===player){die((act==='swallowed'?'swallowed by':act+' by')+' a '+(a===player?'player':a.kind));return;}
+  if(b===player){die((act==='swallowed'?'swallowed by':act+' by')+' a '+(a===player?'player':a.kind),a,act);return;}
   kill(b,a,act==='swallowed');}
 function slowOf(o){return bloodK(o)*(o.stungT>0?STING.slow:1)*(o.sickT>0?POISON.slow:1)*(o.speedK||1)*((o.held||0)>0?stamK(o):1)*(o===player?1:o.therm);} // v11.231: a cold slowblood's activity (creatures_ai.js THERM; 1 for the rest) // the blood lost (v11.91), the sting, the poison, the live spec's derive against the whole body's (v11.57), the stamina while held (v11.93: the struggle fades)
 function bleeding(o){return o===player?player.bleed>1e-5&&!playerGone()&&player.inkT<=0:o.bleed>1e-5;}
@@ -25491,12 +25571,17 @@ function bloodTick(o,dt){const L=o.blood||0;if(!(L>0))return;
   if(o!==player&&L>BLOOD.weak&&(o.def.role==='hunter'||o.def.role==='ambush')&&o.state!=='flee'&&o.target){dropTarget(o);o.state='flee';o.fleeT=LOSE.flee;o.dread=lastWounder(o);}} // the life–dinner rule: a hunter losing blood leaves what it was after — away from what wounded it (v11.228)
 function lastWounder(o){const W=o.wounds;let best=null,bq=0;if(W)for(const w of W)if(w.by&&w.q>=bq){bq=w.q;best=w.by;}return best;}
 function bledOut(o){const by=lastWounder(o);
-  if(o===player){die('bled out'+(by?' after a '+(by===player?'player':by.kind)+"'s bite":''));return;}
+  if(o===player){die('bled out'+(by?' after a '+(by===player?'player':by.kind)+"'s bite":''),by,'bled out');return;}
   const near=by&&by!==player&&by.alive&&by.pos.distanceTo(o.pos)<BLOOD.near?by:by===player&&player.pos.distanceTo(o.pos)<BLOOD.near?player:null;kill(o,near,false);}
 // ---------- blood ----------
 // one point cloud for all the blood in the water (like the snow, atmosphere.js: a size and an alpha per point through the same points
 // patch, lit like the snow and by the player's light); each point drifts with the current and the flow round the bodies, spreads, and fades
 const BL_N=Q.tier==='low'?240:480,blP=new Float64Array(BL_N*3),blPG=new Float32Array(BL_N*3),blV=new Float32Array(BL_N*3),blC=new Float32Array(BL_N*3),blS=new Float32Array(BL_N*2),blL=new Float32Array(BL_N),blA=new Float32Array(BL_N);let blNext=0,blLive=0;
+// v11.512 (the person watches their own death now, and a few paces off): a cloud and not a slab. To v11.511 a point grew by 0.27 m a second to a metre and a half across, each as dark as it had begun, and a wound's all lay in one
+// place. Now it is a third of a metre at the most, and it is the cloud that grows: each goes its own slow way (blW) and is the thinner the longer it has been out
+const BLPT={size:[0.45,0.8],grow:0.22,most:1.15, // of blM.size (0.3 m): at the start, what a second adds, the most
+  out:0.3,dark:0.6,thin:0.9}; // m/s its own way at first, less as it goes; how dark one is at first, and how fast it thins: 1/(1 + this × s). A cloud is dark where many of them are
+const blW=new Float32Array(BL_N*3);{const r=mulberry(511);for(let i=0;i<BL_N;i++){const y=r()*2-1,a=r()*TAU,h=Math.sqrt(1-y*y),k=0.3+0.7*r();blW[i*3]=Math.cos(a)*h*k;blW[i*3+1]=y*k;blW[i*3+2]=Math.sin(a)*h*k;}}
 const blG=new THREE.BufferGeometry();blG.setAttribute('position',new THREE.BufferAttribute(blPG,3));/* v11.113: blP the simulation in doubles, blPG the GPU's copy against the render origin (atmosphere.js, the snow) */blG.setAttribute('color',new THREE.BufferAttribute(blC,3));blG.setAttribute('aSz',new THREE.BufferAttribute(blS,2));
 const blM=new THREE.PointsMaterial({color:0xcfe6ee,size:0.3,transparent:true,opacity:0.8,depthWrite:false,vertexColors:true});
 blM.onBeforeCompile=function(sh){const n=ptsLit(sh,40,0.4,1.5,false);if(n!==5)console.warn('blood: points chunks not as expected ('+n+' of 5); the blood is lit by the ambient alone');}; // the snow's patch (atmosphere.js ptsLit): the world's light where each point is (v11.236)
@@ -25509,17 +25594,17 @@ function bloodBurst(p,n,clade,sp){if(!FX.blood||!p)return;if(p.y>waveH(p.x,p.z))
     blP[i3]=p.x+rnd(-0.15,0.15);blP[i3+1]=p.y+rnd(-0.15,0.15);blP[i3+2]=p.z+rnd(-0.15,0.15);
     blV[i3]=rnd(-1,1)*sp;blV[i3+1]=rnd(-1,1)*sp*0.7;blV[i3+2]=rnd(-1,1)*sp;
     const k2=rnd(0.75,1.1);blC[i3]=col[0]*k2;blC[i3+1]=col[1]*k2;blC[i3+2]=col[2]*k2;
-    blL[i]=rnd(2.5,4.5);blA[i]=blL[i];blS[i*2]=rnd(0.6,1.2);blS[i*2+1]=1;}
+    blL[i]=rnd(2.5,4.5);blA[i]=blL[i];blS[i*2]=rnd(BLPT.size[0],BLPT.size[1]);blS[i*2+1]=1;}
   blLive=BL_N;blood.visible=true;}
 function updateBlood(dt){
   if(!blLive){blood.visible=false;return;}
   blM.color.copy(pm.color); // the light on the snow is the light on the blood (atmosphere.js updateAtmosphere)
   let live=0;const kf=1-Math.exp(-4*dt),ks=Math.exp(-1.6*dt);
   for(let i=0;i<BL_N;i++){if(blS[i*2+1]<=0)continue;const i3=i*3;blA[i]-=dt;if(blA[i]<=0){blS[i*2+1]=0;blP[i3+1]=-1e4;continue;}
-    live++;const x=blP[i3],y=blP[i3+1],z=blP[i3+2];flowAt(x,y,z,HV);
-    blV[i3]=(blV[i3]+(HV.x+CURV.x-blV[i3])*kf)*ks;blV[i3+1]=(blV[i3+1]+(HV.y+CURV.y-0.04-blV[i3+1])*kf)*ks;blV[i3+2]=(blV[i3+2]+(HV.z+CURV.z-blV[i3+2])*kf)*ks;
+    live++;const x=blP[i3],y=blP[i3+1],z=blP[i3+2],f=blA[i]/blL[i],o=BLPT.out*f;flowAt(x,y,z,HV);
+    blV[i3]=(blV[i3]+(HV.x+CURV.x+blW[i3]*o-blV[i3])*kf)*ks;blV[i3+1]=(blV[i3+1]+(HV.y+CURV.y-0.04+blW[i3+1]*o-blV[i3+1])*kf)*ks;blV[i3+2]=(blV[i3+2]+(HV.z+CURV.z+blW[i3+2]*o-blV[i3+2])*kf)*ks;
     blP[i3]=x+blV[i3]*dt;blP[i3+1]=y+blV[i3+1]*dt;blP[i3+2]=z+blV[i3+2]*dt;
-    const f=blA[i]/blL[i];blS[i*2]+=dt*0.9;blS[i*2+1]=Math.min(1,f*2.5)*0.85;}
+    blS[i*2]=Math.min(BLPT.most,blS[i*2]+dt*BLPT.grow);blS[i*2+1]=Math.min(1,f*2.5)*BLPT.dark/(1+BLPT.thin*(blL[i]-blA[i]));}
   blLive=live;{const ox=ORIGIN.x,oz=ORIGIN.z;for(let i=0;i<BL_N;i++){blPG[i*3]=blP[i*3]-ox;blPG[i*3+1]=blP[i*3+1];blPG[i*3+2]=blP[i*3+2]-oz;}blood.position.set(ox,0,oz);}blG.attributes.position.needsUpdate=true;blG.attributes.aSz.needsUpdate=true;blG.attributes.color.needsUpdate=true;
 }
 // ---------- the player ----------
@@ -25961,8 +26046,8 @@ const FX_TC=[0,0,0],FX_S={}; // v11.497: three numbers, as terrainColor writes t
 function fxSilt(x,y,z,n,sp){const s=sample(x,z,FX_S);terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC;fxEmit(0,x,Math.max(y,s.h+0.15),z,n,sp===undefined?0.6:sp,[c[0]*1.15+0.05,c[1]*1.15+0.05,c[2]*1.1+0.05]);}
 function fxBubbles(x,y,z,n){fxEmit(1,x,y,z,n,0.08,[0.86,0.93,0.95]);}
 const FX_BODY=[0.5,0.5,0.5];
-function bodyColor(o,out){ // a random vertex colour off the body's first coloured mesh: the prey's own flesh, whatever the coat
-  let m=null;o.g.traverse(q=>{if(!m&&q.isMesh&&q.geometry&&q.geometry.attributes.color)m=q;});if(!m)return out;const a=m.geometry.attributes.color.array,k=Math.floor(Math.random()*(a.length/3))*3;out[0]=a[k];out[1]=a[k+1];out[2]=a[k+2];return out;}
+function bodyColor(o,out){ // the mean of eight vertex colours at random off the body's first coloured mesh: the prey's own flesh, whatever the coat (v11.512; one alone to v11.511, and where that was the dark inside of a plate every scrap was black)
+  let m=null;o.g.traverse(q=>{if(!m&&q.isMesh&&q.geometry&&q.geometry.attributes.color)m=q;});if(!m)return out;const a=m.geometry.attributes.color.array;out[0]=out[1]=out[2]=0;for(let i=0;i<8;i++){const k=Math.floor(Math.random()*(a.length/3))*3;out[0]+=a[k]/8;out[1]+=a[k+1]/8;out[2]+=a[k+2]/8;}return out;}
 function fxScraps(o,at,n){if(!o||!o.g)return;const c=bodyColor(o,FX_BODY);fxEmit(2,at.x,at.y,at.z,n,1.4,[c[0]*0.9,c[1]*0.9,c[2]*0.9]);}
 // the emitters that run on their own clock: a body moving on the floor (the player's flop and walk, the crawlers, anything grounded and
 // going), a jet fired within reach of the sand, a trap striking out of it, the seeps' bubbles (chunks.js keeps a cell's seep tops)
@@ -26674,6 +26759,115 @@ function bodiesLoad(ch){for(let i=BODIES.length-1;i>=0;i--){const R=BODIES[i];if
 function bodiesOut(){const A=BODIES.slice();for(const c of carcasses)if(bodyKept(c))A.push(bodyOut(c));return A.slice(-BODY_N);} // the save (save.js): those away, and those here
 function bodiesIn(a){BODIES.length=0;if(!Array.isArray(a))return;for(const o of a){if(!o||!DEFS[o.kind]||!Array.isArray(o.q)||o.q.length!==4)continue;const R={kind:o.kind,q:o.q.map(Number),juv:!!o.juv,soft:!!o.soft};let ok=R.q.every(Number.isFinite);for(const k of ['x','y','z','m0','flesh','seed','ent','var','k','d']){R[k]=+o[k];if(!Number.isFinite(R[k]))ok=false;}if(ok&&R.m0>0&&R.k>0.2&&R.k<5)BODIES.push(R);if(BODIES.length>=BODY_N)break;}}
 
+// dying.js — the player's death, as it is seen (v11.512; the person, 2 Jan 2027: "Allow player to actually be visually gulped down when eaten"; "Fix player
+// camera during death, where you are visibly still alive after and the fish swims off after biting you")
+//
+// To v11.511 a death was the screen going black over an animal still swimming: its stroke, its eyes and the mouse's hand on the camera went on, what had killed it lost interest in
+// what was no longer prey (playerGone) and left, and the menu came 2.8 s later. Now what is dead is an animal like any other that dies. At the death a creature of the player's own
+// build (line.js lineKind) takes its place, in the pose, at the speed and with the limbs it had (dyeBody), and is killed by the world's own rule (creatures_ai.js kill): a body
+// limp from that step (eating.js corpseMake), that bleeds, turns over and sinks, is fed on by what killed it and by what smells it, and rots where it comes to lie. Nothing here
+// moves it or eats it but that, with one exception: a mouth that can take it whole (combat.js swallows, or a hold that ended in the mouth) has it drawn in, end first, in two to
+// four gulps (dyeDraw) — what kill does for any other prey in half a second (eating.js gulpShow), at the length of a thing that is looked at, and with the body itself.
+//
+// The camera (dyeCam) is nobody's: the mouse turns nothing. It starts from exactly where it was and looks where it looked, and from there comes round to hold the body, drawing
+// slowly back, to the side of the line between the body and what is at it, out of the ground, the rock and the animals. Swallowed, it is drawn in to the mouth, the light goes as
+// the mouth shuts, and it is outside again: the animal swims on with you in it. player.pos goes with the body (or the one it is in), so what is drawn, lit and streamed is there.
+// Space or enter ends it sooner (DYING.key s on at the earliest). Then the menu or the young, as before (player.js die).
+const DYING={all:7.6,fade:1.7, // s from the death to what comes after it, the last of them the dark falling
+  eaten:3.4,after:4, // sooner, if there is nothing more to see: s from the last of it eaten, and from the mouth shut on it
+  key:0.7,cut:0.4, // the key is heard from key s on, and the dark it calls takes cut s
+  turn:0.6,gulp:0.7, // a swallow: s the body is turned to go in, and s a gulp takes
+  on:60, // m ahead of it that it makes for after
+  eyes:[0.3,0.5], // out of first person: s in which the eyes close on it, and in which it is light again from outside. To back out of its own head, past the head of what has it, was to see nothing but flanks
+  dark:0.6,hold:0.05,light:0.9, // s the dark takes as the mouth shuts, how long it is whole, and how long it takes to lift
+  back:[1.5,0.85,5], // the camera draws back to this many times its own arm, or to the two animals' length between them × the second, and never past the third × the body's own
+  side:2, // rad: how far to the side of the line from the body to what is at it the camera comes round, or from where it was, if nothing is
+  lip:{great:1.3}, // m the drawn face stands before the mouth's own point, for a kind in which that is more than three quarters of its gape (the great's hood)
+  bleed:7}; // s the wound goes on giving into the water
+const DYE={on:false,c:null,by:null,whole:false,id:0,go:null,age:0,T:0,falling:false,ph:0,phT:0,n:0,L:0,half:0,zc:0,gp:0,lp:0,wd:1,a0:0,a1:0,bl:0,shut:false,out:false,gh:false,cut:false,work:false,t0:0,h0:0,pt:0,left:false, // t0, h0, pt: the world's clock, its hour and the time played at the death, for the slot's record (save.js slotDeath); left: the page is going, and this is being settled now (dyeLeave); ph: 0 a body in the water, 1 being swallowed, 2 inside; gh: it was looking out of its own eyes, and they are closing: till they have, it is not drawn; cut: the camera is put where it belongs at once
+  to:V3(),o:V3(),q:new THREE.Quaternion(),q1:new THREE.Quaternion(),f:V3(),l:V3(),cq:new THREE.Quaternion(),az:0,az0:0,el:0,r:0,r0:0,side:1,cn:0,fresh:false,seen:false,hint:false}; // to: where what swallowed it goes; o, q, q1: the body in the mouth's frame, and turned to go in; f, l: what the camera goes with and looks at; cq: how it looked at the death
+function dyeing(){return DYE.on&&player.dead;}
+// two bodies of one build: every node, every joint and every limb of the second as it is in the first
+function dyeNode(a,b){b.position.copy(a.position);b.quaternion.copy(a.quaternion);b.scale.copy(a.scale);b.visible=a.visible;const n=Math.min(a.children.length,b.children.length);for(let i=0;i<n;i++)dyeNode(a.children[i],b.children[i]);}
+function dyePose(P,c){const A=P.b,B=c.b,v=P.g.visible;P.g.visible=true;dyeNode(P.g,c.g);P.g.visible=v;c.g.position.copy(c.pos);
+  if(A.rigs&&B.rigs)for(let i=0;i<Math.min(A.rigs.length,B.rigs.length);i++){const ra=A.rigs[i],rb=B.rigs[i];for(let k=0;k<Math.min(ra.chains.length,rb.chains.length);k++){const p=ra.chains[k],q=rb.chains[k];
+      for(const j in p){const v=p[j];if(v instanceof Float32Array||v instanceof Float64Array){if(q[j]&&q[j].length===v.length)q[j].set(v);}else if(typeof v==='number'||typeof v==='boolean')q[j]=v;}}}
+  c.armsLost=P.armsLost||0;c.rigV=P.rigV?P.rigV.slice():undefined;}
+// the death: by is what did it, if anything did, and is still there to eat; act how ('swallowed' a hold that ended in the mouth). True if there is a body to see
+function dyeBegin(by,act){const P=player,D=DYE;D.on=false;D.c=null;D.t0=t;D.h0=clockH;D.pt=playT;if(!P.g||!P.b||!P.clade||mode!=='play')return false;const ch=chunkAt(P.pos.x,P.pos.z);if(!ch)return false;
+  if(by===P||!by||!by.alive||by.gone||by.pos.distanceTo(P.pos)>BLOOD.near)by=null;if(P.fp)ghostBody(P.g,false);
+  const sp=P.clade.spec,c=spawn(ch,lineKind(P.soft?Object.assign({},sp,{coat:softCoat(sp)}):sp),P.pos.clone(),mulberry(7),{ent:-1});if(P.soft){c.b.cover=c.b.cover.map(()=>'skin');c.st.soft=1;}dyePose(P,c);/* killed in the moult, it is as pale and as soft dead as it was, and its valves stay down */c.g.quaternion.copy(P.g.quaternion);c.vel.copy(P.vel);c.sub=P.sub===undefined?1:P.sub;c.bleed=0;setLOD(c,0);c.g.visible=true;c.g.updateMatrix();P.g.visible=false;
+  D.on=true;D.c=c;D.by=by;D.whole=!!by&&(act==='swallowed'||cladeOf(by)==='slowbloods'&&swallows(by,P));D.age=0;D.T=DYING.all;D.falling=false;D.ph=0;D.phT=0;D.cn=0;D.half=0;D.gh=D.cut=false;D.fresh=true;D.bl=act||by?DYING.bleed:0;D.shut=D.out=D.work=D.seen=D.hint=false;
+  if(D.whole&&act!=='swallowed')P.cause='swallowed by a '+by.kind; // and the menu says what was seen: it may have been the bite that opened it that killed it
+  kill(c,by,D.whole);if(P.fp&&!c.gone){D.gh=true;ghostBody(c.g,true);}P.vel.set(0,0,0);return true;}
+// how long the body is, and where the middle of it is
+function dyeLong(c){const D=DYE,s=c.g.scale.x,H=c.corpse.H,z0=H.z[0]-(H.z[1]-H.z[0])/2,z1=H.z[H.N-1]+(H.z[1]-H.z[0])/2;D.L=(z1-z0)*s;D.half=D.L/2;D.zc=(z0+z1)/2*s;}
+// kill's: this one is swallowed here, and slowly (creatures_ai.js). Its place in the mouth's own frame, so it goes with the head that has it
+function dyeTake(c,by){const D=DYE;if(!D.on||c!==D.c||!D.whole||!by||!by.g)return false;corpseMake(c,bioMass(c.def),7);dyeLong(c);
+  D.gp=gapeOf(by)||by.def.size*0.06;D.wd=Math.max(0.01,widestR(c));D.n=clamp(Math.ceil(D.L/(D.gp*3)),2,4);D.ph=1;D.phT=0;
+  mouthOf(by,BP);const u=by.g.quaternion;_q.set(-u.x,-u.y,-u.z,u.w);D.q.copy(_q).multiply(c.g.quaternion);BS.set(0,0,1).applyQuaternion(D.q);D.o.copy(c.g.position).sub(BP).applyQuaternion(_q).addScaledVector(BS,D.zc); // o: its middle
+  BW.set(0,0,BS.z<0?-1:1);BQ.setFromUnitVectors(BS,BW);D.q1.copy(BQ).multiply(D.q);D.a0=D.o.z;D.lp=D.gp*0.75;D.a1=D.lp+D.half*0.85;return true;} // whichever end is nearer the throat goes first; one that is half in the mouth already is let out as far as it takes to turn it
+// a step of it: turned to lie along the throat, then drawn in gulp by gulp, the mouth opening for each, and what is in narrower; its limbs trail after it
+function dyeDraw(h){const D=DYE,c=D.c,by=D.by,T=DYING.turn,G=D.n*DYING.gulp;D.phT+=h;const u=smooth(0,T,D.phT),g=clamp((D.phT-T)/DYING.gulp,0,D.n-1e-4),b=Math.floor(g),fr=g-b,v=D.phT<=T?0:(b+smooth(0.1,0.75,fr))/D.n,last=D.phT>=T+G;
+  if(by.gone||!by.g||!by.alive){dyeDrop();return;} // what had it was killed with it in its mouth
+  by.vel.multiplyScalar(Math.exp(-1.6*h));by.cool=Math.max(by.cool||0,20);by.st.fed=2;by.st.strike=Math.max(by.st.strike||0,last?0:D.phT<=T?0.9:0.35+0.65*(1-smooth(0.35,0.9,fr)));
+  const e=by.g.quaternion;mouthOf(by,BP);_q.copy(D.q).slerp(D.q1,u);BS.set(0,0,1).applyQuaternion(_q);const al=D.a0+(D.a1-D.a0)*u,a=al+(D.lp-D.half*1.1-al)*v;
+  BW.set(D.o.x*(1-u),D.o.y*(1-u),a).addScaledVector(BS,-D.zc).applyQuaternion(e);c.pos.copy(BP).add(BW);c.vel.copy(by.vel);c.g.quaternion.copy(e).multiply(_q);c.sub=by.sub===undefined?1:by.sub;
+  c.g.position.copy(c.pos);limpFrame(c,h);limpStep(c,h);const w=1-(1-clamp(D.gp*0.6/D.wd,0.5,1))*smooth(0.05,0.55,v);c.b.frame.scale.x=w;c.b.frame.scale.y=w;
+  if(c.b.rigs){const w=D.gp*0.4,bx=BP.x,by0=BP.y,bz=BP.z,mx=BM.x,my=BM.y,mz=BM.z;for(const r of c.b.rigs){if(!r.mesh.visible)continue;for(const q of r.chains){const P=q.pts;for(let i=0;i<=q.n*3;i+=3){const x=P[i]-bx,y=P[i+1]-by0,z=P[i+2]-bz,l=x*mx+y*my+z*mz;if(l>=D.lp)continue; // what of a limb is past the lips lies along the throat, not through its side
+          const rx=x-mx*l,ry=y-my*l,rz=z-mz*l,d=len3(rx,ry,rz);if(d<=w)continue;const k=w/d;P[i]=bx+mx*l+rx*k;P[i+1]=by0+my*l+ry*k;P[i+2]=bz+mz*l+rz*k;}}}}
+  c.g.updateMatrix();if(c.b.rigs)for(const r of c.b.rigs)if(r.mesh.visible)rigSkin(r,c.g.matrix.elements);player.pos.copy(c.pos);
+  if(!D.shut&&D.phT>=T+G-DYING.dark){D.shut=true;fadeEl.style.transition='opacity '+DYING.dark+'s';fadeEl.style.opacity='1';}
+  if(last){c.g.visible=false;removeCreature(c);D.ph=2;D.phT=0;dyeSoon(DYING.after);BW.set(0,0,1).applyQuaternion(e);D.to.copy(by.pos).addScaledVector(BW,DYING.on);D.to.y=Math.max(by.pos.y,groundAt(D.to.x,D.to.z)+by.def.size);if(D.to.y>-by.def.size)D.to.y=Math.min(by.pos.y,-by.def.size);thump(0.8,58,24,null,0.5,0.22);}} // heard from inside
+// eaten where it was held, it would lie in the head of what eats it: the jaws and the arms that have it turn it, the end that is next to them and the rest of it out in the water before them, and keep what is next at the lips
+function dyeOffer(h){const D=DYE,c=D.c,by=D.by;if(!by||by.gone||!by.g||!c.corpse||by.state!=='feed'||by.eatB!==c||c.flesh<=0.01)return;if(!D.half)dyeLong(c);
+  siteOf(by,c,BS);BW.set(0,0,1).applyQuaternion(c.g.quaternion);T2.copy(BS).sub(c.pos);const e=BW.dot(T2)<0?-1:1,k=1-Math.exp(-2.2*h);mouthOf(by,BP);T2.copy(BS).sub(BP);const on=T2.dot(BM),lp=DYING.lip[by.kind]||(gapeOf(by)||by.def.size*0.06)*0.75;if(T2.lengthSq()>4*(D.half*D.half+lp*lp))return; // e: which end of it is next; on: how far before the mouth that is
+  BW.multiplyScalar(-e);if(BW.dot(BM)<0.5){BQ.setFromUnitVectors(BW,BM);_q.set(0,0,0,1).slerp(BQ,k);BQ.copy(_q).multiply(c.g.quaternion);c.g.quaternion.copy(BQ);T2.copy(c.pos).sub(BS).applyQuaternion(_q);c.pos.copy(BS).add(T2);}
+  if(on<lp){c.pos.addScaledVector(BM,(lp-on)*k);c.vel.multiplyScalar(1-k);by.vel.multiplyScalar(Math.exp(-10*h));}} // and it stands while it eats
+// what had it is dead: it is loose in the water again, a body like any other
+function dyeDrop(){const D=DYE,c=D.c;D.ph=0;D.by=null;D.whole=false;c.dead=true;c.flesh=bioMass(c.def);c.deadT=0;carcasses.push(c);}
+// each step of the sim while it is seen (step.js)
+function dyeStep(h){const D=DYE,P=player;if(!dyeing())return;const c=D.c,by=D.by;D.age+=h;P.vel.set(0,0,0);P.spd=0;P.fovKickT=Math.max(0,(P.fovKickT||0)-h);P.hurtT=Math.max(0,P.hurtT-h);P.jetT=0;P.pulse=0;
+  if(D.gh){if(D.age<=h+1e-6){fadeEl.style.transition='opacity '+DYING.eyes[0]+'s';fadeEl.style.opacity='1';}else if(D.age>=DYING.eyes[0]+0.05){D.gh=false;D.cut=D.fresh=true;if(c&&!c.gone)ghostBody(c.g,false);if(!D.shut&&!D.falling){fadeEl.style.transition='opacity '+DYING.eyes[1]+'s';fadeEl.style.opacity='0';}}}
+  if(D.ph===1)dyeDraw(h);
+  else if(D.ph===2){D.phT+=h;if(by&&!by.gone){P.pos.copy(by.pos);
+      if(by.alive&&(by.state==='wander'||by.state==='rest')&&by.def.role==='hunter'&&!by.def.floor&&!by.def.legs){by.state='wander';by.wander.copy(D.to);by.wanderT=Math.max(by.wanderT,1);} // on its way, the way it was going: not round on the one that looks, nor down to sleep where it is
+      if(!D.work&&D.phT>DYING.hold+DYING.light*0.6){D.work=true;by.snapT=0.3;by.st.strike=Math.max(by.st.strike||0,0.45);by.st.fed=2;thump(0.35,70,34,by.pos,0.6,0.16);}} // its throat works, once
+    if(!D.out&&D.phT>DYING.hold){D.out=true;D.fresh=true;fadeEl.style.transition='opacity '+DYING.light+'s';fadeEl.style.opacity='0';}}
+  else if(c&&!c.gone){dyeOffer(h);P.pos.copy(c.pos);if(c.flesh<=0.01&&!D.out){D.out=true;dyeSoon(DYING.eaten);}if(D.bl>0){const k=D.bl/DYING.bleed;D.bl-=h;D.cn-=h;if(D.cn<=0){D.cn=0.1+0.35*(1-k);if(c.sub>0.3)bloodBurst(c.pos,k>0.6?2:1,cladeOf(c),0.7);}}}
+  P.sub=c?c.sub:1;P.wet=P.sub>0.5;
+  if(D.age>1.4&&!D.falling&&!D.hint){D.hint=true;hintEl.textContent=isTouch?'tap to go on':'space to go on';hintEl.style.opacity='1';}
+  if(!D.falling&&D.age>=D.T-DYING.fade)dyeDark(DYING.fade);}
+function dyeDark(s){DYE.falling=true;fadeEl.style.transition='opacity '+s+'s';fadeEl.style.opacity='1';hintEl.style.opacity='0';}
+function dyeKey(){const D=DYE;if(!dyeing()||D.age<DYING.key||D.T-D.age<DYING.cut+0.05)return false;D.falling=false;dyeSoon(DYING.cut);dyeDark(DYING.cut);return true;}
+// it is over s from now, if it was to be later
+function dyeSoon(s){const D=DYE;if(D.falling||D.T-D.age<=s)return;D.T=D.age+s;if(D.go)setTimeout(D.go,s*1000);}
+// then: what follows once it has been seen, by the sim's own clock (a slow machine sees all of it); in a page whose timers run at once (the tests) it follows at once
+function dyeWait(then){const D=DYE,id=++D.id;const go=()=>{if(D.id!==id)return;if(dyeing()&&D.age>0&&D.age<D.T-0.01){setTimeout(go,Math.max(30,(D.T-D.age)*1000));return;}D.id++;D.go=null;dyeEnd();then();};D.go=go;setTimeout(go,(D.on?DYING.all:2.8)*1000);}
+// the page is going, or is put out of sight (save.js), with a death still to be seen: what follows it follows now, and is stored. To v11.511 a tab closed within those 2.8 s left the slot as it was before the death; they are 7.6 s now
+function dyeLeave(gone){const D=DYE;if(!D.go||!player.dead||!curSave||mode!=='play')return;D.age=D.T;D.left=!!gone;try{D.go();}finally{D.left=false;}}
+function dyeEnd(){const D=DYE,P=player;if(!D.on)return;D.on=false;if(D.gh&&D.c&&!D.c.gone)ghostBody(D.c.g,false);D.gh=false;if(D.ph===1&&D.c&&!D.c.gone)removeCreature(D.c);if(P.g){P.g.visible=true;if(P.fp)ghostBody(P.g,true);}fadeEl.style.transition='';hintEl.style.opacity='0';D.hint=false;D.c=null;D.by=null;}
+// ---------- the camera ----------
+// once a frame (player.js camFrame): from where it was, round and back, or in to the mouth
+const DYE_F=V3(),DYE_L=V3();
+function dyeCam(dt){if(DYE.gh)return;const D=DYE,P=player,c=D.c,by=D.by&&!D.by.gone&&D.by.g?D.by:null,cam=camera.position,inn=D.ph===2&&!!by,see=inn&&D.out,arm=camArm(P.clade);
+  if(inn){mouthOf(by,DYE_F);DYE_L.copy(DYE_F);if(see)DYE_F.copy(by.g.position);}else{DYE_F.copy(c.g.position);DYE_L.copy(DYE_F);if(by){mouthOf(by,BP);const d=BP.distanceTo(DYE_L);if(D.ph===1)DYE_L.lerp(BP,0.6);else if(d<14)DYE_L.lerp(BP,0.3*(1-smooth(7,14,d)));}}
+  const Lk=by?lengthOf(by):0,Lc=Math.max(1,c?lengthOf(c):1);
+  if(D.fresh){D.fresh=false;
+    if(see){const q=by.g.quaternion,y=Math.atan2(2*(q.x*q.z+q.w*q.y),1-2*(q.x*q.x+q.y*q.y)),s=wrapA(D.az-y)<0?-1:1;D.side=s;D.az=y+s*1.9;D.el=0.22;D.r=Lk*0.95+1.6;D.f.copy(DYE_F);D.l.copy(DYE_F);} // outside again: beside it and a little behind, on the side it was seen from
+    else{D.f.copy(DYE_F);D.l.copy(DYE_L);BS.copy(cam).sub(DYE_F);D.r=D.r0=Math.max(0.3,BS.length());D.az=D.az0=Math.atan2(BS.x,BS.z);D.el=Math.asin(clamp(BS.y/D.r,-1,1));D.cq.copy(camera.quaternion);if(by){BW.copy(by.g.position).sub(DYE_F);D.side=wrapA(D.az-Math.atan2(BW.x,BW.z))<0?-1:1;}}}
+  const on=smooth(0,1.5,D.age),kf=1-Math.exp(-7*dt);D.f.lerp(DYE_F,see?1-Math.exp(-1.1*dt*(1-smooth(0.3,2.2,D.phT))):kf);D.l.lerp(DYE_L,see?1-Math.exp(-5*dt):kf);
+  if(!see){let ta=D.az,te=by?0.18:0.3,tr;
+    if(D.ph>0&&by){mouthOf(by,BP);ta=Math.atan2(BM.x,BM.z)+D.side*0.95;te=0.16;tr=Math.max(1.5,D.gp*3.2+D.L*(D.phT>DYING.turn||inn?0.55:0.95));}
+    else{tr=Math.max(arm*DYING.back[0],by?(Lk*0.6+Lc)*DYING.back[1]:0);tr=Math.min(tr,Math.max(arm*1.2,Lc*DYING.back[2]));if(by){BW.copy(by.g.position).sub(DYE_F);if(BW.x*BW.x+BW.z*BW.z>0.05)ta=Math.atan2(BW.x,BW.z)+D.side*DYING.side;}else ta=D.az0+D.side*DYING.side;}
+    const k=(1-Math.exp(-(D.ph>0?2.6:0.55)*dt))*on;D.az+=wrapA(ta-D.az)*(1-Math.exp(-(D.ph>0?2:by?0.9:0.4)*dt))*on;D.el+=(te-D.el)*k;D.r+=(tr-D.r)*k;if(D.cut){D.az=ta;D.el=te;D.r=tr;}}
+  const ce=Math.cos(D.el);T2.set(D.f.x+D.r*Math.sin(D.az)*ce,D.f.y+D.r*Math.sin(D.el),D.f.z+D.r*Math.cos(D.az)*ce);
+  if(see){BW.copy(T2).sub(by.g.position);const d=BW.length(),m=Lk*0.7+1;if(d<m&&d>0.01)T2.addScaledVector(BW,(m-d)/d);} // should it come round, it is given room
+  {const g=floorAt(T2.x,T2.z,T2.y)+0.8;if(T2.y<g)T2.y=g;}solidPush(T2,0.6,null,null,true);camClear(T2);
+  if(D.cut||see&&!D.seen){D.seen=see;cam.copy(T2);}else cam.lerp(T2,1-Math.exp(-9*dt));{const g=floorAt(cam.x,cam.z,cam.y)+0.5;if(cam.y<g)cam.y=g;}camClear(cam);
+  if(D.l.distanceTo(cam)>0.01){_m.lookAt(cam,D.l,UP);_q.setFromRotationMatrix(_m);if(D.cut)D.cq.copy(_q);if(see)camera.quaternion.copy(_q);else camera.quaternion.copy(D.cq).slerp(_q,smooth(0,D.ph>0?0.9:1.5,D.age));}
+  D.cut=false;camSide(P,T2,dt);applyCam();plight.position.copy(D.f);plight.position.y+=1;camNearSet(CAM_NEAR.min);}
+
 // grazing.js — what eats what grows or lies on the ground does it where you can see it (v11.497, EATING.md §4). The person, 31 December 2026: "Eating is unclear, like what the
 // larger fatter fish are eating, it's needing some kind of visual or something".
 // To v11.487 a grazer had no way of feeding at all: it swam from place to place at half its speed over what it eats, and nothing on the ground was any different for it. By the rules
@@ -26942,8 +27136,8 @@ function updateGrazed(dt){updateCrops(dt);updateMarks(dt);}
 // low sun; a base over shallow water tinted by it. Off, each as v11.177. With tone on, the dome takes the tone curve too since v11.178.
 // reef (v11.438; the person: "a variety of choices to add … or remove so we can tweak it until it looks right"): the reef's pieces, and under it how much of each form there is (coral.js RC.amt), live. What is settled on goes into the forms' own shares and the sliders go.
 // A switch is one line to add: a key in FX_DEF, a row in FX_LIST, and the system reading FX.key where it draws.
-const FX_LIST=[['reef','the reef'],...(FL.on?[['flowers','the reef\'s flowers']]:[]),['autoRes','hold the frame'],['freeLook','free look'],['steady','steady camera'],['glide','glide'],['camFx','camera shake'],['caustics','caustics'],['refract','refraction'],['pixel','pixel light'],['texels','texels'],['texelLight','banded light'],['shadows','shadows'],['statics','world shadows'],['ground','ground shadows'],['sharp','sharp shadows'],['shafts','light shafts'],['plight','own light'],['spectral','per-channel colour'],['crest','crest light'],['halo','halo'],['murk','murk'],['shore','shore foam'],['deep','dark deep'],['dusk','dusk light'],['dlight','depth light'],['mirror','dim mirror'],['rim','window rim'],['winD','window depth'],['golden','golden water'],['warm','warm sun'],['tone','soft highlights'],['eyes','night eyes'],['biolum','bioluminescence'],['snow','marine snow'],['rain','rain'],['clouds','clouds'],['cloudLight','cloud light'],['lagoon','lagoon glow'],['airglow','airglow'],['twilight','twilight bands'],['blood','blood'],['debris','debris'],['flush','flush'],['vignette','vignette']];
-const FX_DEF={autoRes:true,reef:true,flowers:true,lvShelf:0.2,lvDome:0.15,lvRed:0.6,lvBush:0,lvHead:0,lvMat:0,lvCover:1,freeLook:true,lookK:1,steady:true,glide:false,glideK:0.6,camFx:true,caustics:true,cauK:1,pixel:false,texels:false,texelLight:true,shadows:Q.tier!=='low',statics:false,ground:false,sharp:false,shafts:true,snow:true,rain:true,clouds:true,blood:true,debris:true,flush:false,vignette:true,plight:true,eyes:true,biolum:true,refract:true,refrK:1,spectral:true,specK:1,crest:true,crestK:1,halo:true,haloK:1,murk:true,murkK:1,shore:true,shoreK:1,deep:true,dlight:true,dusk:true,mirror:true,rim:true,winD:true,warm:true,tone:true,golden:true,cloudLight:true,airglow:true,twilight:true,lagoon:true}; // shadows: off on the low tier (a phone) until measured there; statics, ground (v11.30): the world's own shadows — the flora, rock and structures, and the terrain — off until measured (scene.js updateShadowS); sharp: both shadow maps at twice the size (scene.js shadowSize)
+const FX_LIST=[['reef','the reef'],...(FL.on?[['flowers','the reef\'s flowers']]:[]),['autoRes','hold the frame'],['freeLook','free look'],['steady','steady camera'],['glide','glide'],['jet','new jet'],['camFx','camera shake'],['caustics','caustics'],['refract','refraction'],['pixel','pixel light'],['texels','texels'],['texelLight','banded light'],['shadows','shadows'],['statics','world shadows'],['ground','ground shadows'],['sharp','sharp shadows'],['shafts','light shafts'],['plight','own light'],['spectral','per-channel colour'],['crest','crest light'],['halo','halo'],['murk','murk'],['shore','shore foam'],['deep','dark deep'],['dusk','dusk light'],['dlight','depth light'],['mirror','dim mirror'],['rim','window rim'],['winD','window depth'],['golden','golden water'],['warm','warm sun'],['tone','soft highlights'],['eyes','night eyes'],['biolum','bioluminescence'],['snow','marine snow'],['rain','rain'],['clouds','clouds'],['cloudLight','cloud light'],['lagoon','lagoon glow'],['airglow','airglow'],['twilight','twilight bands'],['blood','blood'],['debris','debris'],['flush','flush'],['vignette','vignette']];
+const FX_DEF={autoRes:true,reef:true,flowers:true,lvShelf:0.2,lvDome:0.15,lvRed:0.6,lvBush:0,lvHead:0,lvMat:0,lvCover:1,freeLook:true,lookK:1,steady:true,glide:false,jet:true,glideK:0.6,camFx:true,caustics:true,cauK:1,pixel:false,texels:false,texelLight:true,shadows:Q.tier!=='low',statics:false,ground:false,sharp:false,shafts:true,snow:true,rain:true,clouds:true,blood:true,debris:true,flush:false,vignette:true,plight:true,eyes:true,biolum:true,refract:true,refrK:1,spectral:true,specK:1,crest:true,crestK:1,halo:true,haloK:1,murk:true,murkK:1,shore:true,shoreK:1,deep:true,dlight:true,dusk:true,mirror:true,rim:true,winD:true,warm:true,tone:true,golden:true,cloudLight:true,airglow:true,twilight:true,lagoon:true}; // shadows: off on the low tier (a phone) until measured there; statics, ground (v11.30): the world's own shadows — the flora, rock and structures, and the terrain — off until measured (scene.js updateShadowS); sharp: both shadow maps at twice the size (scene.js shadowSize)
 // The low tier's own (v11.203; the person, 21 Nov 2026: "Low verdict yes, turn off effects that kill performance. It's not low if you can't run it
 // on a low device"): the switches that cost a weak GPU most (test/fxcost.js, FX_LOW_OFF) start off on the low tier, and the low tier keeps its own
 // choices (FX_LS: 'tethys.fx.low'), so what was switched on for the high tier never follows a machine down to the low one.
@@ -27618,7 +27812,8 @@ function saveRefresh(cb){ // the slots read again; first, a shadow the page left
 function camNote(){try{const ls=window.localStorage;if(!ls||mode!=='play'||ABV.on)return;const d=V3(0,0,-1).applyQuaternion(camera.quaternion);ls.setItem('tethys.cam',JSON.stringify({p:[r3(camera.position.x),r3(camera.position.y),r3(camera.position.z)],d:[r3(d.x),r3(d.y),r3(d.z)],t:Date.now(),h:r3(clockH),id:curSave?curSave.id:''}));window.sessionStorage.setItem('tethys.here','1');}catch(e){}}
 function camHere(){try{return window.sessionStorage.getItem('tethys.here')==='1';}catch(e){return false;}} // v11.388: this tab has been played in (a reload keeps it, a closed tab does not): the title is then where you last were (main.js bootSlot)
 function camRead(){try{const ls=window.localStorage,s=ls&&ls.getItem('tethys.cam');if(!s)return null;const o=JSON.parse(s);if(!Array.isArray(o.p)||!Array.isArray(o.d)||o.p.length!==3||o.d.length!==3)return null;const p=o.p.map(v=>+v||0),d=o.d.map(v=>+v||0);if(!inWorld(p[0],p[2],-2000)||!(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]>0.1))return null;return {p:p,d:d,h:typeof o.h==='number'&&o.h>=0?o.h:NaN,id:typeof o.id==='string'?o.id:''};}catch(e){return null;}}
-function saveShadow(){if(!curSave||mode!=='play'||player.dead||!player.clade)return;camNote();try{const ls=window.localStorage;if(ls)ls.setItem('tethys.last',slotJSON(saveRecord()));}catch(e){}} // the page going away (v11.47.1): IndexedDB's put may not finish before it does, localStorage's write is synchronous and does; read back by saveRefresh at the next boot
+function shadowPut(rec){try{const ls=window.localStorage;if(ls)ls.setItem('tethys.last',slotJSON(rec));}catch(e){}}
+function saveShadow(){if(!curSave||mode!=='play'||player.dead||!player.clade)return;camNote();shadowPut(saveRecord());} // the page going away (v11.47.1): IndexedDB's put may not finish before it does, localStorage's write is synchronous and does; read back by saveRefresh at the next boot
 function saveName(){let n=0;for(const r of saveList){const m=/^game (\d+)$/.exec(r.name||'');if(m&&+m[1]>n)n=+m[1];}return 'game '+(n+1);}
 function saveImport(txt,cb){ // a file back in (menu.js): checked as far as the shape goes, given a new id if its own is taken, stored
   let r=null;try{r=JSON.parse(txt);}catch(e){}
@@ -27650,7 +27845,7 @@ function cellsAround(){if(HOLD.arm)return;const ci=cellOf(player.pos.x),cj=cellO
 function playerBody(C,pos,yaw,pitch){ // the player's body built and placed as the clade; the old one disposed
   const P=player;playerDrop();const b=C.build();castOn(b.g);scene.add(b.g);
   P.clade=C;P.b=b;P.g=b.g;P.anim=b.anim;P.mass=C.mass;P.def.size=C.size;P.paraT=0;P.stungT=0;P.sickT=0;P.hunger=0;P.starveT=0;P.waste=0;P.armsLost=0;P.regrow=null;P.cause='';P.live=null;P.lost=null;P.speedK=1;P.turnK=1;
-  P.pos.copy(pos);b.g.position.copy(pos);P.vel.set(0,0,0);P.yaw=+yaw||0;P.pitch=clamp(+pitch||0,-PITCH_MAX,PITCH_MAX);P.byaw=P.yaw;P.bpitch=P.pitch;P.angV=0;faceQ(P);P.dead=false;P.cd=0;P.inkT=0;P.bleed=0;P.blood=0;P.eaten=0;P.wounds=null;P.hold=null;P.held=0;P.grab=null;P.holding=0;P.withdrawn=false;P.shut=false;P.soft=false;P.fp=false;P.camAbove=false;P.camFlipT=0;P.wet=true;P.sub=1;P.hurtT=0;P.lastHurt=-100;P.jetT=0;P.pulse=0;P.biteCD=0;P.flopT=0; // v11.77: the body faces its heading at the start (byaw, bpitch, faceQ)
+  P.pos.copy(pos);b.g.position.copy(pos);P.vel.set(0,0,0);P.yaw=+yaw||0;P.pitch=clamp(+pitch||0,-PITCH_MAX,PITCH_MAX);P.byaw=P.yaw;P.bpitch=P.pitch;P.angV=0;faceQ(P);P.dead=false;P.cd=0;P.inkT=0;P.bleed=0;P.blood=0;P.eaten=0;P.wounds=null;P.hold=null;P.held=0;P.grab=null;P.holding=0;P.withdrawn=false;P.shut=false;P.soft=false;P.fp=false;P.camAbove=false;P.camFlipT=0;P.wet=true;P.sub=1;P.hurtT=0;P.lastHurt=-100;P.jetT=0;P.pulse=0;mantleReset(P.jt);P.biteCD=0;P.flopT=0; // v11.77: the body faces its heading at the start (byaw, bpitch, faceQ)
   P.grounded=false;P.wasGrounded=false;P.fl=flyState();flyStart(P); // v11.371: a flyer put into the world in the air is gliding; v11.393: whatever the last body stood on (after a walker it lost half its speed at the first step)
   camera.position.copy(pos).add(V3(0,2,8));snapMed=true;seeSpec(C.spec.id);
 }
@@ -27696,14 +27891,14 @@ function injuriesLoad(rec){const P=player;P.armsLost=Math.max(0,+rec.arms||0);P.
 // the slot's animal is dead (v11.55, COMBAT.md §9). Since v11.69 (LINEAGE §4.5): the death is written to the life and the slot, and you continue
 // as the nearest living child of this life (line.js lineNext: an unhatched clutch counts, and the world runs on to its hatch). None, and the
 // save is over (the person, 20 Sep 2026: "There is no grace"): the slot is written ended, the menu says so, and continue refuses it.
-function slotDeath(cause){const s=curSave;if(!s||mode!=='play')return;(s.deaths||(s.deaths=[])).push({cause:cause||'',day:+(clockH/DAY_H).toFixed(1),playT:Math.round(playT)});
-  const L=lineCur();if(L){L.died=r3(t);L.cause=cause||'';}
+function slotDeath(cause){const s=curSave;if(!s||mode!=='play')return;(s.deaths||(s.deaths=[])).push({cause:cause||'',day:+(DYE.h0/DAY_H).toFixed(1),playT:Math.round(DYE.pt)}); // v11.512: the day it died on, not that on which it had been seen to the end (dying.js)
+  const L=lineCur();if(L){L.died=r3(DYE.t0);L.cause=cause||'';}
   const x=lineNext(player.pos);if(x){lineContinue(x,cause);return;}
   s.over=true;saveJob=null;const rec=saveRecord();slotPut(rec);if(profileDirty)profileSave();worldLeave();curSave=null;unlock();
   const shot=camNow();playerDrop();mode='menu';menuCam(shot);menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();
-  worldHold(()=>{fadeEl.style.opacity=0;});menuNote((cause||'dead')+'. no young: the line ends');}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow();});
-addEventListener('pagehide',()=>{saveNow();saveShadow();});addEventListener('beforeunload',()=>{saveShadow();});
+  worldHold(()=>{fadeEl.style.opacity=0;});menuNote((cause||'dead')+'. no young: the line ends');if(DYE.left)shadowPut(rec);} // left (v11.512): the page is going with it
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){dyeLeave();saveNow();}});
+addEventListener('pagehide',()=>{dyeLeave(true);saveNow();saveShadow();});addEventListener('beforeunload',()=>{saveShadow();});
 document.addEventListener('pointerlockchange',()=>{if(mode==='play'&&!document.pointerLockElement)saveSoon();}); // the first esc from locked play frees the pointer (the browser keeps that esc): save there (v11.47.1) — in slices since v11.196; a close right after is pagehide's, which saves at once
 
 // line.js — the line across generations (v11.69, LINEAGE.md §13.1–2): the lives on the slot and their tracks, the clutch by the body's mode (v11.74: the ringmouths' — BREED; v11.76: the hingeshells' den and the moult on the player), the editor at conception and its budget (v11.72, §13.4), the broods, the handover at death, the sparkle
@@ -27797,7 +27992,8 @@ function moultAt(L,n){const M=moultTimes(L);return n<=MOULT_P.juv?L.born+n*M.ste
 function moultSoft(L,n){const M=moultTimes(L);return n<=MOULT_P.juv?Math.min(M.softA,M.step*MOULT_P.juvSoft):M.softA;} // s soft after the n-th
 function lineScale(L){if(!L)return 1;if(!moulting(L))return t<L.grown?ECO.juv:1;const n=Math.min(MOULT_P.juv,L.moults||0);return n>=MOULT_P.juv?1:+(ECO.juv+(1-ECO.juv)*n/MOULT_P.juv).toFixed(4);} // the body's scale: a hatchling's until grown, or a moulting clade's steps
 function lineSoft(L){return !!(L&&moulting(L)&&L.hardAt>t);}
-function softBuild(sp,k){const pal=(typeof sp.coat==='string'?PAL[sp.coat]:sp.coat)||PAL.softP;return ()=>compile(sp,(k||1)*(sp.s||1),coatChem(pal,'soft',sp.clade));} // the body pale, the coat's every key (creatures_ai.js buildKind 'soft')
+function softCoat(sp){return coatChem((typeof sp.coat==='string'?PAL[sp.coat]:sp.coat)||PAL.softP,'soft',sp.clade);}
+function softBuild(sp,k){const pal=softCoat(sp);return ()=>compile(sp,(k||1)*(sp.s||1),pal);} // the body pale, the coat's every key (creatures_ai.js buildKind 'soft')
 function moultTick(L,P){ // in play: the moult when its clock comes (the last, if the clock jumped), the hardening after
   const n=moultN(L,t);
   if(n>(L.moults||0)){L.moults=n;L.hardAt=r3(moultAt(L,n)+moultSoft(L,n));const ch=chunkAt(P.pos.x,P.pos.z);if(ch&&P.g&&P.b)dropShed(ch,lineKind(L.spec),P.pos,P.g.quaternion,P.b.g.scale.x); // the cast where the body is, at the size it was
@@ -27959,7 +28155,7 @@ function lineContinue(x,cause){ // you are the child now, where and as it is (LI
   const L=lineCur(),b=x.b,spec=b.spec,gs=growS(spec),born=Math.min(b.hatch,t),grown=born+gs;let pos,yaw=player.yaw; // born: the hatch, or now if the clutch hatched early (a dev's hand on the egg's clock; seen v11.74 as an age of −0.35 d)
   if(x.c){const c=x.c;pos=c.pos.clone();T1.set(0,0,1).applyQuaternion(c.g.quaternion);yaw=Math.atan2(-T1.x,-T1.z);removeCreature(c);b.n=broodLive(b);}
   else{b.n=Math.max(0,b.n-1);pos=V3(b.pos[0],0,b.pos[2]);pos.y=groundAt(pos.x,pos.z)+2;}
-  L.died=r3(t);L.cause=cause||'';
+  L.died=r3(DYE.t0);L.cause=cause||'';
   curSave.line.push(lifeNew(spec,L.preset,curSave.line.length-1,born,grown));
   const C=lifeClade(lineCur(),lineScale(lineCur()));
   playerBody(C,pos,yaw,0);if(x.c){player.hunger=x.c.hunger;player.starveT=x.c.starveT;}snapMed=true; // the child's stomach as it was (v11.73); a hatchling's is full
@@ -31353,11 +31549,11 @@ canvas.addEventListener('mousedown',e=>{if(mode!=='play')return;if(e.button===2)
 addEventListener('mousemove',e=>{if(mode!=='play')return;if(locked){look(e.movementX||0,e.movementY||0);}else if(drag){const dx=e.movementX||0,dy=e.movementY||0;drag.moved+=Math.abs(dx)+Math.abs(dy);look(dx,dy);}});
 addEventListener('mouseup',e=>{if(e.button===2){mouseGrab=false;return;}if(drag&&!locked&&drag.moved<4&&!lockArrived)bite();drag=null;lockArrived=false;});
 addEventListener('blur',()=>{mouseGrab=false;for(const k in keys)keys[k]=false;}); // v11.33: alt-tab while holding W left the player swimming until the key was pressed again
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyC'||e.code==='ShiftLeft')e.preventDefault();if(e.code==='Tab'&&mode==='play'){e.preventDefault();if(locked)unlock();else tryLock();}if(!keys[e.code]){keys[e.code]=true;if(e.code==='KeyQ')ability();if(e.code==='KeyX'&&mode==='play')playerLay();if(e.code==='KeyM')toggleMute();if(e.code==='KeyF'&&mode==='play')toggleFP();if(e.code==='KeyH'&&!showStats&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?document.activeElement.tagName:''))humanToggle();if(e.code==='Backquote'||e.code==='Quote'||e.code==='F3')toggleStats();}if(showStats&&e.code==='Enter'&&!e.repeat)statCopy();if(showStats&&e.code!=='Backquote'&&e.code!=='Quote'&&e.code!=='F3'){if(/^(Arrow|Page)/.test(e.code))e.preventDefault();fogTune(e.code);}}); // v11.48: the camera tuner's keys would scroll the page
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyC'||e.code==='ShiftLeft')e.preventDefault();if(e.code==='Tab'&&mode==='play'){e.preventDefault();if(locked)unlock();else tryLock();}if((e.code==='Space'||e.code==='Enter')&&!e.repeat)dyeKey();if(!keys[e.code]){keys[e.code]=true;if(e.code==='KeyQ')ability();if(e.code==='KeyX'&&mode==='play')playerLay();if(e.code==='KeyM')toggleMute();if(e.code==='KeyF'&&mode==='play')toggleFP();if(e.code==='KeyH'&&!showStats&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?document.activeElement.tagName:''))humanToggle();if(e.code==='Backquote'||e.code==='Quote'||e.code==='F3')toggleStats();}if(showStats&&e.code==='Enter'&&!e.repeat)statCopy();if(showStats&&e.code!=='Backquote'&&e.code!=='Quote'&&e.code!=='F3'){if(/^(Arrow|Page)/.test(e.code))e.preventDefault();fogTune(e.code);}}); // v11.48: the camera tuner's keys would scroll the page
 addEventListener('keyup',e=>{keys[e.code]=false;});
 const tstate={L:null,R:null};
 canvas.addEventListener('touchstart',e=>{
-  if(mode!=='play')return;e.preventDefault();
+  if(mode!=='play')return;e.preventDefault();if(DYE.age>1.5)dyeKey();
   for(const tc of e.changedTouches){const side=tc.clientX<innerWidth/2?'L':'R';if(!tstate[side])tstate[side]={id:tc.identifier,x0:tc.clientX,y0:tc.clientY,x:tc.clientX,y:tc.clientY,t0:performance.now(),moved:0};}
   if(e.touches.length>=2){touchAbility=true;ability();}
 },{passive:false});
@@ -31394,7 +31590,7 @@ function simStep(h){ // one step of the sim, h seconds
   t+=h;clockH=t*CLOCK_RATE;TIDE=tideAt(clockH); // the clock and the tide (world.js) before anything reads the water level
   if(mode==='play')updateWhirl(h,player.pos.x,player.pos.z); // v11.398: the whirlpool moves what is in it, so it is the sim's: to v11.397 it spun up by the frame and the camera, and what swam by one went another way at each screen rate
   if(mode==='play'){updatePlayer(h);if(TP_HOLD===TP_HOLD){player.pos.y=TP_HOLD;player.vel.y=0;}} // hover(): held in the air after its own step
-  updateSchools(h);updateCreatures(h);if(mode==='play')finishPlayer(h,bodies); // bodies, contact, the player's arms and pose
+  updateSchools(h);updateCreatures(h);if(DYE.on)dyeStep(h);if(mode==='play')finishPlayer(h,bodies); // bodies, contact, the player's arms and pose
   updateEggs(h);updateSheds(h);ecoTick(h);updateSave(h); // the clutches hatch; the cast carapaces rot (v11.66); the world's ledger (v11.26); the autosave and the line's clocks (save.js)
   updatePads(h);updateWounds(h);updateStates(h);} // the wounds bleed (combat.js, v11.31); poison, venom and the stun
 function lerpTake(o){let r=LERP.get(o);if(r===undefined){r=new Float64Array(15);LERP.set(o,r);}const p=o.position,q=o.quaternion;r[0]=p.x;r[1]=p.y;r[2]=p.z;r[3]=q.x;r[4]=q.y;r[5]=q.z;r[6]=q.w;r[14]=simSteps;}
