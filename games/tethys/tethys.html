@@ -290,7 +290,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.505",wh:"f949dabaf8c44508"};</script>
+<script>window.TETHYS_BUILD={v:"v11.506",wh:"96488c97290c348c"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -4449,7 +4449,7 @@ function resolveBodies(list){
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null,bend:null};
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null,bend:null,elbow:0,clasp:false,jaw:0,gape:0,shut:false}; // v11.506: elbow: the joint that is a hinge and bends one way only (0: none; `up` is then the hinge's own line, and the arm's back square to it); clasp: its last link is two leaves that open by jaw, rad (or by gape, what the pose itself asks: a strike at nothing); shut: they have closed on something
 }
 // A body behind its head (sign −1: the eel's) bends where its head turned (v11.496; the person, 1 Jan 2027: it "needs to have unguiliform swimming (whatever is where you use your whole body to move) in order to be
 // effective at turning"). Its rest was straight behind the head and its spring drew it there, so a turn swung the whole length round behind the head: a ring 15 m and more across for 9 m of animal. Now the turn stays
@@ -4496,14 +4496,14 @@ function simChain(c,e,s,dt){
   if(c.fresh||stale||jump>8){for(let k=0;k<=n;k++){P[k*3]=RW[k*3];P[k*3+1]=RW[k*3+1];P[k*3+2]=RW[k*3+2];}V.fill(0);c.fresh=false;c.touch=0;return;}
   if(SIM.jump){for(let k=1;k<=n;k++){P[k*3]+=jx;P[k*3+1]+=jy;P[k*3+2]+=jz;}jx=jy=jz=0;}
   P[0]=RW[0];P[1]=RW[1];P[2]=RW[2];
-  const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,sw=gw>0&&!c.mouth?armWay(SIM.self.armS):0,damp=lerp(c.damp,Math.max(c.damp,lerp(ARM.damp,ARM.fold.damp,sw)),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,lerp(ARM.ks,ARM.fold.ks,sw)),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.486; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
+  const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,sw=gw>0&&!c.mouth&&!c.elbow?armWay(SIM.self.armS):0,damp=lerp(c.damp,Math.max(c.damp,c.elbow?CATCH.damp:lerp(ARM.damp,ARM.fold.damp,sw)),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,c.elbow?CATCH.ks:lerp(ARM.ks,ARM.fold.ks,sw)),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.486; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
   const Q=simChain.Q||(simChain.Q=new Float32Array(3*40));
-  const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=c.sign<0?1:(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not; a body behind its head keeps the whole of it: its rest lies along the way the head went, still in the water, v11.496)
-  const gd=gw*dt; // the pose is where the body goes this step and the point where it was: an arm at work is drawn to it less the travel, or it stands that far ahead of it (0.45 m at 27 m/s); the anim's own pose is held so still, a hand's breadth at a swim, as it has been tuned to
+  const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=c.elbow?1:gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=c.sign<0?1:(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not; a body behind its head keeps the whole of it: its rest lies along the way the head went, still in the water, v11.496)
+  const gd=(c.elbow?1:gw)*dt; // the pose is where the body goes this step and the point where it was: an arm at work is drawn to it less the travel, or it stands that far ahead of it (0.45 m at 27 m/s); the anim's own pose is held so still, a hand's breadth at a swim, as it has been tuned to. An arm with an elbow (v11.506) is held where it is put, folded or not: it goes with the body and its turning whole
   let rx=jx,ry=jy,rz=jz; // what its root moved past what it was carried by
   if(cy>0){const T=SIM.dR,ox=e[12]-bvx*dt,oy=e[13]-bvy*dt,oz=e[14]-bvz*dt; // an arm at work turns with the head it is on (v11.486): the ridge shakes its own at up to 18 m/s, and its petals trailed 60° behind it
     for(let k=0;k<=n;k++){const i=k*3,x=(k?P[i]:RW[0]-jx)-ox,y=(k?P[i+1]:RW[1]-jy)-oy,z=(k?P[i+2]:RW[2]-jz)-oz,dx=(T[0]*x+T[1]*y+T[2]*z)*cy,dy=(T[3]*x+T[4]*y+T[5]*z)*cy,dz=(T[6]*x+T[7]*y+T[8]*z)*cy;if(k){P[i]+=dx;P[i+1]+=dy;P[i+2]+=dz;}else{rx-=dx;ry-=dy;rz-=dz;}}}
-  {const h=Math.max(SIM.hold,SIM.take,sw);if(h>0){const dx=SIM.dvx*h,dy=SIM.dvy*h,dz=SIM.dvz*h;for(let k=1;k<=n;k++){V[k*3]+=dx;V[k*3+1]+=dy;V[k*3+2]+=dz;}}} // a held ring (v11.93.2, above): its share of the body's change of travel, taken whole; so does an arm streamed back, and any of more than ARM.acc of it
+  {const h=Math.max(SIM.hold,SIM.take,c.mouth&&gw>0?SIM.self.armS:sw);if(h>0){const dx=SIM.dvx*h,dy=SIM.dvy*h,dz=SIM.dvz*h;for(let k=1;k<=n;k++){V[k*3]+=dx;V[k*3+1]+=dy;V[k*3+2]+=dz;}}} // a held ring (v11.93.2, above): its share of the body's change of travel, taken whole; so does an arm streamed back, a mouth's own drawn to a point at speed (v11.506: 20 to 30 m/s² pulls a point 0.13 to 0.2 m off its place, more than an arrow's fingers are long, and laid them in over its face), and any of more than ARM.acc of it
   for(let k=1;k<=n;k++){const i=k*3;const rvx=bvx+((RW[i]-RP[i])/dt-bvx)*kw,rvy=bvy+((RW[i+1]-RP[i+1])/dt-bvy)*kw,rvz=bvz+((RW[i+2]-RP[i+2])/dt-bvz)*kw;
     let vx=rvx+(V[i]-rvx)*kd,vy=rvy+(V[i+1]-rvy)*kd,vz=rvz+(V[i+2]-rvz)*kd;
     vx+=(D[i]-P[i]-bvx*gd)*ks;vy+=(D[i+1]-P[i+1]-bvy*gd)*ks;vz+=(D[i+2]-P[i+2]-bvz*gd)*ks;
@@ -4511,8 +4511,11 @@ function simChain(c,e,s,dt){
     Q[i]=x;Q[i+1]=y;Q[i+2]=z;}
   const k0=c.sign<0?2:1;if(k0===2){Q[3]=RW[3];Q[4]=RW[4];Q[5]=RW[5];} // the first length of a body behind its head is the head's own, and its mouth and eyes are fixed to the frame: it goes with them (v11.496; to v11.489 it lagged, and in a turn the mouth stood beside the head)
   Q[0]=P[0];Q[1]=P[1];Q[2]=P[2];
+  let hx=0,hy=0,hz=0;if(c.elbow){const u=c.up;hx=(e[0]*u[0]+e[4]*u[1]+e[8]*u[2])/s;hy=(e[1]*u[0]+e[5]*u[1]+e[9]*u[2])/s;hz=(e[2]*u[0]+e[6]*u[1]+e[10]*u[2])/s;}
   const lim=lerp((c.aim>0?armBend(c):c.cosMax)+JOINT_SOFT,ARM.fold.bend,sw>0?armFold(SIM.self,c):0),constrain=()=>{for(let k=1;k<=n;k++){const i=k*3,j=i-3;let dx=Q[i]-Q[j],dy=Q[i+1]-Q[j+1],dz=Q[i+2]-Q[j+2];const d=len3(dx,dy,dz)||1e-6,f=c.L[k-1]/d;Q[i]=Q[j]+dx*f;Q[i+1]=Q[j+1]+dy*f;Q[i+2]=Q[j+2]+dz*f;
     if(k>=2){const h=j-3;const ax=Q[j]-Q[h],ay=Q[j+1]-Q[h+1],az=Q[j+2]-Q[h+2],al=len3(ax,ay,az)||1e-6;dx=Q[i]-Q[j];dy=Q[i+1]-Q[j+1];dz=Q[i+2]-Q[j+2];
+      if(k-1===c.elbow){ // a hinge (v11.506): it folds as far as it likes to one side, and not past straight to the other: what of the link lies that side of the plane of the hinge and the one before it is taken off
+        const qx=hy*az-hz*ay,qy=hz*ax-hx*az,qz=hx*ay-hy*ax,q2=qx*qx+qy*qy+qz*qz,q=dx*qx+dy*qy+dz*qz;if(q<0&&q2>1e-12){const f=q/q2;Q[i]-=qx*f;Q[i+1]-=qy*f;Q[i+2]-=qz*f;}continue;}
       // the joint limit as a ramp: from JOINT_SOFT above cosMax the point is eased toward the straight continuation, fully (half-way
       // a pass) at cosMax. A hard threshold snapped an arm bent past it half-way straight in one pass — the coil's short segments got
       // there on every deceleration (an arm leads a slowing body by a/ks, 0.11 units on a 0.25 segment) and flung, one arm after another
@@ -4545,6 +4548,7 @@ function simChain(c,e,s,dt){
 // A rig: the chains of one mesh plus the skin — per vertex, the segment it belongs to and its offset from that segment's
 // origin in the segment's rest frame. Skinning is in the owner's local frame (points converted once per segment).
 const RIG_STUMP=1; // a dropped arm (combat.js autotomy): this many segments stay as the stump; the rest collapse to its end and grow back as c.grow runs 0..1 (v11.57)
+const ELBOW_STUMP=0.4; // v11.506: of an arm with an elbow, whose first link is half of it, no more than this share of that link; it is a whole upper arm again before the forearm comes
 function rigSkin(rig,e){
   const s2=e[0]*e[0]+e[1]*e[1]+e[2]*e[2],tx=e[12],ty=e[13],tz=e[14];
   const pos=rig.geo.attributes.position.array,nor=rig.geo.attributes.normal.array,LO=rig.lo,LN=rig.ln,SG=rig.sg;
@@ -4553,11 +4557,12 @@ function rigSkin(rig,e){
     const LP=rigSkin.LP||(rigSkin.LP=new Float32Array(3*40));
     for(let k=0;k<=n;k++){const wx=P[k*3]-tx,wy=P[k*3+1]-ty,wz=P[k*3+2]-tz;LP[k*3]=(e[0]*wx+e[1]*wy+e[2]*wz)/s2;LP[k*3+1]=(e[4]*wx+e[5]*wy+e[6]*wz)/s2;LP[k*3+2]=(e[8]*wx+e[9]*wy+e[10]*wz)/s2;}
     for(let k=0;k<n;k++){const i=k*3;let zx=(LP[i+3]-LP[i])*c.sign,zy=(LP[i+4]-LP[i+1])*c.sign,zz=(LP[i+5]-LP[i+2])*c.sign;const zl=len3(zx,zy,zz)||1e-6;zx/=zl;zy/=zl;zz/=zl;
-      const d=ux*zx+uy*zy+uz*zz;let yx=ux-zx*d,yy=uy-zy*d,yz=uz-zz*d;let yl=len3(yx,yy,yz);if(yl<1e-4){yx=zy;yy=-zx;yz=0;yl=len3(yx,yy,yz)||1;}yx/=yl;yy/=yl;yz/=yl;
+      let vx=ux,vy=uy,vz=uz;if(c.elbow){vx=zy*uz-zz*uy;vy=zz*ux-zx*uz;vz=zx*uy-zy*ux;} // its back, out of the bend: square to the link and to the hinge
+      const d=vx*zx+vy*zy+vz*zz;let yx=vx-zx*d,yy=vy-zy*d,yz=vz-zz*d;let yl=len3(yx,yy,yz);if(yl<1e-4){yx=zy;yy=-zx;yz=0;yl=len3(yx,yy,yz)||1;}yx/=yl;yy/=yl;yz/=yl;
       const xx=yy*zz-yz*zy,xy=yz*zx-yx*zz,xz=yx*zy-yy*zx;
       const f=(seg+k)*12;F[f]=xx;F[f+1]=xy;F[f+2]=xz;F[f+3]=yx;F[f+4]=yy;F[f+5]=yz;F[f+6]=zx;F[f+7]=zy;F[f+8]=zz;F[f+9]=LP[i];F[f+10]=LP[i+1];F[f+11]=LP[i+2];}
-    if(c.gone){const keep=Math.min(n,RIG_STUMP+Math.round((c.grow||0)*(n-RIG_STUMP)));for(let k=keep;k<n;k++){const f=(seg+k)*12;for(let q=0;q<9;q++)F[f+q]=0;F[f+9]=LP[keep*3];F[f+10]=LP[keep*3+1];F[f+11]=LP[keep*3+2];}} // a dropped arm (combat.js autotomy, v11.55): the stump stays, the rest collapses to its end and grows back (v11.57)
-    seg+=n;}
+    if(c.gone){const keep=Math.min(n,RIG_STUMP+Math.round((c.grow||0)*(n-RIG_STUMP)));if(c.elbow&&keep===RIG_STUMP){const q=ELBOW_STUMP+(1-ELBOW_STUMP)*Math.min(1,(c.grow||0)*2*(n-RIG_STUMP)),f=seg*12,i=keep*3;for(let h=0;h<3;h++){F[f+6+h]*=q;LP[i+h]=LP[h]+(LP[i+h]-LP[h])*q;}}for(let k=keep;k<n;k++){const f=(seg+k)*12;for(let q=0;q<9;q++)F[f+q]=0;F[f+9]=LP[keep*3];F[f+10]=LP[keep*3+1];F[f+11]=LP[keep*3+2];}} // a dropped arm (combat.js autotomy, v11.55): the stump stays, the rest collapses to its end and grows back (v11.57)
+    seg+=n;if(c.clasp){const l=(seg-1)*12;for(let q=0;q<2;q++){const f=(seg+q)*12,a=(c.on?c.jaw:Math.max(c.jaw,c.gape))*(q?-0.55:0.45),ca=Math.cos(a),sa=Math.sin(a);for(let h=0;h<3;h++){F[f+h]=F[l+h];F[f+3+h]=F[l+3+h]*ca-F[l+6+h]*sa;F[f+6+h]=F[l+6+h]*ca+F[l+3+h]*sa;F[f+9+h]=F[l+9+h];}}seg+=2;}} // the clasp's two leaves: the last link's own frame, each turned its share of the opening about the hinge's line at the wrist
   for(let v=0,nv=SG.length;v<nv;v++){const f=SG[v]*12,i=v*3,lx=LO[i],ly=LO[i+1],lz=LO[i+2],nx=LN[i],ny=LN[i+1],nz=LN[i+2];
     pos[i]=F[f]*lx+F[f+3]*ly+F[f+6]*lz+F[f+9];pos[i+1]=F[f+1]*lx+F[f+4]*ly+F[f+7]*lz+F[f+10];pos[i+2]=F[f+2]*lx+F[f+5]*ly+F[f+8]*lz+F[f+11];
     nor[i]=F[f]*nx+F[f+3]*ny+F[f+6]*nz;nor[i+1]=F[f+1]*nx+F[f+4]*ny+F[f+7]*nz;nor[i+2]=F[f+2]*nx+F[f+5]*ny+F[f+8]*nz;}
@@ -4569,7 +4574,8 @@ function rigSkin(rig,e){
 // segments' merges inside it not; replayed, nothing is merged and the arrays are copied whole (to v11.148 a merge a segment, every vertex pushed
 // through plain arrays and converted back: the most of a ringmouth's build). Its chains are made by the caller as before: they are the creature's own
 function makeRig(segs,mat,chains){
-  let base=0;for(const c of chains)c.base=base,base+=c.n;
+  let base=0;for(const c of chains)c.base=base,base+=c.n+(c.clasp?2:0); // a clasp's leaves are two more
+ 
   const T=GEO_TAPE;let fp,fn,fc,fs;
   if(T!==null&&T.play){const r=T.list[T.i++];if(!r||r.rig!==segs.length)throw new Error('the build tape: rig '+(T.i-1)+' does not match its recording');for(const sd of segs)for(const p of sd.parts)p.g.dispose();fp=r.pos;fn=r.nor;fc=r.col;fs=r.sg.slice();} /* the attributes below copy them */
   else{const pos=[],nor=[],col=[],sg=[];GEO_TAPE=null; // its segments' merges are not on the tape: the rig is, below
@@ -4606,7 +4612,7 @@ function stepRigs(o,near,dt){
   armAim(o,e,s,dt); // what it does with its arms this step (arms.js): the prey it takes, the speed it streams them at
   {const G=AG.G;if(G&&(!near||near.indexOf(G)<0))for(const w of G.shapesW)S.push(w);}
   let touch=0,at=0;
-  for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){if(c.sign<0)bodyBend(c,e,s,dt);simChain(c,e,s,dt);touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
+  for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){if(c.sign<0)bodyBend(c,e,s,dt);simChain(c,e,s,dt);if(c.gone)continue;touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
   if(o.wpn&&o.wpn.rig&&o.wpn.b===b&&o.wpn.ph>0)whipsMet(o,dt); // v11.500: a whip at work, and what it came round this step (weapons.js)
   o.holding=touch;o.armT=at;o.touchF=frameNo; // v11.184: the arms touching what it grabs at, and the frame — the grab is that touch (combat.js landsOn)
 }
@@ -4708,6 +4714,51 @@ function armAim(o,e,s,dt){
   else{AG.ax=fx;AG.ay=fy;AG.az=fz;AG.bx=fx;AG.by=fy;AG.bz=fz;}
   AG.any=o.armG>0||o.armS>0||AG.G!==null;
 }
+// ---------- the catchers (v11.506) ----------
+// Two arms of an upper arm, a forearm and a clasp, with an elbow (physics.js makeChain: elbow, clasp, jaw). An arm of bones and muscle, not a tentacle: its links keep their length, the elbow
+// folds one way, and what it does is three things: it lies folded under the collar; it goes out to the prey, the clasp open, each from its own side; and the clasp shuts there and holds on, the elbow
+// folding out to the side as the prey is brought to the mouth (combat.js reels it in: the hand stays where it took hold). fold, go, out: the ways the upper arm and the forearm lie at rest, at speed and struck out at nothing (a strike with no prey to put them on: the bestiary's, the player's bite at water; cock: how far of that way while it is only meant)
+// (+x the arm's own side, +z ahead; the clasp goes on from the forearm). open, shut: the angle between its leaves, rad, reaching and on the prey (less on a thin one). in: how much the hand turns in
+// to the prey from the way to it; wrist: cos the clasp gives to there; near: of the clasp's length, how near its place it shuts (and three times as near it stays shut); lead s: how far ahead of a place that moves it goes, give m at most; ahead: s of the closing speed, and m at most, that they start before what it goes for is in their reach, or a small fish is past them before they are out (creatures_ai.js armReach); ks, damp: ARM's, stiffer: a pair, and muscle on a bone; rate /s: out, home, and the leaves'
+const CATCH={fold:[[0.125,-0.29,-1],[-0.185,-0.065,1]],go:[[0.105,-0.19,-1],[-0.22,-0.11,1]],out:[[0.42,-0.42,0.8],[-0.2,0.1,1]],cock:0.5,open:0.95,shut:0.34,in:0.6,wrist:0.45,near:0.6,least:0.5,lead:0.08,give:0.3,ahead:[0.25,2],ks:320,damp:26,rate:{out:11,home:5,jaw:16},q:new Float64Array(9)};
+// the hinge of an arm whose links go along a then b, as `up`: square to both, the same way round whichever way it lies
+function catchHinge(up,ax,ay,az,bx,by,bz){const x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx,l=len3(x,y,z);if(l>0.03){up[0]=x/l;up[1]=y/l;up[2]=z/l;}}
+// at rest, k 0..1 the share of the way to lying flat at speed, r that to struck out, the clasp opening as they go; wob: a slow stir of the forearms
+function catchPose(rig,k,wob,r){const A=CATCH.fold,B=CATCH.go,O=CATCH.out;for(const c of rig.chains){const R=c.restL,sx=c.i?-1:1,w=0.03*Math.sin(wob+c.i*1.7)*(1-k);c.gape=CATCH.open*r;
+    let x=c.ringR*sx,y=c.y0,z=c.z,px=0,py=0,pz=0;R[0]=x;R[1]=y;R[2]=z;
+    for(let q=0;q<3;q++){if(q<2){const a=A[q],b=B[q],o=O[q],e=1-r;const vx=((a[0]+(b[0]-a[0])*k)*e+o[0]*r)*sx,vy=(a[1]+(b[1]-a[1])*k)*e+o[1]*r+(q?w:-w),vz=(a[2]+(b[2]-a[2])*k)*e+o[2]*r,l=len3(vx,vy,vz);if(q)catchHinge(c.up,px,py,pz,vx,vy,vz);px=vx/l;py=vy/l;pz=vz/l;}
+      const L=c.rl[q];x+=px*L;y+=py*L;z+=pz*L;R[q*3+3]=x;R[q*3+4]=y;R[q*3+5]=z;}}}
+// the pose of one catcher this step (armGoal's, for a chain with an elbow): world points into c.gw, the hinge into c.up, the clasp's opening into c.jaw; returns how much of it is this
+function catchGoal(o,c,e,s,dt){const G=AG.G;if(G===null&&c.aim===0&&c.open===0&&c.jaw===0)return 0;
+  const T=c.gw||(c.gw=new Float32Array((c.n+1)*3)),R=c.rw,K=CATCH,x0=R[0],y0=R[1],z0=R[2],ax=AG.ax,ay=AG.ay,az=AG.az,A=c.L[0],B=c.L[1],C=c.L[2],len=A+B+C;
+  let ux=(e[0]*c.sx+e[4]*c.sy)/s,uy=(e[1]*c.sx+e[5]*c.sy)/s,uz=(e[2]*c.sx+e[6]*c.sy)/s;{const d=ux*ax+uy*ay+uz*az;ux-=ax*d;uy-=ay*d;uz-=az*d;const l=len3(ux,uy,uz)||1;ux/=l;uy/=l;uz/=l;} // its side, square to the way to the prey
+  let out=0,take=0,jaw=0,px=x0+ax*len*0.93+ux*len*0.08,py=y0+ay*len*0.93+uy*len*0.08,pz=z0+az*len*0.93+uz*len*0.08,nx=ux,ny=uy,nz=uz; // p: where the clasp's point goes, n: the way out of the prey there
+  if(G===null){const P=c.pts,m=c.n*3;px=P[m]+SIM.vx*dt;py=P[m+1]+SIM.vy*dt;pz=P[m+2]+SIM.vz*dt;} // let go: home from where the hand is, and not by way of straight out
+  if(G!==null&&(AG.held||AG.cos>=ARM.cone-(c.on?ARM.slip:0))){const gap=(AG.hx-x0)*ax+(AG.hy-y0)*ay+(AG.hz-z0)*az;
+    if(gap<len+Math.max(ARM.near[1],ARM.near[0]*AG.v)){out=1;jaw=K.open;const r=AG.r;
+      if(c.on){localToWorld(G,c.pl,T2);if(c.pf!==G||len3(T2.x-x0,T2.y-y0,T2.z-z0)>len*1.06)c.on=false;else{px=T2.x;py=T2.y;pz=T2.z;armNear(AG.S,px,py,pz);nx=AN.nx;ny=AN.ny;nz=AN.nz;}}
+      if(!c.on){armNear(AG.S,AG.cx+ux*r*0.95-ax*r*0.5,AG.cy+uy*r*0.95-ay*r*0.5,AG.cz+uz*r*0.95-az*r*0.5);const x=AN.x+AN.nx*AN.r,y=AN.y+AN.ny*AN.r,z=AN.z+AN.nz*AN.r,l=len3(x-x0,y-y0,z-z0); // its own flank of the near side
+        nx=AN.nx;ny=AN.ny;nz=AN.nz;if(l<len){px=x;py=y;pz=z;c.on=true;c.pf=G;{const q=ux*AN.ex+uy*AN.ey+uz*AN.ez;c.wd=(Math.abs(q)>0.25?q>0:c.i&1)?1:-1;}T2.set(x,y,z);worldToLocal(G,T2,c.pl);}else{const k=len*0.97/l;px=x0+(x-x0)*k;py=y0+(y-y0)*k;pz=z0+(z-z0)*k;}}
+      if(c.on&&AG.held){const vx=px-x0,vy=py-y0,vz=pz-z0,d2=vx*vx+vy*vy+vz*vz,m=len*K.least; // drawn in to the mouth, a slim thing lies by its shoulder, where it cannot fold to: it has it further along, each arm its own way
+        if(d2<m*m){const ex=AN.ex,ey=AN.ey,ez=AN.ez,q=Math.sqrt(m*m-d2);if((c.wd>0?AN.to:AN.back)<q*0.7&&(c.wd>0?AN.back:AN.to)>(c.wd>0?AN.to:AN.back))c.wd=-c.wd;const h=Math.min(q,c.wd>0?AN.to:AN.back)*c.wd;armNear(AG.S,px+ex*h,py+ey*h,pz+ez*h);px+=ex*h-AN.nx*AN.d;py+=ey*h-AN.ny*AN.d;pz+=ez*h-AN.nz*AN.d;nx=AN.nx;ny=AN.ny;nz=AN.nz;}}
+      if(c.on){take=1;const P=c.pts,m=c.n*3;if(AG.held||len3(P[m]-px,P[m+1]-py,P[m+2]-pz)<(C*K.near+c.r[2])*(c.shut?3:1)){c.shut=true;jaw=Math.min(K.shut,2*Math.atan(r*1.5/C));}else c.shut=false;
+        if(!AG.held){const gv=G.vel,q=Math.min(1,K.give/(1e-6+len3(gv.x-SIM.vx,gv.y-SIM.vy,gv.z-SIM.vz)*K.lead))*K.lead;px+=(gv.x-SIM.vx)*q;py+=(gv.y-SIM.vy)*q;pz+=(gv.z-SIM.vz)*q;}}} // it gives with what comes at it: drawn to where the place is going, or at 6 m/s it stands 0.7 m past it
+    else c.on=false;}
+  else c.on=false;
+  if(!take)c.shut=false;
+  c.open=armEase(c.open,out,out?K.rate.out:K.rate.home,dt);c.aim=armEase(c.aim,take,take?ARM.rate.take:ARM.rate.drop,dt);c.jaw=armEase(c.jaw,jaw,K.rate.jaw,dt);
+  const w=Math.max(c.open,c.aim);if(w<=0)return 0;
+  // the hand turned in to the prey, the wrist behind its point, and the elbow out to the arm's own side: the two links' triangle
+  let hx=ax-nx*K.in,hy=ay-ny*K.in,hz=az-nz*K.in;{const l=len3(hx,hy,hz)||1;hx/=l;hy/=l;hz/=l;}
+  const Q=K.q;for(let it=0;it<3;it++){ // again for the hand as the wrist lets it lie
+  let wx=px-hx*C-x0,wy=py-hy*C-y0,wz=pz-hz*C-z0,D=len3(wx,wy,wz)||1e-6;const wl=1/D;wx*=wl;wy*=wl;wz*=wl;D=clamp(D,Math.abs(A-B)+0.3*A,(A+B)*0.985);
+  const ca=clamp((A*A+D*D-B*B)/(2*A*D),-1,1),sa=Math.sqrt(1-ca*ca);let qx=ux,qy=uy,qz=uz;{const d=qx*wx+qy*wy+qz*wz;qx-=wx*d;qy-=wy*d;qz-=wz*d;const l=len3(qx,qy,qz)||1;qx/=l;qy/=l;qz/=l;}
+  Q[0]=wx*ca+qx*sa;Q[1]=wy*ca+qy*sa;Q[2]=wz*ca+qz*sa;Q[3]=(wx*D-Q[0]*A)/B;Q[4]=(wy*D-Q[1]*A)/B;Q[5]=(wz*D-Q[2]*A)/B;
+  const d=Q[3]*hx+Q[4]*hy+Q[5]*hz;if(d>=K.wrist)break;{let gx=hx-Q[3]*d,gy=hy-Q[4]*d,gz=hz-Q[5]*d;const l=len3(gx,gy,gz)||1,sb=Math.sqrt(1-K.wrist*K.wrist)/l;hx=Q[3]*K.wrist+gx*sb;hy=Q[4]*K.wrist+gy*sb;hz=Q[5]*K.wrist+gz*sb;}}
+  Q[6]=hx;Q[7]=hy;Q[8]=hz;let x=x0,y=y0,z=z0;T[0]=x;T[1]=y;T[2]=z;
+  for(let k=0;k<3;k++){const i=k*3,L=c.L[k];let dx=(R[i+3]-R[i])/L,dy=(R[i+4]-R[i+1])/L,dz=(R[i+5]-R[i+2])/L;dx+=(Q[i]-dx)*w;dy+=(Q[i+1]-dy)*w;dz+=(Q[i+2]-dz)*w;const l=len3(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;Q[i]=dx;Q[i+1]=dy;Q[i+2]=dz;x+=dx*L;y+=dy*L;z+=dz*L;T[i+3]=x;T[i+4]=y;T[i+5]=z;}
+  {const u=c.up,f=(a,b,d)=>(e[a]*Q[0]+e[b]*Q[1]+e[d]*Q[2])/s,g=(a,b,d)=>(e[a]*Q[3]+e[b]*Q[4]+e[d]*Q[5])/s;catchHinge(u,f(0,1,2),f(4,5,6),f(8,9,10),g(0,1,2),g(4,5,6),g(8,9,10));}
+  return w;}
 const armEase=(v,to,r,dt)=>{v+=(to-v)*(1-Math.exp(-r*dt));return v<0.004&&to===0?0:v;};
 // how far a joint gives: an arm that has hold of something curls round it further than one that swims (cos of the angle)
 const armThin=c=>AG.held&&!c.mouth?clamp((c.L[c.n-1]/(AG.r+c.r[c.n-1])-ARM.thin[0])/(ARM.thin[1]-ARM.thin[0]),0,1):0; // 0..1: how much too thin what it has hold of is for its boxes to lie on (while it only reaches for it the arms go to it: their touch is the grab, combat.js landsOn)
@@ -4717,6 +4768,7 @@ const armWay=st=>{const q=clamp(st/ARM.fold.g,0,1);return q*q*(3-2*q);}; // how 
 const armFold=(o,c)=>c.mouth?0:clamp(o.armS*(1-o.armS)*12,0,1);
 // the pose of one chain (world points into c.gw) from its own rest (RW, world) and this frame's AG; returns how much of it is a pose of these, 0 where it is its anim's alone
 function armGoal(o,c,e,s,dt){
+  if(c.elbow)return catchGoal(o,c,e,s,dt); // v11.506
   const n=c.n,R=c.rw,hadG=c.aim>0||c.open>0;if(!AG.any&&!hadG){return 0;}
   const T=c.gw||(c.gw=new Float32Array((n+1)*3)),x0=R[0],y0=R[1],z0=R[2],ax=AG.ax,ay=AG.ay,az=AG.az,ra=c.r[0];let len=0;for(let k=0;k<n;k++)len+=c.L[k];
   // its side, square to the way to the prey
@@ -6488,6 +6540,17 @@ const G={
   eye:(r,f)=>{const F=EYE_FORM[f],s=geoLk(F.n,3),g=new THREE.BufferGeometry(),P=[],K=[],at=(k,i)=>{const a=i/s*Math.PI*2,q=F.p[k];return [q[0]*r*Math.sin(a),q[1]*r,q[0]*r*Math.cos(a)];};
     for(let k=0;k<F.k.length;k++)for(let i=0;i<s;i++){const a=at(k,i),b=at(k,i+1),c=at(k+1,i+1),d=at(k+1,i);P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);K.push(F.k[k]);if(F.p[k+1][0]>0){P.push(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]);K.push(F.k[k]);}}
     g.name='eye';g.userData={k:K,r:r,cap:f==='cap',lens:null};g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
+  // a skin over rings of points given outright (v11.506), for what has no round section: the cups' waved rims, an arm flat on its inner face. S: a function that makes the rings ([[x,y,z]…], all
+  // of one length, asked for only when the skin is made: not on a replay of the tape). o: a, b its first and last ring closed; flip: seen from inside; open: not joined round; tone(i,j): what the
+  // part's colour is multiplied by on the faces between corners i and i+1 of rings j and j+1 — a number, three, or 0 for no face there; ak, bk: the ends'. Each four corners split by the shorter way across
+  skin:(S,o)=>{o=o||{};S=S();const V=[],K=[],m=S[0].length,c=[0,0,0];let n=0;for(const s of S)for(const p of s){for(let k=0;k<3;k++)c[k]+=p[k];n++;}for(let k=0;k<3;k++)c[k]/=n;
+    const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+    const tri=(a,b,d,k)=>{if(k===0)return;const x=crs(sub(b,a),sub(d,a));if(Math.hypot(x[0],x[1],x[2])<1e-9)return;V.push(a,b,d);K.push(k);};
+    for(let j=0;j<S.length-1;j++)for(let i=0;i<(o.open?m-1:m);i++){const a=S[j][i],b=S[j][(i+1)%m],d=S[j+1][(i+1)%m],e=S[j+1][i],k=o.tone?o.tone(i,j):1;if(far(a,d)<=far(b,e)){tri(a,b,d,k);tri(a,d,e,k);}else{tri(a,b,e,k);tri(b,d,e,k);}}
+    if(o.a)for(let i=1;i<m-1;i++)tri(S[0][0],S[0][i+1],S[0][i],o.ak||1);if(o.b){const s=S[S.length-1];for(let i=1;i<m-1;i++)tri(s[0],s[i],s[i+1],o.bk||1);}
+    let v=0;for(let i=0;i<V.length;i+=3){const x=crs(sub(V[i],c),sub(V[i+1],c)),d=sub(V[i+2],c);v+=x[0]*d[0]+x[1]*d[1]+x[2]*d[2];} // wound to face out from its middle
+    const f=(v<0)!==!!o.flip,P=[],C=[];for(let i=0;i<V.length;i+=3){const k=K[i/3];for(const p of f?[V[i],V[i+2],V[i+1]]:[V[i],V[i+1],V[i+2]]){P.push(p[0],p[1],p[2]);if(Array.isArray(k))C.push(k[0],k[1],k[2]);else C.push(k,k,k);}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g;},
   // a quad a-b-c-d (each [x,y,z]) seen from both sides: four triangles, no index (the webs and the tail fans)
   quad:(a,b,c,d)=>{const g=new THREE.BufferGeometry(),P=[];const tri=(p,q,r)=>P.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2]);tri(a,b,c);tri(a,c,d);tri(c,b,a);tri(d,c,a);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;}
 };
@@ -7056,6 +7119,26 @@ const PLAN242=[{phi:-0.55,len:1.35,w:0.95},{phi:0.55,len:1.35,w:0.95},{phi:-1.3,
   {phi:-2.05,len:0.5,w:1.7,sp:0.7},{phi:2.05,len:0.5,w:1.7,sp:0.7},{phi:-2.9,len:0.5,w:1.4,sp:-0.15},{phi:2.9,len:0.5,w:1.4,sp:-0.15}];
 // the mouth ring and beak at (0,y,z), radius R, facing +z
 function ringMouth(P,pal,y,z,R){P.push(part(G.pit([R*1.1,R*0.35],R*1.05,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
+// The catchers (v11.506; arms.js CATCH): a pair of arms from (±R sin a, R cos a) at z, a round from the top: an upper arm and a forearm each fuller a third of the way down, the upper arm's end a
+// ball the forearm turns in, so the elbow is shut however far it is folded, and a clasp of two leaves with a dark pad on the inner face of each and three teeth down it. Flat on its inner face, five-sided. o: {z, R,
+// a, len (the two links), hand, w, ks, damp, cosMax, far}
+const CATCH_SEC=[[0,1.1],[0.86,0.42],[0.66,-0.79],[-0.66,-0.79],[-0.86,0.42]],CATCH_LEAF=[[-0.05,0.4,0.44,0.02],[0.28,0.5,0.46,0.03],[0.68,0.34,0.3,0.035],[1,0.07,0.05,0]]; // a leaf: [along, half across, thick, off the middle], of its length and its width
+function catchArms(g,pal,col,o){const A=o.len*0.489,B=o.len-A,L=[A,B,o.hand],w0=o.w,w1=o.w*0.875,w2=o.w*0.536,W=o.hand*0.42,far=o.far,segd=[],chains=[];
+  const sec=(z,w)=>CATCH_SEC.map(q=>[q[0]*w/2,q[1]*w/2,z]),pad=i=>i===2?[0.7,0.74,0.78]:1,limb=(S,a)=>part(G.skin(()=>S.map(q=>sec(q[0],q[1])),{a:a,b:true,tone:pad}),0,0,0,col);
+  const leaf=s=>part(G.skin(()=>(far?[CATCH_LEAF[0],CATCH_LEAF[1],CATCH_LEAF[3]]:CATCH_LEAF).map(r=>[[0,r[2]*0.9*W],[r[1]*W,r[2]*0.5*W],[r[1]*W*0.8,r[3]*0.2*W],[-r[1]*W*0.8,r[3]*0.2*W],[-r[1]*W,r[2]*0.5*W]].map(q=>[q[0],q[1]*s,r[0]*o.hand])),{a:true,b:true,tone:i=>i===2?[0.58,0.53,0.545]:1}),0,0,0,col);
+  const teeth=s=>far?[]:[0.36,0.6,0.8].map(u=>{const z=u*o.hand,h=W*0.085;return part(G.skin(()=>[[[-h,0.004*s,z-h],[h,0.004*s,z-h],[0,0.004*s,z+h*1.2]],[0,1,2].map(()=>[0,-W*0.15*s,z-h*1.3])]),0,0,0,pal.claw||CUP.tooth);});
+  for(let i=0;i<2;i++){const c=makeChain(3,1,i?1:-1,0,0,{ks:o.ks,damp:o.damp,cosMax:o.cosMax});c.phi=i?o.a:-o.a;c.ph=0;c.z=o.z;c.ringR=Math.sin(o.a)*o.R;c.y0=Math.cos(o.a)*o.R;c.kind=3;c.i=i;c.elbow=1;c.clasp=true;
+    for(let k=0;k<3;k++){c.rl[k]=L[k];c.rr[k]=[w0,w1,w2][k]*0.5;}
+    segd.push({parts:[limb((far?[]:[[-w0*0.55,w0*0.45]]).concat([[0,w0],[A*0.38,(w0+(w1-w0)*0.38)*1.2],[A,w1*1.04],[A+w1*0.34,w1*0.8],[A+w1*0.52,w1*0.34]]),false)],chain:c,k:0});
+    segd.push({parts:[limb([[-w1*0.04,w1*0.9],[B*0.38,(w1+(w2-w1)*0.38)*1.24],[B,w2]],true)],chain:c,k:1});
+    segd.push({parts:[leaf(1)].concat(teeth(1)),chain:c,k:3},{parts:[leaf(-1)].concat(teeth(-1)),chain:c,k:4});
+    chains.push(c);}
+  const rig=makeRig(segd,o.mat||MAT,chains);rig.hold=1;catchPose(rig,0,0,0);rigRest(rig);g.add(rig.mesh);return rig;} // hold: folded, an arm with an elbow goes with the body when it jumps; it has no way to trail
+// The blades (v11.506): a small ring of six, each a low spike with its back to the lip, round a throat in the snout's own end; their points stand a third of the
+// mouth apart. far: a dark end, no more
+function bladeMouth(P,pal,y,z,R,far){const at=(a,r,d)=>[Math.sin(a)*r,y+Math.cos(a)*r,z+d],n=6;
+  P.push(part(G.skin(()=>[0,1].map(j=>Array.from({length:n},(_,i)=>at((i+0.5)/n*TAU,R*(j?0.35:1),far?j*R*0.2:j?-R*1.2:-R*0.08))),{b:true,flip:!far}),0,0,0,pal.mouth||pal.top));if(far)return;
+  for(let i=0;i<n;i++){const a=i/n*TAU,w=Math.PI/n*0.94;P.push(part(G.skin(()=>{const t=at(a,R*0.3,R*0.83);return [[at(a-w,R*1.02,-R*0.12),at(a,R*1.12,R*0.29),at(a+w,R*1.02,-R*0.12)],[t,t,t]];}),0,0,0,CUP.blade));}}
 // the three-lobed skirt at z (one up, two down and out), lobes of height h and length L on a body of radius R; returns the meshes
 function skirtTrio(g,pal,z,R,h,L,rz){const f=Math.min(R*0.45,(rz||R)*0.8),H=R*0.45+h-f; // rz: the body's radius there — each lobe's foot is in it (v11.478)
   const lobes=[];for(let i=0;i<3;i++){const G3=new THREE.Group();G3.position.set(0,0,z);G3.rotation.z=i*TAU/3;g.add(G3);const m=new THREE.Mesh(merge([part(G.box(R*0.14,H,L),0,f+H/2,0,pal.mantle||pal.top,{c2:pal.belly})]),MAT);G3.add(m);lobes.push(m);}return lobes;}
@@ -7263,7 +7346,7 @@ const VALVE={still:0.3,lift:0.1,p:5}; // v11.232 (BEHAVIOUR §3f): a hingeshell'
 // in the units of its kind: 'len' and 'z' are multiplied by the core's reference length, 'n' counts, 'k' plain numbers.
 const GRAMMAR = {
   ringmouths: {
-    cores: ['mantle', 'coilbody', 'sac'],
+    cores: ['mantle', 'coilbody', 'sac', 'cups'],
     req: ['eyes:collar', 'mouth', 'arms'],
     density: 1.02,
     shell: 2.6,
@@ -7296,6 +7379,29 @@ function palk(pal, ...keys) {
   }
   return [0.5, 0.5, 0.5];
 }
+
+// ---------- the cups (v11.506) ----------
+// The person, 1 January 2027, of the ringmouths: "less like squids and more like a unique, adaptive underwater species", with no gladius but "another
+// structure instead", and, of ten drawings of the arrow, this one: "H2 for sure". The trunk is a row of stiff cups, each standing a hand's breadth
+// inside the one ahead of it, and the muscle is in between: drawn out it fills, pulled in it throws the water out behind. That is the skeleton and
+// the pump at once, and needs no rod. The first cup is a collar with a rim at both ends; the head stands in it and cannot turn in it.
+// At the collar radius R and the length L; what is along the body goes with L, what is across it with R. head: its rings back to front [z, half width, half height, middle y, lean (how far its top lies
+// behind its bottom, of its height)]. rims: the cups' hinder rims, front to back [how far along L, radius over R, depth of its three waves over R]; each cup is turned a
+// sixth from the last, so a wave lies over a hollow. front: the collar's fore rim [z, radius, wave], lip its thickness, in its inner wall [how deep,
+// radius], cut and dent: at the two notches the arms leave by, how far the rim is set back and how far the collar is drawn in. gap: how far a cup stands off the
+// one it is in; hide: how deep that one's rim turns in to it. fill: the share of its outline that is the animal, the rest the sea's own water, between the cups and in the last one, which is open behind. Tones: what the body's colour is multiplied by: warm along a rim, and a half-step darker than the body (a rim lighter in red alone is the body's own colour again by 5 m, where the water has taken the red), dark in a gap
+const CUP = {
+  R: 0.244, L: 1.15,
+  head: [[0.14, 0.19, 0.184, -0.006, 0.3], [0.28, 0.203, 0.193, -0.014, 0.25], [0.38, 0.198, 0.19, -0.014, 0.18], [0.53, 0.152, 0.142, -0.034, 0.08], [0.66, 0.092, 0.084, -0.052, 0], [0.725, 0.054, 0.051, -0.055, 0]],
+  rims: [[0.087, 1, 0.41], [0.435, 0.82, 0.45], [0.739, 0.607, 0.41], [1, 0.377, 0.533]],
+  front: [0.335, 0.228, 0.05], lip: 0.016, in: [0.13, 0.176], cut: 0.07, dent: 0.2, gap: 0.022, hide: 0.035, fill: 0.55,
+  warm: [0.97, 0.75, 0.63], dark: [0.24, 0.27, 0.28], deep: 0.08, tooth: [0.72, 0.69, 0.57], blade: [0.27, 0.25, 0.23]
+};
+const CUP_IN = -0.35; // how far in a hard squeeze pulls the cups, of their slide
+// a ring of m corners from the top round, as G.skin takes it: half width w and half height h about (0, y), each corner's own way along (dz) and share of the radius (sh)
+function cupRing(m, z, w, h, y, dz, sh, lean) {const q = []; for (let i = 0; i < m; i++) {const a = (i / m) * TAU, k = sh ? sh(i) : 1, v = Math.cos(a) * h * k; q.push([Math.sin(a) * w * k, v + y, z + (dz ? dz(i) : 0) - (lean || 0) * v]);} return q;}
+// the three waves of cup n's rim, twelve corners round: back at a wave, forward between two
+function cupWave(A, n) {return i => -A * [1, 0, -1, 0][(i + 2 * (n + 1)) % 4];}
 
 // ---------- the cores ----------
 // A core builds the body's static parts into ctx.P and returns the frame F: the extents (nose, tail), the reference length L, the
@@ -7354,6 +7460,108 @@ const CORES = {
         volume: mvol + (4 / 3) * Math.PI * Math.pow(R * 1.06, 3) * 0.92 * 0.72,
         area: Math.PI * R * R * 1.06 * 0.97,
         cd: 0.55,
+        jet: true
+      };
+    }
+  },
+  // ringmouths, the cups (v11.506; CUP, above): a collar with the head standing in it, and behind it cups that slide in and out of one another on the beat. L from
+  // the axis's zero to the last rim, R the collar's radius, rims the cups (none: CUP.rims), slide how far each is drawn out full, a share of its length
+  cups: {
+    clade: 'ringmouths',
+    light: true, // it has a light form for the far bake (compile's far)
+    params: {
+      L: {label: 'length', k: 'k', b: [0.6, 5], x: [0.3, 12], d: 1.15},
+      R: {label: 'collar radius', k: 'k', b: [0.12, 1.2], x: [0.06, 3], d: 0.244},
+      slide: {label: 'slide of the cups', k: 'k', b: [0, 0.25], x: [0, 0.4], d: 0.15},
+      rims: {label: 'the cups', k: 'l', d: null}
+    },
+    build: (ctx, c) => {
+      const pal = ctx.pal, R = c.R, L = c.L, far = !!ctx.far, m = 12, H = CUP.head, hz = z => (z * L) / CUP.L, hr = r => (r * R) / CUP.R, // CUP's numbers in this body: along it by L, across it by R (a starved one is thinner and no shorter: line.js gauntClade)
+        
+        C = (c.rims || CUP.rims).map(q => [-q[0] * L, q[1] * R, q[2] * R]), N = C.length, zf = hz(CUP.front[0]), rf = hr(CUP.front[1]),
+        len = C.map((q, i) => (i ? C[i - 1][0] - q[0] : 0)), // each cup's own length, from rim to rim
+        nose = hz(H[H.length - 1][0]), e = C[N - 1], tail = e[0]; // tail: the last rim; its three waves stand past it by e[2]
+      // the outline [z, radius], back to front: each cup from its rim to where it goes into the one ahead
+      const prof = [];
+      for (let i = N - 1; i > 0; i--) prof.push([C[i][0], C[i][1] * 1.03], [C[i - 1][0] - 1e-4, C[i - 1][1] * 1.03 - hr(CUP.gap)]);
+      prof.push([C[0][0], C[0][1] * 1.03], [zf, rf]);
+      for (const h of H) if (hz(h[0]) > zf) prof.push([hz(h[0]), hr((h[1] + h[2]) / 2)]);
+      let vol = 0;
+      for (let i = 1; i < prof.length; i++) {const a = prof[i - 1][1], b = prof[i][1]; vol += ((Math.PI * (a * a + a * b + b * b)) / 3) * (prof[i][0] - prof[i - 1][0]);}
+      const rAt = z => {if (z <= prof[0][0]) return z < tail - e[2] ? 0 : prof[0][1]; for (let i = 1; i < prof.length; i++) if (z <= prof[i][0]) {const a = prof[i - 1], b = prof[i]; return lerp(a[1], b[1], (z - a[0]) / (b[0] - a[0]));} return z > nose ? 0 : prof[prof.length - 1][1];};
+      const cups = []; // the meshes of the cups that slide, front to back, how far each goes back full, and where it comes off
+      if (ctx.bf && !ctx.fp) { // the calculator and the defaults want the numbers alone
+        const col = palk(pal, 'mantle', 'top', 'flesh'), bel = pal.belly || col, P = ctx.P, sk = (S, o, x) => part(G.skin(S, o), 0, 0, 0, x ? x : col, {c2: x ? null : bel}),
+          rim = (i, z, r, A, n) => cupRing(m, z, r, r * 0.965, 0, A ? cupWave(A, n) : null, null, 0),
+          wall = i => { // cup i's outside: from inside the one ahead to its own rim, widening a little there
+            const a = C[i - 1], b = C[i], rn = a[1] * 1.03 - hr(CUP.gap), zn = a[0] + hz(0.045) + len[i] * c.slide, flare = i < N - 1 ? 0.012 : 0.1, w = cupWave(1, i);
+            return () => [rim(i, zn, rn, 0, 0)].concat(far ? [] : [rim(i, lerp(a[0], b[0], 0.66), b[1] * 0.965, b[2] * 0.45, i)], [cupRing(m, b[0], b[1] * 1.03, b[1] * 1.03 * 0.965, 0, cupWave(b[2], i), q => 1 - flare * w(q), 0)]);
+          },
+          ledge = i => () => {const b = C[i], ri = b[1] * 1.03 - hr(CUP.gap + 0.026); return [rim(i, b[0], b[1] * 1.03, b[2], i), rim(i, b[0] + hz(CUP.hide), ri, b[2] * 0.9, i)];}, // the rim turned in to the cup behind it: the dark line round the body
+          tone = far ? [[0.985, 0.875, 0.815]] : [1, CUP.warm]; // far: the mean of the two
+        // the head, its back in the collar
+        P.push(sk(() => (far ? [1, 3, 5] : [0, 1, 2, 3, 4, 5]).map(j => cupRing(far ? 7 : 9, hz(H[j][0]), hr(H[j][1]), hr(H[j][2]), hr(H[j][3]), null, null, H[j][4])), {b: far, tone: (i, j) => (j || far ? 1 : 0.8)}));
+        // the collar: its inner wall, the fore rim with its two notches, and back to the hinder rim, drawn in from the notches
+        const F0 = CUP.front, notch = i => i === 4 || i === 8, fore = (z, r, cut, dent) => cupRing(m, z, r, r * 0.965, hr(-0.014), i => hz((notch(i) || i === 0 ? -F0[2] : i % 4 === 2 ? F0[2] : 0) - (notch(i) ? cut : 0)), i => (notch(i) ? 1 - dent : 1), 0),
+          back = cupRing(m, C[0][0], C[0][1] * 1.03, C[0][1] * 1.03 * 0.965, 0, cupWave(C[0][2], 0), null, 0), mid = cupRing(m, lerp(zf, C[0][0], 0.5), C[0][1] * 1.005, C[0][1] * 1.005 * 0.965, 0, i => hz(notch(i) || i === 0 ? -0.02 : i % 4 === 2 ? 0.02 : 0), i => (notch(i) ? 0.85 : 1), 0),
+          inner = cupRing(m, zf - hz(CUP.in[0]), hr(CUP.in[1]), hr(CUP.in[1]) * 0.965, hr(-0.014), null, null, 0);
+        P.push(far ? sk(() => [inner, fore(zf, rf, CUP.cut, CUP.dent), back], {tone: (i, j) => (j ? 1 : CUP.dark)}) : sk(() => [inner, fore(zf - hz(0.004), rf - hr(CUP.lip), CUP.cut, CUP.dent), fore(zf, rf, CUP.cut, CUP.dent), mid, back], {tone: (i, j) => [CUP.dark, CUP.warm, 1.03, CUP.warm][j]}));
+        P.push(sk(ledge(0), {flip: true, tone: () => CUP.dark}));
+        let back0 = 0;
+        for (let i = 1; i < N; i++) {
+          const S = far ? P : [];
+          S.push(sk(wall(i), {tone: (q, j) => tone[j]}));
+          if (i < N - 1) S.push(sk(ledge(i), {flip: true, tone: () => CUP.dark}));
+          else { // the jet: the last cup open behind, dark down it
+            const q = C[i];
+            S.push(sk(() => {const w = cupWave(1, i), S0 = cupRing(m, q[0], q[1] * 1.03, q[1] * 1.03 * 0.965, 0, cupWave(q[2], i), j => 1 - 0.1 * w(j), 0); return [S0, S0.map(v => [v[0] * 0.72, v[1] * 0.72, lerp(v[2], q[0] + hz(0.08), 0.8)])];}, {flip: true, b: true, bk: CUP.deep, tone: () => CUP.dark}));
+          }
+          back0 += len[i] * c.slide;
+          if (far) continue;
+          const o = new THREE.Mesh(merge(S), ctx.mat || MAT);
+          o.userData.skin = true; // it is the body's own skin: what a part is seated on (seatRun)
+          ctx.bf.add(o);
+          const a = C[i - 1]; // the rim it comes out of: where a mouth has it off, and the hole it leaves (eating.js cupOff): how far in, its radius, its wave and its turn
+          cups.push({o: o, d: back0, z: a[0], hole: [a[0] + hz(CUP.hide), a[1] * 1.03 - hr(CUP.gap + 0.02), a[2] * 0.9, i - 1]});
+        }
+      }
+      let ck = null;
+      const go = easer(2.5), puff = easer(5), beat = ctx.beat || (ctx.spec && ctx.spec.core.beat) || [1.8, 0.45];
+      return {
+        L: L,
+        nose: nose,
+        tail: tail,
+        Rmax: R * 1.03,
+        rAt: rAt,
+        wAt: rAt,
+        hAt: z => rAt(z) * 0.965,
+        zAt: u => lerp(nose, tail, u),
+        sway: false,
+        round: true,
+        ride: null,
+        cups: cups,
+        anchors: {
+          collar: {z: hz(0.462), R: hr(0.172), r: hr(0.022), sy: 0.94, y0: 0},
+          cluster: {y: hr(0.06), z: hz(0.56), R: hr(0.08), r: hr(0.024)},
+          mouth: {y: hr(-0.055), z: nose, R: hr(0.052)},
+          ring: {z: hz(0.37), R: hr(0.204)},
+          skirt: {z: -L * 0.85, R: R * 0.7, h: R, len: L * 0.3},
+          ridge: {w: R * 0.2, h: R * 0.26, len: (zf - C[0][0]) * 0.8, y: R * 0.95, z: (zf + C[0][0]) / 2} // on the collar: the cups behind it slide
+        },
+        // the pump: out as it fills, in as it throws. f: 0 the cups as they are drawn, 1 drawn right out, under 0 pulled in. At rest it breathes; swimming, and the more on the jet,
+        // it goes the whole way on the beat, in over a fifth of it and out over the rest. A squeeze of the player's own (st.pulse, 1 as it is made and dying off) has it over the beat's
+        anim: (t, spd, st) => {
+          if (!ck) ck = swimClock(beat[0], beat[1]);
+          const u = (ck(t, spd) / TAU) % 1, w = u < 0.2 ? 1 - smooth(0, 0.2, u) : smooth(0.2, 1, u), g = go(t, st.jet ? 1 : smooth(0.3, 2, spd)), pu = st.pulse || 0;
+          let f = lerp(0.12 + 0.3 * w, CUP_IN + (1 - CUP_IN) * w, g);
+          f = lerp(f, lerp(1, CUP_IN, Math.min(1, pu * 1.15)), puff(t, pu > 0.03 ? 1 : 0));
+          for (const q of cups) q.o.position.z = -q.d * f;
+        },
+        hit: [{a: [0, 0, -L * 0.85], b: [0, 0, nose - R * 0.9], r: R * 0.9}],
+        volume: vol * CUP.fill,
+        face: nose - zf + hz(CUP.cut / 2), // what of its length is the head, ahead of the middle of the collar's rim (derive's trunk: the camera's arm)
+        area: Math.PI * R * R * 1.02,
+        cd: 0.8, // a step at every rim and a mouth open behind: more than the mantle's smooth 0.55
         jet: true
       };
     }
@@ -8278,6 +8486,24 @@ const SPINE = {
       return ['R', 'L', 'kb', 'kf', 'yb', 'rings'];
     }
   },
+  // the cups (v11.506): each rim a knot, back to front; a knot put in is a cup more, and one taken out a cup less
+  cups: {
+    knots: c => {
+      const Q = c.rims || CUP.rims, H = Q.map((q, i) => ({z: -q[0] * c.L, y: 0, w: q[1] * c.R, h: q[1] * c.R, role: 'k', move: i ? 'z' : '', size: i ? 'r' : '', chain: true, del: i > 0 && Q.length > 2, src: i})).reverse();
+      H.push({z: (CUP.front[0] * c.L) / CUP.L, y: 0, w: c.R, h: c.R, role: 'collar', move: '', size: 'r', chain: false, del: false});
+      return H;
+    },
+    set: (c, H) => {
+      const Q = c.rims || CUP.rims, cl = roleOf(H, 'collar'), K = H.filter(h => h.role === 'k').sort((a, b) => b.z - a.z), R0 = c.R, L0 = c.L;
+      c.R = spKeep(R0, cl.w);
+      const k = c.R / R0; // the collar fattened: the cups with it
+      c.L = spKeep(L0, Math.max(0.2, -K[K.length - 1].z));
+      const rs = K.map((h, j) => {const o = h.src !== undefined ? Q[h.src] : null, w = h.w * k, u = -h.z / c.L;
+        return [o ? spKeep(o[0], u) : u, o ? spKeep(o[1], w / c.R) : w / c.R, o ? o[2] : (Q[Math.max(0, j - 1)] || Q[0])[2]];});
+      c.rims = !c.rims && rs.length === Q.length && rs.every((r, i) => r.every((v, j) => v === Q[i][j])) ? null : rs;
+      return ['R', 'L', 'rims'];
+    }
+  },
   trunk: {
     knots: c => {
       const y = c.y || 0, z0 = c.z0, z1 = z0 - c.L, zh = z0 + c.hl * 0.5 + (c.hz || 0), H = [];
@@ -8382,7 +8608,7 @@ function ringsSet(prof, H, cy, sz) {
     return dy === 0 && hh === r ? [r, z] : [r, z, dy, hh];
   });
 }
-const SPINE_KEYS = ['knots', 'ek', 'rings', 'kb', 'kf', 'yb']; // the core keys the spine writes that no registry parameter names (and a bell's prof: a lathe's and a sac's is one)
+const SPINE_KEYS = ['knots', 'ek', 'rings', 'kb', 'kf', 'yb', 'rims']; // the core keys the spine writes that no registry parameter names (and a bell's prof: a lathe's and a sac's is one)
 // How far a body may bend at a knot, by clade (v11.246.1; the person, 26 Nov 2026: "yes for sure" to a limit per clade): the angle in degrees
 // between the two spans either side of a chained knot, the body's middle line. b: the believable band — past it the readout warns (derive's
 // plausible); x: the extreme — the hand cannot drag past it (spineMove stops short). A hingeshell's plates are stiff (an exoskeleton bends only
@@ -8706,7 +8932,7 @@ function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
   for (let q = 0; q < nCore; q++) if (P[q].m && P[q].g && !P[q].g.lazy) {const t = P[q].g.name === 'pit' && hull.length ? hull[hull.length - 1].t : []; seatTris(P[q].g, P[q].m, t); if (t.length && (!hull.length || hull[hull.length - 1].t !== t)) solid(t);}
   for (const o of hull) {o.b = seatBox(o.t); for (let i = 0; i < o.t.length; i++) CT.push(o.t[i]);}
   if (CT.length < 27) return null;
-  for (const o of own || []) o.traverse(m0 => {const m = /** @type {import('three').Mesh} */ (m0); if (m.isMesh && m.geometry) {const t = []; seatTris(m.geometry, seatMat(m, root), t); solid(t);}});
+  for (const o of own || []) o.traverse(m0 => {const m = /** @type {import('three').Mesh} */ (m0); if (m.isMesh && m.geometry) {const t = []; seatTris(m.geometry, seatMat(m, root), t); solid(t); if (m.userData.skin) for (let i = 0; i < t.length; i++) CT.push(t[i]);}}); // skin (v11.506): a mesh that is the body's outside though it moves (the cups): a part is on the body when it is on that
   const M = seatMesh(CT), L = Math.max(1e-6, M.z1 - M.z0), eps = Math.min(SEAT.eps * L, SEAT.near / (root.scale.x || 1));
   const meshOf = pc => pc.M || (pc.M = seatMesh(pc.t));
   const inBox = (x, y, z, b, e) => x >= b.lo[0] - e && x <= b.hi[0] + e && y >= b.lo[1] - e && y <= b.hi[1] + e && z >= b.lo[2] - e && z <= b.hi[2] + e;
@@ -9163,7 +9389,7 @@ const PLANS = {
 // ---------- the appendage (v11.255; v11.256 its own shape): one chain placed by hand ----------
 // each style's job and its look: feed (swings open on the bite at its root and closes, a mouth chain), arm (swims, holds), feel (sways). h the box's
 // height over its width, tip a pointed last segment, and the defaults the lab places it with (len and w shares of the body's widest half width)
-const LIMB_JOB = {tentacle: 'arm', feeder: 'feed', petal: 'feed', feeler: 'feel', mandible: 'feed', palp: 'feed', antenna: 'feel'};
+const LIMB_JOB = {tentacle: 'arm', feeder: 'feed', finger: 'feed', petal: 'feed', feeler: 'feel', mandible: 'feed', palp: 'feed', antenna: 'feel'};
 // the placeable fin's styles (v11.263): a slowblood's rayed fin swept back and tapering, a ringmouth's soft fold nearly as broad at its tip as at
 // its root, a hingeshell's stiff blade; the colour each wears
 const FIN_STYLE = {ray: {tip: 0.45, sweep: 30, th: 0.008, col: 'fin'}, fold: {tip: 0.85, sweep: 8, th: 0.014, col: 'mantle'}, blade: {tip: 0.7, sweep: 18, th: 0.01, col: 'flap'}}; // th: over the body's length
@@ -9186,6 +9412,7 @@ function finFrame(yaw, pitch, twist) {
 const LIMB_STYLE = {
   tentacle: {segs: 5, taper: 0.8, fw: 0.7, curl: 0.15, gape: 0, amp: 0.25, col: 'arm', h: 1, tip: false, shade: true, len: 0.9, w: 0.35, at: 'ring'},
   feeder: {segs: 3, taper: 0.72, fw: 0.85, curl: 0.7, gape: 0.7, amp: 0, col: 'arm', h: 1, tip: false, shade: true, len: 0.35, w: 0.2, at: 'mouth'},
+  finger: {segs: 2, taper: 0.66, fw: 0.95, curl: 0.5, gape: 0.6, amp: 0, col: 'arm', h: 0.9, tip: true, shade: false, len: 0.33, w: 0.14, at: 'mouth', taper1: true}, // v11.506: a short one of a mouth's own, smooth and tapering to its point (taper1: each segment from its width to the next's)
   petal: {segs: 2, taper: 0.68, fw: 0.9, curl: 0.6, gape: 0.7, amp: 0, col: 'top', h: 1, tip: false, shade: true, len: 0.3, w: 0.18, at: 'mouth'},
   feeler: {segs: 4, taper: 0.7, fw: 0.6, curl: -0.2, gape: 0, amp: 0.12, col: 'belly', h: 1, tip: true, shade: false, len: 0.5, w: 0.06, at: 'mouth'},
   mandible: {segs: 3, taper: 0.62, fw: 0.9, curl: 0.9, gape: 0.6, amp: 0, col: 'claw', h: 0.6, tip: true, shade: false, len: 0.45, w: 0.2, at: 'mouth'},
@@ -9383,6 +9610,7 @@ const PARTS = {
         pal = ctx.pal,
         F = ctx.F,
         st = p.style;
+      if (ctx.far) return {}; // too small to be seen from where the far bake is
       // every eye is parts.js eye(), put about where it belongs and set into the skin there once the body is whole (eyesIn, v11.480)
       const at = (x, y, z, dx, dy, dz, r, f) => eye(P, ctx, x, y, z, dx, dy, dz, r, f);
       if (st === 'collar') for (let i = 0; i < p.n; i++) {const a = ((i + 0.5) / p.n) * TAU, c = Math.cos(a), v = Math.sin(a); at(c * p.R, (p.y0 || 0) + v * p.R * (p.sy || 1), p.z, c, v * (p.sy || 1), 0.3, p.r);}
@@ -9491,6 +9719,7 @@ const PARTS = {
   mouth: {
     reg:{
       beak:{clades:['ringmouths'],params:['z','y','R']},
+      blades:{clades:['ringmouths'],params:['z','y','R']}, // v11.506: six blades round a small mouth in the snout's own end, their points nearly shut
       tentacles:{clades:['slowbloods'],params:['z','r','len','n','w','segs','idle','tell','kk','pulse','edge','sieve']},
       hole:{clades:['slowbloods'],params:['z','r','len','edge','sieve']}, // v11.256: the petals' cap and mouth alone — the petals then appendages (limb), placed one by one or in a ring; sieve (v11.257): the hoop's, held open by its petals
       plates:{clades:['hingeshells'],params:['where','z','y','R','plen','feed','fn','flen','snap']},
@@ -9549,6 +9778,10 @@ const PARTS = {
         st = p.style;
       if (st === 'beak') {
         ringMouth(P, pal, p.y, p.z, p.R);
+        return {};
+      }
+      if (st === 'blades') {
+        bladeMouth(P, pal, p.y, p.z, p.R, !!ctx.far);
         return {};
       }
       if (st === 'rasp') {
@@ -9637,6 +9870,7 @@ const PARTS = {
       crawl:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','s1','a0','a1','k0','k1','sw']},
       raise:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','a0','wob','wf','f0','sw']},
       net:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','soft','web','wsp','sieve','s0','s1','a0','wob','wf','f0','jet']},
+      catch:{clades:['ringmouths'],params:['z','R','side','len','hand','w','ks','damp','cosMax','col']}, // v11.506: a pair with an elbow and a clasp (arms.js CATCH)
       hang:{clades:['drifters'],params:['n','R','len','w','segs','ks','damp','cosMax','phase','y0','taper','col','soft','a0','pm']},
       lines:{clades:['drifters'],params:['n','R','len','w','segs','ks','damp','cosMax','phase','y0','taper','col','soft','lean','toff']}
     },
@@ -9647,7 +9881,9 @@ const PARTS = {
       z: {label: 'z (fore–aft)', k: 'z', b: [-0.5, 1.5], x: [-4, 4], d: F => (F.anchors.ring ? F.anchors.ring.z : 0)},
       R: {label: 'ring radius', k: 'len', b: [0.05, 1], x: [0.02, 3], d: F => (F.anchors.ring ? F.anchors.ring.R : F.Rmax * 0.6)},
       len: {label: 'length', k: 'len', b: [0.3, 8], x: [0.1, 14], d: (F, p) => F.L * (p.style === 'lines' ? 7 : 0.8)},
-      w: {label: 'width', k: 'len', b: [0.005, 0.5], x: [0.002, 1], d: F => F.Rmax * 0.35},
+      side: {label: 'where they leave it', unit: '°', k: 'k', b: [60, 150], x: [20, 175], d: 125}, // round from the top, the pair's two sides
+      hand: {label: 'clasp', k: 'len', b: [0.05, 1], x: [0.02, 3], d: (F, p) => p.len * 0.24},
+      w: {label: 'width', k: 'len', b: [0.005, 0.5], x: [0.002, 1], d: (F, p) => F.Rmax * (p.style === 'catch' ? 0.446 : 0.35)},
       segs: {label: 'segments', k: 'n', b: [2, 16], x: [2, 20], d: (F, p) => (p.style === 'lines' ? 14 : 4)},
       curve: {label: 'curve', k: 'k', b: [0, 0.25], x: [-0.1, 0.4], d: 0.02},
       ks: {label: 'stiffness', k: 'k', b: [8, 90], x: [3, 150], d: 55},
@@ -9689,6 +9925,17 @@ const PARTS = {
       toff: {label: 'phase offset', k: 'k', b: [0, 3], x: [0, 10], d: 0}
     },
     build: (ctx, p) => {
+      if (p.style === 'catch') {
+        const rig = catchArms(ctx.g, ctx.pal, palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), {z: p.z, R: p.R, a: p.side * DEG, len: p.len, hand: p.hand, w: p.w, ks: p.ks, damp: p.damp, cosMax: p.cosMax, mat: ctx.mat, far: !!ctx.far}), jetK = easer(7), outK = easer(12), k = p.n === 1 ? 1 : 2; // k: a pair, or what it has left of one (combat.js armsLive writes it a count; no style of two has one to set)
+        return {
+          rig: rig,
+          anim: (t, spd, st) => {catchPose(rig, Math.max(jetK(t, st.jet ? 1 : 0), smooth(1, 3.5, spd)), t * 0.9, outK(t, st.fed > 0 ? (st.fed--, 0) : Math.max(st.strike || 0, st.snap || 0, (st.tell || 0) * CATCH.cock)));},
+          mass: k * (p.len * p.w * p.w * 0.55 + p.hand * p.hand * p.hand * 0.1),
+          turn: 0.15 * k,
+          thrust: k * p.len * p.w * 0.4,
+          reach: p.len + p.hand
+        };
+      }
       const st0 = p.style,
         flat = st0 === 'crawl' || st0 === 'raise',
         down = st0 === 'hang' || st0 === 'lines',
@@ -9954,6 +10201,7 @@ const PARTS = {
     reg:{
       tentacle:{clades:['ringmouths']},
       feeder:{clades:['ringmouths']},
+      finger:{clades:['ringmouths']},
       petal:{clades:['slowbloods']},
       feeler:{clades:['slowbloods']},
       mandible:{clades:['hingeshells']},
@@ -10007,7 +10255,10 @@ const PARTS = {
         sxs.push(sx);
         for (let k = 0; k < n; k++) {
           const ww = Array.isArray(p.ws) && isFinite(p.ws[k]) ? p.ws[k] : p.w * Math.pow(p.taper, k), tip = k === n - 1 && S.tip;
-          segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * p.fill, 4), 0, 0, dl / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * p.fill), 0, 0, dl / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
+          if (S.taper1) { // four-sided, from this width to the next's, the last to its point
+            const w1 = k === n - 1 ? ww * 0.3 : p.w * Math.pow(p.taper, k + 1), sq = (z, w) => [[0, 1], [1, 0], [0, -1], [-1, 0]].map(q => [q[0] * w * 0.5, q[1] * w * 0.5 * S.h, z]);
+            segd.push({parts: [part(G.skin(() => [sq(k ? -ww * 0.12 : 0, ww), sq(dl * (k === n - 1 ? 1 : 1.03), w1)], {b: k === n - 1}), 0, 0, 0, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
+          } else segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * p.fill, 4), 0, 0, dl / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * p.fill), 0, 0, dl / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
           c.rl[k] = dl; // a link as long as its box (v11.257: the petals' ring linked its points by their run along the body — the held petals of the ridge folded past their roots on the longer link, test/combat.js); v11.478: the pose at rest too, its boxes with it — a body too far off to be simulated showed water between a petal's root and its tip, 11 cm on the crusher
           c.rr[k] = ww * 0.6;
         }
@@ -11165,6 +11416,7 @@ function compile(spec, s, pal, opt) {
       beat: spec.core.beat || [1.5, 0.9],
       s: s,
       mat: mat,
+      far: !!(opt && opt.far), // the light form for the far bake (v11.506; below, far)
       clocks: [],
       clock: (f0, f1) => {
         const c = swimClock(f0, f1);
@@ -11322,7 +11574,7 @@ function compile(spec, s, pal, opt) {
   const hasPlates = spec.parts.some(p => p.kind === 'plates'), bigValves = spec.parts.some(p => p.kind === 'valves' && (p.style === 'back' || p.style === 'hood' || p.style === 'placed'));
   for (const p of spec.parts) {
     if (p.kind === 'weapon') { if (p.style === 'spears') edge = 'point'; else if (p.style === 'claws' || p.style === 'fold' || p.style === 'whips') edge = 'claws'; else if (p.style === 'ram') edge = 'ram'; }
-    else if (p.kind === 'mouth' && !edge) { if (p.style === 'beak') edge = 'beak'; else if (p.style === 'rasp') edge = 'rasp'; else if (p.style === 'plates') edge = 'shred'; else if (p.style === 'tentacles' || p.style === 'hole') edge = p.edge || 'hold'; }
+    else if (p.kind === 'mouth' && !edge) { if (p.style === 'beak' || p.style === 'blades') edge = p.style; else if (p.style === 'rasp') edge = 'rasp'; else if (p.style === 'plates') edge = 'shred'; else if (p.style === 'tentacles' || p.style === 'hole') edge = p.edge || 'hold'; }
     if (p.kind === 'mouth' && !gape) gape = (p.style === 'tentacles' || p.style === 'hole' ? p.r : p.style === 'peck' ? p.r : p.R) || 0;
   }
   const base = cl === 'slowbloods' ? (hasPlates ? 'plate' : 'hide') : cl === 'hingeshells' ? (bigValves ? 'shell' : 'plate') : 'skin';
@@ -11340,8 +11592,12 @@ function compile(spec, s, pal, opt) {
     if (isFinite(F.nose)) { if (o.a[2] + o.r > F.nose) o.a[2] = F.nose - o.r; if (o.b[2] + o.r > F.nose) o.b[2] = F.nose - o.r; }
     return o;
   });
-  return {g: g, anim: anim, rigs: rigs, hit: hitF, hitOwn: hitOwn, built: built, F: F, grip: grip, edge: edge, cover: cover, gape: gape * s, pat: pat, frame: bf, body: body, cut: cut}; // frame, body (v11.53): the secondary motion scales and rolls the frame (fx.js bodyPose)
+  return {g: g, anim: anim, rigs: rigs, hit: hitF, hitOwn: hitOwn, built: built, F: F, grip: grip, edge: edge, cover: cover, gape: gape * s, pat: pat, frame: bf, body: body, cut: cut, far: core.light ? () => farForm(spec, s, pal) : null}; // frame, body (v11.53): the secondary motion scales and rolls the frame (fx.js bodyPose)
 }
+// The far bake (creatures_ai.js spawn) of a body whose core has a light form (core.light; v11.506): the same animal at rest, built once for it with fewer
+// faces — no eyes, no teeth, nothing of a hand's breadth (ctx.far: what each core and part leaves out is its own to say). Every other kind's bake is its near body whole.
+// The sim's own draws (an arm's phase) are not taken for it
+function farForm(spec, s, pal) {const keep = SIMR; SIMR = () => 0.5; try {const b = compile(spec, s, pal, {far: true}); b.anim(0, 0, {}); for (const r of b.rigs) rigRest(r); return b.g;} finally {SIMR = keep;}}
 // A spec with every part's defaults filled and its styles resolved, without touching the given object.
 function fillSpec(spec) {
   const out = Object.assign({}, spec),
@@ -11692,6 +11948,7 @@ function deriveBody(spec0) {
     wingM: wingS > 0 ? +((vol - DERIVE_K.sac * F.volume * s3) * dens * 1000).toFixed(2) : 0, // the flyer's mass in kg (`mass` is tonnes to the hundredth, ten kilos): the mantle's cavity, a sea ringmouth's jet, holds air (the lung), a quarter of the body
     cost: cost,
     length: +L.toFixed(2),
+    trunk: +(L - (F.face || 0) * s).toFixed(2), // v11.506: the length without a head that stands out ahead of the trunk (the cups'): a squid's arms never counted in its length, and this head lies where they did
     form: fm ? +fm.form.toFixed(2) : 1, // v11.247: the shape's drag, × the core's cd (1: a swimmer's outline)
     formWhy: fm && fm.form !== 1 ? [fm.lump ? 'lumpy' : '', fm.crook ? 'bent' : '', fm.rear ? 'fat at the back' : ''].filter(x => x).join(', ') : '',
     plausible: plausible
@@ -11995,17 +12252,16 @@ const SPECS = {
   arrow: {
     id: 'arrow',
     clade: 'ringmouths',
-    size: 1.0,
-    s: 1.1,
+    size: 0.9,
+    s: 0.86, // 1.8 m over all, the arms folded: a big squid's length and weight (v11.506; the person, 1 Jan 2027: "a bit oversized itself for a small prey hunter"; 2.2 at the 1.06 it was drawn at)
     coat: 'arrow',
-    core: {kind: 'mantle', L: 1.1, R: 0.25, beat: [1.8, 0.45]},
+    core: {kind: 'cups', L: 1.15, R: 0.244, beat: [1.8, 0.45]},
     parts: [
-      {kind: 'ridge'},
-      {kind: 'eyes', style: 'collar', n: 8, r: 0.0145},
-      {kind: 'eyes', style: 'cluster', n: 3, r: 0.034},
-      {kind: 'mouth', style: 'beak'},
-      {kind: 'skirt'},
-      {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
+      {kind: 'eyes', style: 'collar', n: 8},
+      {kind: 'mouth', style: 'blades'},
+      {kind: 'arms', style: 'catch', len: 0.92, hand: 0.22, w: 0.112},
+      {kind: 'limb', style: 'finger', x: 0.074, y: -0.01, z: 0.63, yaw: 12, pitch: 8, len: 0.165, w: 0.044}, // four short arms about the mouth, in two pairs: they hold what it bites
+      {kind: 'limb', style: 'finger', x: 0.072, y: -0.102, z: 0.63, yaw: 12, pitch: -9, len: 0.165, w: 0.044}
     ],
     behaviour: {role: 'hunter'}
   },
@@ -16288,7 +16544,7 @@ function cropK(C){return C/(C+0.5);} // the capacity's share at a lit crop C (mg
 const DEFS={
   darter:{build:()=>compile(SPECS.darter),stock:88,size:0.214,pace:0.65,flee:true,hp:1,edible:true,food:14,role:'boid',lodNear:18},
   glim:{build:()=>compile(SPECS.glim),stock:27,size:0.183,pace:0.6,flee:true,hp:1,edible:true,food:12,role:'boid',lodNear:16},
-  arrow:{build:()=>compile(SPECS.arrow),size:1.0,hp:1,edible:true,food:24,role:'hunter',jetter:true,prey:['darter','flicker','scuttle','sifter'],detect:14,reach:0.9,dmg:0,biteCD:1,home:26,cruise:8,cruiseF:0.5,cool:2}, // jetter (v11.228): mantle-first with the arms trailing in the chase (PLANET, the jet pose) — only the player's line carried it
+  arrow:{build:()=>compile(SPECS.arrow),size:0.9,hp:1,edible:true,food:12,role:'hunter',jetter:true,prey:['darter','flicker','sifter'],young:['scuttle'],detect:12,reach:1.05,dmg:0,biteCD:1,home:26,cruise:8,cruiseF:0.5,cool:2}, // v11.506, 1.8 m over all, of which size (1.0) is the half; detect (14) with it, the food (24) with the weight. young: a grown scuttle is 590 kg, and will still be half as heavy again as it is at its own size (BODIES.md): only the young of them are its prey. reach (0.9): where its catchers' clasps come together, 0.4 m past the snout. jetter (v11.228): mantle-first with the arms trailing in the chase (PLANET, the jet pose) — only the player's line carried it
   soarer:{build:()=>compile(SPECS.soarer),size:0.5,hp:1,edible:true,food:10,role:'hunter',jetter:true,prey:['darter','flicker','sifter','glim'],detect:40,reach:0.7,dmg:0,biteCD:1,home:200,cruise:40,cruiseF:0.5,cool:2,clear:0.22}, // v11.371 (FLIGHT.md): the flyer, the player's only yet: no SPAWN row, so none lives in the world
   grazer:{build:()=>compile(SPECS.grazer),stock:3,size:2.6,venom:{kind:'sting'},pace:0.55,flee:true,hp:70,role:'graze',home:32,floor:true}, // mortal since v11.26: the ridge's and the sickle's meal (it was 1e9 and every hunt ended bored)
   veil:{build:()=>compile(SPECS.veil),size:16,pace:0.19,hp:900,role:'wander',home:200,cruise:70,cruiseF:1},
@@ -16594,7 +16850,7 @@ const VARY_AUTO={arms:[['len',0.14]],legs:[['ll',0.1]],fins:[['len',0.12],['h',0
   flaps:[['len',0.1],['w',0.1]],weapon:[['len',0.1],['w',0.08]],comb:[['len',0.12]],eyes:[['len',0.15]],spines:[['h',0.2]],barbels:[['len',0.2]],
   chevrons:[['sz',0.1]],ridge:[['len',0.1],['h',0.15]],skirt:[['len',0.1],['h',0.1]],tailplate:[['w',0.1]],head:[['sy',0.08]],plates:[['w',0.08]],
   core:{lathe:[['prof',0.07],['sz',0.06]],trunk:[['w0',0.08],['w1',0.08],['h0',0.06],['h1',0.06],['L',0.05]],shield:[['sx',0.06],['sz',0.06]],
-    coilbody:[['sx',0.05],['sy',0.06],['sz',0.05]],mantle:[['L',0.08],['R',0.06]],bell:[['R',0.08],['H',0.1]],chain:[['L',0.08],['w0',0.1]],
+    coilbody:[['sx',0.05],['sy',0.06],['sz',0.05]],mantle:[['L',0.08],['R',0.06]],cups:[['L',0.08],['R',0.06]],bell:[['R',0.08],['H',0.1]],chain:[['L',0.08],['w0',0.1]],
     sac:[['R',0.06],['sy',0.06]],bean:[['sx',0.06],['sz',0.06]],arches:[['L',0.05],['w0',0.05]]}};
 // the rows (v11.225 the shelled ringmouths, v11.226 every placed species: the person, 24 Nov 2026, "variety for more species first"). grow: the law
 // (the clade's unless set); size: the adult band about the type; old: the age rank past which an animal is old (1.1: never); morphs: [name,
@@ -17140,7 +17396,7 @@ shedFlora();
 class Cr{constructor(ch,kind,pos,rng,D,d,b,EK,ent,juv,vary,k,cls,soft,seed,vx,crypt){
   this.kind=kind;this.def=d;this.g=b.g;this.anim=b.anim;this.pos=pos.clone();this.vel=V3(0,0,0);this.home=pos.clone();this.hp=d.hp;this.state='wander';this.t0=rng()*100;this.lastSpd=0;this.lastYaw=0;this.roll=0;this.rollV=0;this.sq=0;this.stunSide=rng()<0.5?-1:1;this.target=null;this.biteT=0;this.wanderT=0;this.wander=pos.clone();this.alive=true;this.gone=false;this.stun=0;this.bored=0;this.cool=rng()*3;this.scanT=rng()*0.5;this.alarm=0;this.fleeT=0;this.lungeT=0;this.ramT=0;this.school=null;this.off=null;this.offT=0;this.chunk=ch;this.lod=-1;this.parts=null;this.lodMeshes=null;this.sub=1;this.wet=true;this.grounded=false;this.flopT=0;
     this.b=b;this.mass=0;this.mass0=0;this.bound=0;this.reach=0;this.shapesW=null;this.chainW=null;this.grab=null;this.holding=0;this.armT=0;this.touchF=-1;this.armG=0;this.armS=0;this.armF=false;this.hold=null;this.held=0;this.bleed=0;this.blood=0;this.wounds=null;this.paraT=0;this.stungT=0;this.armsLost=0;this.regrow=null;this.sickT=0;this.poison=0;this.poisT=rng()*2;this.commitT=0;this.coastT=0;this.missN=0;this.speedK=1;this.turnK=1;this.live=null;this.lost=null;this.cWith=null;this.d6=0;this.par=creatures.length&7; // hold: the hold it has on something, held: how many have hold of it, bleed: the rate its wounds drain at, blood: the share of its blood lost (combat.js, v11.91); mass: kg (combat.js kgOfBody; 1e6 while it sits), mass0 its own
-    this.st={tell:0,strike:0,jet:false,soft:undefined,lx:undefined,lz:undefined,turn:undefined,acc:undefined,limb:false,w0:0,w1:0,sv:0};this.tellT=0; /* st: every key it takes later declared, unset (v11.149: one shape, as the creature's) */this.strikeT=0;this.recoverT=0;this.burstT=rng()*2;this.face=null;this.bit=false;this.accT=0;this.threat=null;
+    this.st={tell:0,strike:0,jet:false,soft:undefined,lx:undefined,lz:undefined,turn:undefined,acc:undefined,limb:false,w0:0,w1:0,sv:0,fed:0};this.tellT=0; /* st: every key it takes later declared, unset (v11.149: one shape, as the creature's) */this.strikeT=0;this.recoverT=0;this.burstT=rng()*2;this.face=null;this.bit=false;this.accT=0;this.threat=null;
     this.ent=ent;this.hunger=EK.hunter?rng():0;this.starveT=0;this.hunt=0;this.feedT=0;this.feedAt=null;this.dead=false;this.flesh=0;this.deadT=0;this.scav=null;this.scavT=rng()*0.5;this.glow=0;this.lumL=0;this.lumF=0;this.lumD=0;this.lumH=0;this.juv=juv?EK.grow*DAY_S*(0.8+0.4*rng()):0; // ent: the ledger entry; hunger 0 fed..1 starving (ecology.js); juv: seconds until it grows up // st: what the anim reads (creatures_builders.js); the tell and the strike as clocks
     this.k=k;this.cls=cls;this.soft=soft;this.softT=soft?MOULT.soft*Math.pow(EK.mass,0.25)*DAY_S*(0.7+0.6*rng()):0;this.moultT=vary&&!soft&&!juv&&moults(kind)&&D.role!=='boid'?MOULT.every*Math.pow(EK.mass,0.25)*DAY_S*(0.5+rng()):0;
     this.shM=null;this.cast=false;this.lodNear=0;this.lodFar=0;this.nearR=0;this.stepR=0; // set below, in this order
@@ -17185,7 +17441,7 @@ function spawn(ch,kind,pos,rng,opt){
   // not seen at the far LOD's distance, and a set's own bake was a third of a variant's first build
   const LK=vx?(KIND_LOD[kind+(juv?'~':'')+'#'+vx.m+(vx.o?'o':'')+(cls?'@'+cls:'')]||(KIND_LOD[kind+(juv?'~':'')+'#'+vx.m+(vx.o?'o':'')+(cls?'@'+cls:'')]={geos:[],lod:null})):K;
   if(LK&&LK.lod)c.lodMeshes=LK.lod.map(e=>{const m=new THREE.Mesh(e.geo,e.mat);m.visible=false;return m;});
-  else{c.lodMeshes=bakeLOD(b.g,d.role==='boid');if(LK)LK.lod=c.lodMeshes.map(m=>{SHARED_GEO.add(m.geometry);return {geo:m.geometry,mat:m.material};});}
+  else{c.lodMeshes=bakeLOD(b.far?b.far():b.g,d.role==='boid');if(LK)LK.lod=c.lodMeshes.map(m=>{SHARED_GEO.add(m.geometry);return {geo:m.geometry,mat:m.material};});}
   for(const m of c.lodMeshes){if(d.size>=6&&m.material===MAT)m.material=MATBIG;patternOn(m.geometry,b.pat);b.g.add(m);} // a big animal's far LOD keeps the far ghost (scene.js, addTint)
   c.shM=[];b.g.traverse(o=>{if(o.isMesh)c.shM.push(o);});c.cast=false; // the meshes that cast into the shadow map when this body is among the nearest (scene.js updateShadow)
   c.lodNear=(d.lodNear||45+d.size*4)*Q.lodNear;c.lodFar=Math.min(FAR*0.7,120+d.size*40); // lodNear on the def (v11.18): the long-appendaged are simulated from further off; a veil is drawn to 760, an abyssal to 720
@@ -17305,8 +17561,8 @@ function setWander(c){
   c.wander.copy(p);c.wanderT=srnd(6,14);
 }
 function wander(c,dt){if(filterSeek(c,dt))return;c.wanderT-=dt;if(c.wanderT<=0||c.pos.distanceTo(c.wander)<3)setWander(c);const k=burstK(c,dt);seek(c,c.wander,c.def.speed*(c.def.cruiseF||0.45)*k,dt,0.8*k);} // v11.85: a hungry filter feeder goes to the swarm instead (the veil, the comb; the ram between hunts)
-// o is on d's prey list: by its kind, or (v11.69) a young of the player's line to whatever hunts the player (line.js lineKind; the crusher's preyClade by the line's kind of body, player.js bodyKind)
-function preyOn(d,o){if(d.prey.indexOf(o.kind)>=0)return true;return !!(o.def.line&&d.prey.indexOf('player')>=0&&(!d.preyClade||o.def.lineId===d.preyClade));}
+// o is on d's prey list: by its kind, as a young one of a kind whose grown are too much for it (v11.506: `young`), or (v11.69) a young of the player's line to whatever hunts the player (line.js lineKind; the crusher's preyClade by the line's kind of body, player.js bodyKind)
+function preyOn(d,o){if(d.prey.indexOf(o.kind)>=0||o.juv>0&&d.young!==undefined&&d.young.indexOf(o.kind)>=0)return true;return !!(o.def.line&&d.prey.indexOf('player')>=0&&(!d.preyClade||o.def.lineId===d.preyClade));}
 // whether a hunter can go for a thing at p, dist away (v11.223): never below the depth its body is held above (deepY — a gas shell's); and for a body
 // that strikes only downward, only what is under it by d.below of the distance (the plumb's 0.5: 30° or more below level)
 function reachable(c,d,p,dist){if(d.deepY!==undefined&&p.y<d.deepY-2)return false;if(d.below!==undefined&&c.pos.y-p.y<d.below*dist)return false;return true;}
@@ -17539,7 +17795,7 @@ const HOVER={drift:[0.3,1.5,37,53], // the drift's reach (× its length, at leas
   bob:[0.08,0.4,9], // the bob's reach (× its length, at least m) and its period (s)
   every:[20,40], // s between shifts of its spot
   step:[0.8,2,3], // a shift in body lengths, and at least m
-  go:0.1}; // the share of its speed it hovers at, at most (the ortho 0.9 m/s, the arrow 0.6) — over the ground: against the current it works at up to its cruise
+  go:0.1}; // the share of its speed it hovers at, at most (the ortho 0.9 m/s, the arrow 0.5) — over the ground: against the current it works at up to its cruise
 // (v11.278; to v11.277 the hover's 0.1 was its effort against the current too, so a needle, 0.65 m/s of it, slipped off its spot in a 0.7 m/s current all its rest)
 const HOVER_P=V3();
 function hoverShift(c){const d=c.def,p=c.wander,R=d.home||30,hx=c.pos.x-c.home.x,hz=c.pos.z-c.home.z,h0=Math.sqrt(hx*hx+hz*hz);c.wanderT=srnd(HOVER.every[0],HOVER.every[1]);
@@ -17554,7 +17810,7 @@ function restStep(c,dt){const d=c.def,m=d.rest,p=c.wander;
     seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.278: against the current at up to its cruise (HOVER)
   const dx=p.x-c.pos.x,dz=p.z-c.pos.z,far=Math.sqrt(dx*dx+dz*dz);
   if(far>REST.arrive){c.sink=1;const w=Math.min(d.speed*REST.go,0.4+far*0.5);c.wanderT=(c.vel.x*dx+c.vel.z*dz)/far<w*slowOf(c)*0.25?c.wanderT+dt:0;
-    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is
+    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);if(d.dens&&c.den&&!inDen(c)){T2.copy(p);if(solidPush(T2,d.size*0.5+2,null,c.chunk,true))c.den.copy(p);else c.den=null;}} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is // v11.506: and if something stands beside it there, that is its den from now on, or it has none and finds another: it kept the one it could not get to, and lay short of it uncovered
     seek(c,p,w,dt,1.2);return;}
   c.sink=m==='bury'?REST.bury:1;const k=Math.min(1,2*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y+=(Math.max(-LIE.down,(p.y-c.pos.y)*0.8)-c.vel.y)*k;}
 // ---------- the lie (v11.481; the person, 31 Dec 2026: animals "laying face down in the dirt on the ground … a sleeping animation? Or a bug?") ----------
@@ -17735,8 +17991,10 @@ function bodyExt(o){
 }
 // the centre-to-centre distance at which c's bite lands on tg: its own reach, never less than where the two bodies touch
 function reachOf(c,tg){return Math.max(c.def.reach||0,bodyExt(c).hitN+bodyExt(tg).hitB+BITE_M);}
-// the arms reaching for prey: as wide as it was (reach × k plus the prey's half-length), floored by the same contact
-function armReach(c,tg,k){return Math.max((c.def.reach||0)*k,reachOf(c,tg))+(tg.def?tg.def.size:1)*0.5;}
+// the arms reaching for prey: as wide as it was (reach × k plus the prey's half-length), floored by the same contact; a pair of catchers by as much sooner as it comes on faster (v11.506, arms.js CATCH.ahead)
+function armReach(c,tg,k){return Math.max((c.def.reach||0)*k,reachOf(c,tg))+(tg.def?tg.def.size:1)*0.5+(armPair(armsOf(c))?Math.min(CATCH.ahead[1],closing(c,tg)*CATCH.ahead[0]):0);}
+// how fast the two come together, m/s
+function closing(c,tg){const q=tg===player?player:tg,x=q.pos.x-c.pos.x,y=q.pos.y-c.pos.y,z=q.pos.z-c.pos.z,l=len3(x,y,z)||1;return Math.max(0,((c.vel.x-q.vel.x)*x+(c.vel.y-q.vel.y)*y+(c.vel.z-q.vel.z)*z)/l);}
 // One place to let go of what a creature wants (v11.31.1, analysis_review 5): the ink, the stun, the player's death, a lost chase and
 // a kill each cleared a different subset and left c.grab pointing at the old target, so a rigged hunter's arms went on reaching for
 // the player out of wander. Everything that ends a pursuit goes through here.
@@ -18274,7 +18532,7 @@ function updateCreatures(dt0){
   resolveBodies(bodies);
   weaponsStep(dt0); // v11.500 (weapons.js): the drawn weapons where they are now, and what they met on the way
   updateHolds(dt0); // the holds' ropes (combat.js, v11.31): after the bodies have pushed apart, before the arms are simulated
-  if(live)for(const c of near){if(c.chainW&&c.chainW.length&&c.pos.distanceTo(P.pos)<c.reach+2&&c.target!==P)sphereOutOf(P.pos,0.75,P.vel,c.chainW);} // not out of the arms that hold you (v11.92: the joint keeps you at the beak), nor (v11.184) out of the limbs of a hunter reaching for you — they are pushed off your body (simChain) and their touch is the bite or the grab (combat.js landsOn); to v11.183 the reaching petals and arms shoved you clear first
+  if(live)for(const c of near){if(c.chainW&&c.chainW.length&&c.pos.distanceTo(P.pos)<c.reach+2&&c.target!==P&&(c.alive||c.dead)&&!(P.hold&&P.hold.b===c))sphereOutOf(P.pos,0.75,P.vel,c.chainW);} // not out of the tail of what you hold or have swallowed this step (v11.506: a fish brought to the mouth stopped an arrow dead), nor of the arms that hold you (v11.92: the joint keeps you at the beak), nor (v11.184) out of the limbs of a hunter reaching for you — they are pushed off your body (simChain) and their touch is the bite or the grab (combat.js landsOn); to v11.183 the reaching petals and arms shoved you clear first
   for(const c of near){c.g.position.copy(c.pos);}
   for(const c of simList){if(near.indexOf(c)<0){c.g.updateMatrix();worldShapes(c);c.shapeF=frameNo;}stepRigs(c,bodies,dt0);if(c.grab===P&&c.holding)heldBy++;}
   if(heldBy)P.heldT=0.2;
@@ -20766,14 +21024,14 @@ function flyLine(P){const f=P.fl;return f.on?'air '+f.v.toFixed(1)+' m/s  climb 
 // its clade's id is its founder's (creatures_defs.js founderOf), and a new game offers each clade's founder (FOUNDER_OF: the arrow, the needle, the
 // scuttle — a walker, which starts on the strand: startSpot) and every species seen up close. What the presets' id stood for besides — the kind of body,
 // for combat.js PLAYER_GRIP and the crusher's preyClade — is bodyKind's.
-const CAM_BODY={at:1.04,per:1.79}; // v11.75: the third-person arm, m, from the body's length (derive's, nose to tail with the parts): at + per × L — fitted to the old presets' hands (6.5 at 3.06 m, 7.5 at 3.62); a sickle at 11.4 m is framed from 21
+const CAM_BODY={at:1.04,per:1.79,share:2.47,least:3}; // v11.75: the third-person arm, m, from the body's length (derive's trunk: nose to tail with the parts, less a head ahead of the trunk): at + per × L — fitted to the old presets' hands (6.5 at 3.06 m, 7.5 at 3.62); a sickle at 11.4 m is framed from 21. A body under a metre and a half fills the share of the screen that one of that length does (v11.506: share, arm over trunk, the arrow's to v11.497), but is seen from no nearer than `least`, and under 1.1 m as it was
 // An ability is a part's (v11.75): each of the game's abilities tied to the part that makes it physically possible, in this order — the first that fits
-// is Q, and a body with none of them has none. ink: the mantle (the ink sac is a mantle-cavity organ); stun: a tail that swings (the finback's blow);
+// is Q, and a body with none of them has none. ink: the mantle, or the cups (the ink sac is an organ of the jet's cavity); stun: a tail that swings (the finback's blow);
 // withdraw: a coiled soft body with a shell wide enough to pull into (the shell's aperture at least the body's radius); ram: the ram's blow (combat.js
 // RAM, the world's rule for the striker); shut: the valves clamped (the hingeshells' hinge, PLANET: clamped shut when threatened — the covering reads
 // shell under them, combat.js coverAt, and the body is still; not invulnerable, the edge decides). The three roster players keep exactly the one they had
 const ABILITIES=[
-  {id:'ink',part:'the mantle',fits:sp=>sp.core.kind==='mantle'},
+  {id:'ink',part:'the jet',fits:sp=>sp.core.kind==='mantle'||sp.core.kind==='cups'}, // v11.506: the cups are a pump with a cavity as the mantle is
   {id:'stun',part:'the tail',fits:sp=>sp.parts.some(p=>p.kind==='tail'&&p.style!=='stub')},
   {id:'withdraw',part:'the shell',fits:sp=>sp.core.kind==='coilbody'&&sp.parts.some(p=>p.kind==='shell'&&(p.style==='coil'?p.R1:p.r0)>=(sp.core.R||0))},
   {id:'ram',part:'the ram',fits:sp=>sp.parts.some(p=>p.kind==='weapon'&&p.style==='ram')},
@@ -20784,12 +21042,13 @@ function legsBackOf(spec){let sp;try{sp=fillSpec(spec);}catch(e){return 0;}let k
 function abilitiesOf(spec){let sp;try{sp=fillSpec(spec);}catch(e){return [];}return ABILITIES.filter(a=>a.fits(sp)).map(a=>a.id);} // every ability the body has, in the table's order (fillSpec: the registry's defaults where the spec is silent)
 function bodyKind(spec){return spec.clade==='ringmouths'?(spec.core&&spec.core.kind==='coilbody'?'coiled':'arms'):'other';} // the kind of body a spec is (v11.309; presetFor's to v11.308): a coiled ringmouth, another ringmouth, anything else — combat.js PLAYER_GRIP, the crusher's preyClade
 function nameOf(id){const r=ROSTER.find(q=>q.id===id);return r&&r.name||id;}
+function camBody(L){return Math.min(CAM_BODY.at+CAM_BODY.per*L,Math.max(CAM_BODY.share*L,CAM_BODY.least));}
 function playerClade(spec,j){ // the player's clade object from a spec: what player.js, combat.js and the rest read as player.clade. j: a hatchling's scale (v11.69: ECO.juv until grown; v11.76 a hingeshell's steps at its moults), the numbers scaled as the world's juveniles' are (creatures_ai.js scaledDef)
   j=j||1;const st=statsOf(spec),fo=founderOf(spec),fd=founderDef(spec),ab=abilitiesOf(spec),sq=Math.sqrt(j);
   const wg=wingsOf(st,j); // v11.371 (flight.js): the wings' numbers, null on a body with none
   return {id:fo||spec.id,kind:bodyKind(spec),name:spec.id&&spec.id!==fo?spec.id:nameOf(fo||spec.id),spec:spec,build:j===1?()=>compile(spec):()=>compile(spec,j*(spec.s||1)),juv:j<1?j:0,
     speed:st.speed*sq,accel:st.accel,turn:st.turn,turnYaw:st.turnYaw,turnPitch:st.turnPitch,liftV:st.liftV*sq,mass:wg?+wg.m.toFixed(2):+(st.mass*1000*j*j*j).toFixed(1),bite:Math.round(st.mass*3+2)*j*j,size:spec.size*j,jet:!!st.jet,legs:!!st.legs,landSpeed:st.legs?st.walk*sq:wg?FLY.walk*sq:undefined,flies:wg, // bite for a spec without the lock: the lab's DEFS rule (specExport, dmg = mass × 3)
-    sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,buoy:wg?'floats':st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+(CAM_BODY.at+CAM_BODY.per*Math.max(st.length*j,wg?0.85*wg.b:0)).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
+    sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,buoy:wg?'floats':st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+camBody(Math.max(st.trunk*j,wg?0.85*wg.b:0)).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
 }
 const CLADES=['ringmouths','slowbloods','hingeshells'].map(k=>playerClade(SPECS[FOUNDER_OF[k]])); // v11.309: each clade's founder as a new game offers it (the arrow, the needle, the scuttle), in that order — the tests' and the benches' choose(0), choose(1), choose(2)
 // The stage (v11.280; TETHYS.md, the person, 4 Dec 2026: "the player should start in the shallows somewhere"): where the bestiary, the lab, the title
@@ -21075,7 +21334,7 @@ function finishPlayer(dt,near){
   const P=player,C=P.clade;
   if(CRV.mv!=='go')P.g.position.copy(crvPos(P));P.spd=P.vel.length();
   {const ro=P.sub>0.95?1:0;if(P.ro!==ro){P.ro=ro;P.g.traverse(o=>{if(o.isMesh)o.renderOrder=ro;});}} // the body's place in the opaque pass (v11.51, atmosphere.js refrMark): under water it draws after the refraction's copy of the frame, so the surface never samples it and smears its edge into the sky; in the air, or crossing, it is in the copy and seen through the surface refracted like the land
-  P.anim(t,P.spd,{fly:C.flies?P.fl:undefined,jet:(P.sprint&&C.jet)||(!!C.flies&&P.fl.on),withdrawn:P.withdrawn,pulse:P.pulse,strike:P.hold?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0,limb:!!P.wpn&&P.wpn.ph>0}); // strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
+  P.anim(t,P.spd,{fly:C.flies?P.fl:undefined,jet:(P.sprint&&C.jet)||(!!C.flies&&P.fl.on),withdrawn:P.withdrawn,pulse:P.pulse,strike:P.hold?1:0,snap:P.biteCD>0.2?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0,limb:!!P.wpn&&P.wpn.ph>0}); // snap (v11.506): it has just bitten, and arms with an elbow go out with the bite (the catchers); strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
   bodyPose(P,dt,P.byaw); // v11.53 (fx.js): squash and stretch, banking, the bite's snap — after the anim, before the rigs step. v11.77: the bank from the body's own turn, not the heading's
   stepRigs(P,near,dt);
   P.pulse=Math.max(0,P.pulse-dt*2);P.snapT=Math.max(0,(P.snapT||0)-dt);P.nudgeT=Math.max(0,(P.nudgeT||0)-dt);P.fovKickT=Math.max(0,(P.fovKickT||0)-dt); // v11.53 (fx.js): the bite's snap, the camera's nudge toward it, the hurt's fov kick; squash and stretch and banking
@@ -23066,6 +23325,7 @@ const EDGE_K={
   point:{K:85,s:6}, // a needle jaw, the spears: through skin and hide (the sickle on the finback k 6), never a plate or a shell
   crush:{K:170,s:1}, // the crusher's plate jaw: twice the jaw's force, against τc × r² — the coil's shell (k 1.4), the plough's (3.6), the finback's hide (13)
   beak:{K:150,s:5}, // the ringmouths' beak: through skin and hide (the ortho on the finback k 4.8, the soft-arm on a grazer 1.4 — it bleeds one), never plate or shell
+  blades:{K:150,s:5}, // v11.506, the arrow's six hard wedges round a throat: driven as a beak is, and as sharp; what they take out is more (EDGE_RHO)
   claws:{K:1300,s:0.1}, // the hardest grip and the bluntest edge: a pinch through skin (the hood on a soft-arm k 1.3), not a hide (0.4–0.8); a limb goes by the pull (PULL)
   shred:{K:40,s:1}, // the hingeshells' mouthparts: slow pieces from what the claws hold; through skin
   rasp:{K:20,s:1.5}, // the lamprey's disc: latches on skin
@@ -23108,7 +23368,7 @@ const SWALLOW={base:1,k:4,grip:2,draw:0.9};
 const GAPE_K=1.15; // a mouth swallows a body whose widest capsule is under gape × this (prey deform; a fish takes prey to about its mouth's width)
 const BLEED_T={ringmouths:6,slowbloods:14,hingeshells:3,drifters:4}; // seconds a wound's rate falls by e (the clotting time), by clade (a ringmouth clots fast, a slowblood slowly, a hingeshell barely bleeds); a big wound stretches it (BLOOD.clot)
 const STING={t:0.45,slow:0.5,dur:6,cool:6,mass:4}; // a jaw or arms on a spined slowblood: a holder under mass × the spined body's mass lets go after t seconds, swims at slow for dur, waits cool before it hunts again (a ridge on a grazer swallows the spines)
-const AUTOTOMY={keep:2,regrow:5,cool:6}; // a ringmouth drops a held arm (never its last keep), it regrows in regrow game days; the holder keeps the arm (a cooldown; the arm feeds it by its share)
+const AUTOTOMY={keep:2,pair:1,regrow:5,cool:6}; // a ringmouth drops a held arm (never its last keep; of a pair of catchers, v11.506, never its last one: it eats and holds on with that, and the other is back in regrow days), it regrows in regrow game days; the holder keeps the arm (a cooldown; the arm feeds it by its share)
 const LOSE={cool:4,flee:12,parts:{tail:1,fins:1}}; // pass 3 (v11.57, COMBAT.md §2): a part torn off instead of the life — which parts a hold can take (the ones with their own capsule: the tail), the hunter's moment with its mouthful, how long a crippled hunter flees
 // pass 4 (v11.56, COMBAT.md §4–5): the trail, the miss, the poison
 const SMELL_R=90; // m: a hungry hunter takes a bleeding body it eats as its target this far off, past its detect — the wound you survived is what brings the next hunter. v11.91: for a wound at BLOOD.qRef; by the square root of the rate, at most twice
@@ -23132,9 +23392,9 @@ const PLAYER_GRIP={arms:1.2,other:1.0,coiled:0.6}; // the grips by the kind of b
 const BLOOD_COL={ringmouths:[0.16,0.24,0.34],slowbloods:[0.32,0.03,0.03],hingeshells:[0.52,0.5,0.32],drifters:[0.6,0.6,0.6]}; // copper, iron, vanadium (PLANET)
 // ---------- the wound and the blood (v11.91, COMBAT.md §10.5–6, pass A) ----------
 // The bite's radius ρ by the edge, as a share of the mouth's gape: the piece an edge takes out. cut: a crescent the size of the mouth (a shark's bite);
-// crush: the covering broken whole under the gape; beak: the beak's R; claws: a pinch at a point, a third of the mouth (the limb goes by the pull, v11.93 PULL); shred: slow
+// crush: the covering broken whole under the gape; beak: the beak's R; blades: six points that stand out past the lip and close on each other, so wider than the ring they stand in; claws: a pinch at a point, a third of the mouth (the limb goes by the pull, v11.93 PULL); shred: slow
 // pieces; rasp: the disc; point: a puncture — its width nil, its depth the needle's or the spear's length (pointDepth); hold and ram take nothing
-const EDGE_RHO={cut:0.8,crush:1,beak:1,claws:0.35,shred:0.7,rasp:1,point:0.35,hold:0,ram:0}; // claws 1 to v11.92: a hood pinching a tail bled a finback out in five seconds; a pinch is a point (§10.5), the limb goes by the pull
+const EDGE_RHO={cut:0.8,crush:1,beak:1,blades:1.3,claws:0.35,shred:0.7,rasp:1,point:0.35,hold:0,ram:0}; // claws 1 to v11.92: a hood pinching a tail bled a finback out in five seconds; a pinch is a point (§10.5), the limb goes by the pull
 // the vitals as depth into the struck capsule, a share of its radius: the nerve cord and the heart on the axis (core) along the trunk's front — the
 // capsule's length from `front` of the way from its tail end to its nose end — and shallow at the nape (from nape0 to nape1 of the capsule's length,
 // behind the head, dorsal: the biter's mouth over napeY × r above the axis), which is why a beak kills there (COMBAT.md §3); the face past nape1 is
@@ -23263,16 +23523,17 @@ function mouthAhead(c,tpos,k){const g=gripOf(c);if(!g||g.kind!=='jaw')return ahe
 // does c's bite land on tg this frame (v11.184, COMBAT.md §11: what you see is the bite): a jaw by its mouth's sphere, or by its face running into it (a contact with the
 // body, resolveBodies' cWith, within STRIKE.bump of the nose and the face's radius past the sphere); arms when LAND.arms of them touch it (physics.js stepRigs, last frame)
 // or at their reach (creatures_ai.js reachOf: the bodies' contact) — the touch alone took a flicker of 0.14 m radius so seldom that the arrows' kills in test/live.js fell by
-// two thirds; claws at their reach. To v11.183 arms bit at the centres' distance alone, whatever the arms were doing. The petals touching are not the bite: they reach 1.55 m on the ridge against its 0.89 m sphere, and a grazer 1.6 m beside the mouth of a
+// two thirds; claws at their reach. v11.506: a pair of catchers that is being drawn has what its clasps are on, or what is at its nose (LAND.nose): two arms put out to a prey are
+// seen, and it died short of them. To v11.183 arms bit at the centres' distance alone, whatever the arms were doing. The petals touching are not the bite: they reach 1.55 m on the ridge against its 0.89 m sphere, and a grazer 1.6 m beside the mouth of a
 // ridge passing at 15 m/s had three of six on it (test/combat.js §13's dodge) — a brush, not a bite; what made them a bumper was the push (creatures_ai.js updateCreatures)
 // a mouth of plates on tg: its place, from a step ago to now, against the capsules, its own width round it
 function platesOn(c,tg){const g=gripOf(c);if(c!==player){c.g.position.copy(c.pos);c.g.updateMatrix();}freshShapes(tg);const m=localToWorld(c,g.at,HP2),k=1/60,x=(c.vel.x-tg.vel.x)*k,y=(c.vel.y-tg.vel.y)*k,z=(c.vel.z-tg.vel.z)*k,R=gapeOf(c);for(const w of tg.shapesW||[])if(edgeGap(m.x-x,m.y-y,m.z-z,m.x,m.y,m.z,w.ax,w.ay,w.az,w.bx,w.by,w.bz)<w.r+R)return true;return false;}
-const LAND={arms:2}; // arms: chains touching the prey
+const LAND={arms:2,nose:0.5,reel:3,hold:0.4,wait:0.8}; // arms: chains touching the prey (v11.506, a pair of catchers: both, or the one on what it can eat whole, which the other then closes on as it is brought in: reel, m/s, and held hold s at least before it is eaten, and until the other is on it, wait s at most: a fish lying aslant was gone before it in four of ten). nose: of its reach, how near a body with catchers that are being moved has a prey without them: at its nose (at the whole of its reach the prey died a hand's breadth short of two open clasps)
 function landsOn(c,tg){const g=gripOf(c),felt=c.touchF>=frameNo-1&&c.grab===tg;
   if(g&&g.kind==='jaw')return mouthOn(c,tg,0)||(c.cWith===tg&&mouthOn(c,tg,headR(c),STRIKE.bump));
-  if(g&&g.kind==='arms'&&felt&&c.armT>=LAND.arms)return true;
+  let k=1;if(g&&g.kind==='arms'&&felt){const pair=armPair(armsOf(c));if(c.armT>=LAND.arms||pair&&c.armT>0&&swallows(c,tg))return true;if(pair)k=LAND.nose;}
   if(g&&g.kind==='claws'&&edgeOf(c)==='shred')return platesOn(c,tg); // v11.500: a mouth of plates and no more bites what is at it (the hook)
-  return c.pos.distanceTo(tg===player?player.pos:tg.pos)<reachOf(c,tg);}
+  return c.pos.distanceTo(tg===player?player.pos:tg.pos)<reachOf(c,tg)*k;}
 // where the prey will be: its velocity led by the time to close, at most STRIKE.lead s (the chase's aim, and the point the lunge locks on)
 function aimAt(c,tg,out,sprint){const tp=tg===player?player.pos:tg.pos,tv=tg===player?player.vel:tg.vel,dist=c.pos.distanceTo(tp)||1,my=(c.def.top||c.def.speed||5)*(sprint?(c.def.sprint||1.3):1),along=((tp.x-c.pos.x)*tv.x+(tp.y-c.pos.y)*tv.y+(tp.z-c.pos.z)*tv.z)/dist,tt=Math.min(STRIKE.lead,dist/Math.max(1,my-along));return out.copy(tp).addScaledVector(tv,tt);} // led by the time to close at the closing speed (the prey's speed away taken off; the lunge at the sprint)
 // the distance at which a chaser commits: what its sprint covers in STRIKE.range s past the two bodies' contact
@@ -23312,14 +23573,14 @@ function startHold(a,b,hit,dp,eat){ // hit (v11.500, weapons.js WH): where a dra
   const edge=edgeOf(a),cover=coverAt(b,ci); // what the hold is on and what the edge can do there (v11.54; v11.93: the ratio k, the saw the shake works up)
   const h={a:a,b:b,K:K,kind:g.kind,la:hit?worldToLocal(a,wb,[0,0,0]):g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:!!hit,doom:false,dp:dp===undefined?-1:dp,fix:hit&&b!==player?wpnLay(a,b):null,wpn:claw?a.wpn:null,eat:eat||0,at:V3().copy(hit?wa:wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
   h.thru=thruOf(a,b,ci,cover);
-  if(h.fix)b.clasp=true; // in a drawn weapon it keeps the way it lay when it was taken (weapons.js wpnFix), and what carries it along does not turn it
+  if(h.fix||eat&&g.kind==='arms'&&b!==player)b.clasp=true; // in a drawn weapon it keeps the way it lay when it was taken (weapons.js wpnFix), and what carries it along does not turn it; in a pair of catchers too (v11.506: it turned end for end there, and was drawn into the head)
   holds.push(h);a.hold=h;b.held=(b.held||0)+1;impact(a,b);
   if(eat){h.biteT=1e9;hitFx(b,a,h.at,3);return h;} // the mouth has it when it is there
   if(h.wpn&&h.wpn.rig&&a!==player){h.biteT=0.1;h.doom=fatal(h);if(h.doom)h.biteT=CLAMP;hitFx(b,a,h.at,3);thump(0.3,90,40,b===player?null:wb,0.8,0.06);return h;} // whips cut nothing: the first bite is the mouth's, when they have brought it there (updateHolds)
   if(g.kind==='arms')thump(0.3,90,40,b===player?null:wb,0.8,0.06);else if(a!==player&&fatal(h)){h.doom=true;h.biteT=CLAMP;thump(0.45,80,35,b===player?null:wb,1,0.08);}else afterBite(h,biteOn(h,false)); // the clamp is a jaw's or claws' first bite (v11.91: through the covering or a bruise); the arms only take hold
   return holds.indexOf(h)>=0?h:null;
 }
-function releaseHold(h){const k=holds.indexOf(h);if(k<0)return;holds.splice(k,1);if(h.a.hold===h)h.a.hold=null;h.b.held=Math.max(0,(h.b.held||0)-1);if(h.a!==player&&h.kind==='arms')h.a.grab=null;h.a.shakeYaw=0;if(h.fix)h.b.clasp=false;} // the head stops shaking (creatures_ai.js, fx.js read them)
+function releaseHold(h){const k=holds.indexOf(h);if(k<0)return;holds.splice(k,1);if(h.a.hold===h)h.a.hold=null;h.b.held=Math.max(0,(h.b.held||0)-1);if(h.a!==player&&h.kind==='arms')h.a.grab=null;h.a.shakeYaw=0;if(h.fix||h.eat&&h.kind==='arms')h.b.clasp=false;} // the head stops shaking (creatures_ai.js, fx.js read them)
 function releaseAll(o){for(let i=holds.length-1;i>=0;i--){const h=holds[i];if(h.a===o||h.b===o)releaseHold(h);}}
 // the AI's bite (creatures_ai.js landBite): a hunter within reach of its prey. Forage dies at the touch as before; something that can
 // fight is taken hold of, and the hold does the biting from here; a body with nothing to hold with (none placed) bumps it
@@ -23327,7 +23588,7 @@ function combatBite(a,b,hit){
   if(b===player){if(playerGone())return;if(player.withdrawn){a.bored++;return;}}
   else{if(!b.alive)return;if(b.def.hp>=1e8){a.bored++;return;}
     if(hit&&a.wpn.style==='spears'){pointBlow(a,b);return;}
-    const sw=swallows(a,b);if(b.def.hp<=1||sw){if(hit&&!a.hold&&a.wpn.style!=='ram'&&startHold(a,b,hit,-1,sw?2:1))return;kill(b,a,sw);dropTarget(a,6);return;}} // forage dies at the touch; a slowblood gulps what fits its gape (v11.55)
+    const sw=swallows(a,b);if(b.def.hp<=1||sw){if(hit&&!a.hold&&a.wpn.style!=='ram'&&startHold(a,b,hit,-1,sw?2:1))return;if(a.armT>0&&!a.hold&&armPair(armsOf(a))&&startHold(a,b,null,-1,sw?2:1))return;kill(b,a,sw);dropTarget(a,6);return;}} // forage dies at the touch, or in the catchers that have it, once they have brought it to the mouth (v11.506); a slowblood gulps what fits its gape (v11.55)
   if(hit&&a.wpn.style==='spears'){pointBlow(a,b);return;}
   if(!gripOf(a)){bruise(b,a,b.pos);return;}
   if(edgeOf(a)==='ram'){if(hit)ramBlow(a,b);else blow(b,a);dropTarget(a,RAM.cool);return;} // the blow (v11.66, RAM)
@@ -23359,7 +23620,7 @@ function updateHolds(dt){
     if(nearP){
       const A=localToWorld(a,h.la,HP1),B=localToWorld(b,h.lb,HP2);
       let dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z;const d=len3(dx,dy,dz);
-      if(h.len>0)h.len=Math.max(0,h.len-((K.reel||3)+Math.max(0,h.len-2.5)*6)*dt); // v11.481: what is past 2.5 m is drawn in fast (to v11.480 in one step: the held jumped up to 1.2 m as it was taken) // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
+      if(h.len>0)h.len=Math.max(0,h.len-((h.eat?LAND.reel:K.reel||3)+Math.max(0,h.len-2.5)*6)*dt); // v11.481: what is past 2.5 m is drawn in fast (to v11.480 in one step: the held jumped up to 1.2 m as it was taken) // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
       if(d-h.len>3){releaseHold(h);continue;} // something moved one of them (a respawn, a cell line): the hold is gone
       if(h.len>0){const f=d>h.len?(d-h.len)/d:0;dx*=f;dy*=f;dz*=f;}
       // the joint (v11.92, COMBAT.md §10.4): the grip and the struck point are one point — the gap closed by mass share every frame, the two velocities made
@@ -23382,6 +23643,7 @@ function updateHolds(dt){
     // the states, near or far (v11.55, COMBAT.md §2–3; v11.93 §10.4): the sting lets the holder go; a ringmouth about to be subdued drops the held arm; a
     // body whose struggle has stayed under the grip for SUBDUE.t (a paralysed one at once) is subdued, and the placed act follows (the swallow, or the hunter
     // that can do nothing where it holds lets go); a swallow under way ends in the mouth
+    if(h.eat&&h.kind==='arms'&&(h.len<=0&&h.t>LAND.hold&&(a.armT>=LAND.arms-(a.armsLost||0)||h.t>LAND.wait)||!h.near)){const w=h.eat===2;releaseHold(h);if(a===P)bloodBurst(b.pos,4,cladeOf(b));gulpLay=true;kill(b,a,w);gulpLay=false;if(a!==P)dropTarget(a,6);continue;} // v11.506: small prey in a pair of catchers, and now at the mouth: eaten as it lies in them
     if(!h.doom&&!h.eat){const at=h.near?h.at:b.pos;
       if(h.stingT>0){h.stingT-=dt;if(h.stingT<=0){stung(a,b,at);releaseHold(h);continue;}}
       const para=(b===P?P.paraT:b.paraT)>0;
@@ -23425,8 +23687,10 @@ function stings(o){const v=venomOf(o);return !!(v&&v.kind==='sting');}
 function stung(a,b,at){if(a===player){player.stungT=STING.dur;player.grabCD=STING.cool;hurtPlayer(0,null);}else{a.stungT=STING.dur;dropTarget(a,STING.cool);}thump(0.35,160,70,a===player?null:at,1.2,0.05);bloodBurst(at,2,cladeOf(a));}
 function stingPlayer(){player.stungT=STING.dur;hurtPlayer(0,null);} // the drifters' cells (creatures_ai.js): a sting, no wound
 function envenom(a,b){const v=venomOf(a);if(!v||v.kind!=='paralyse'||!v.against[cladeOf(b)])return;if(b===player){if(player.withdrawn)return;player.paraT=v.t;}else b.paraT=v.t;}
-function armsOf(o){const R=o.b&&o.b.rigs;if(!R)return null;let best=null;for(const r of R)if(!r.limb&&r.chains.length>=4&&(!best||r.chains.length>best.chains.length))best=r;return best;} // the arm ring: the rig with the most chains (v11.255: not the appendages', which are a body's placed limbs merged)
-function canDropArm(o){if(cladeOf(o)!=='ringmouths')return false;const rig=armsOf(o);if(!rig)return false;return (o.armsLost||0)<rig.chains.length-AUTOTOMY.keep;}
+function armsOf(o){const R=o.b&&o.b.rigs;if(!R)return null;let best=null;for(const r of R)if(!r.limb&&(r.chains.length>=4||armPair(r))&&(!best||r.chains.length>best.chains.length))best=r;return best;} // the arm ring: the rig with the most chains (v11.255: not the appendages', which are a body's placed limbs merged), or the pair of catchers
+function armPair(r){return !!r&&r.chains.length>0&&r.chains[0].clasp;} // v11.506: two arms with an elbow and a clasp (arms.js CATCH)
+function canDropArm(o){if(cladeOf(o)!=='ringmouths')return false;const rig=armsOf(o);if(!rig)return false;return (o.armsLost||0)<rig.chains.length-armsKept(rig);}
+function armsKept(rig){return armPair(rig)?AUTOTOMY.pair:AUTOTOMY.keep;} // how many of them it never lets go
 // autotomy (COMBAT.md §3; the person, 15 Sep 2026: automatic): the held arm is dropped, the hold goes with it, the holder keeps the arm — food by its
 // share of the body (v11.91) — and the arm's base bleeds as a graze: the drop is at a place built to close
 function autotomy(h){const a=h.a,b=h.b,rig=armsOf(b);let ch=null;for(const c of rig.chains)if(!c.gone){ch=c;break;}if(!ch)return;
@@ -23447,7 +23711,7 @@ function liveSpec(o){if(o.live)return o.live;const sp=specOf(o);o.live=sp?JSON.p
 function liveMass(o){if(o.liveMass===undefined){let m=0;try{m=derive(specOf(o)).mass;}catch(e){m=0;}o.liveMass=o.fullMass=m;}return o.liveMass;} // the live build's derived mass (tonnes; the whole body's until a part goes)
 function rederive(o){const sp=specOf(o),live=o.live;if(!sp||!live){o.speedK=1;o.turnK=1;return;}
   try{const full=derive(sp),now=derive(Object.assign({},live,{parts:live.parts.filter(p=>!p.lost)}));o.fullMass=full.mass;o.liveMass=now.mass;o.speedK=clamp(now.speed/(full.speed||1),0.05,1);o.turnK=clamp(now.turn/(full.turn||1),0.3,1.5);}catch(e){o.speedK=1;o.turnK=1;}} // v11.91: no floor but the build's own (a finback without its tail has its fins and nothing else)
-function armsLive(o){const live=liveSpec(o);if(!live)return;const rig=armsOf(o);const ai=live.parts.findIndex(p=>p.kind==='arms'&&!p.lost);if(ai<0||!rig)return;const full=fillSpec(specOf(o)).parts[ai].n||rig.chains.length;live.parts[ai].n=Math.max(AUTOTOMY.keep,full-(o.armsLost||0));rederive(o);} // the arm count in the live spec follows the arms dropped and regrown
+function armsLive(o){const live=liveSpec(o);if(!live)return;const rig=armsOf(o);const ai=live.parts.findIndex(p=>p.kind==='arms'&&!p.lost);if(ai<0||!rig)return;const full=armPair(rig)?rig.chains.length:fillSpec(specOf(o)).parts[ai].n||rig.chains.length;live.parts[ai].n=Math.max(armsKept(rig),full-(o.armsLost||0));rederive(o);} // the arm count in the live spec follows the arms dropped and regrown
 function partUnder(o,ci){const H=o.b&&o.b.hitOwn;return H&&ci>=0&&ci<H.length?H[ci]:-1;}
 function losable(o,pi){if(pi<0)return false;const sp=specOf(o);const p=sp&&sp.parts[pi];return !!(p&&LOSE.parts[p.kind]&&!(o.lost&&o.lost.indexOf(pi)>=0));}
 // the part torn off: hidden, struck from the live spec, the body re-derived; a hunter that loses one leaves. quiet: the save putting it back. Returns
@@ -23465,7 +23729,7 @@ function placedAct(h){const a=h.a,b=h.b;if(b!==player&&!b.alive)return;
   if(h.k*(saws(a)?SHAKE.sawMax:1)>=1){h.placed=true;return;}
   if(h.kind==='claws'&&losable(b,partUnder(b,h.ci))){h.placed=true;return;} // the pull is working
   dropTarget(a,SUBDUE.bored);}
-function actOf(e){return e==='point'?'skewered':e==='crush'?'crushed':e==='cut'?'opened':e==='beak'?'bitten at the nerve cord':'dismembered';}
+function actOf(e){return e==='point'?'skewered':e==='crush'?'crushed':e==='cut'?'opened':e==='beak'||e==='blades'?'bitten at the nerve cord':'dismembered';}
 function killBy(h,act){const a=h.a,b=h.b,at=h.at||b.pos,cl=cladeOf(b);bloodBurst(at,16,cl);hitFx(b,a,at,24);thump(0.6,90,40,b===player?null:at,1,0.1);
   if(b===player){die((act==='swallowed'?'swallowed by':act+' by')+' a '+(a===player?'player':a.kind));return;}
   kill(b,a,act==='swallowed');}
@@ -23560,7 +23824,7 @@ function playerBite(){
   const fry=W&&W.style!=='claws'?(W.ph===7?(W.phT<W.T?null:onSpear(W)):atMouth(P,W)):null,best=P.hold?P.hold.b:fry||playerTarget(true);if(!best||(W&&!best.dead&&best!==fry))return;P.nudgeT=0.15;(P.nudgeD||(P.nudgeD=V3())).copy(best.pos).sub(P.pos).normalize(); // the camera nudged toward the bite (v11.53)
   T3.set(0,0,1).applyQuaternion(P.g.quaternion);
   if(best.dead){eatAt(P,best,EAT.bite);return;} // a carcass: a mouthful at the world's rate (v11.73: creatures_ai.js eatAt feeds the stomach, or sickens you on a poisoned body)
-  if(gulps(best)){bloodBurst(best.pos,4,cladeOf(best));kill(best,player,true);return;} // eaten whole (v11.26: no respawn; the ledger is debited; v11.55: by the finback's gape, the beaks by mass; v11.73: kill feeds the stomach, or sickens you)
+  if(gulps(best)){if(!P.hold&&armPair(armsOf(P))&&startHold(P,best,null,-1,2))return;bloodBurst(best.pos,4,cladeOf(best));kill(best,player,true);return;} // eaten whole (v11.506: a pair of catchers goes out for it and brings it in, updateHolds; a second click has it at once) (v11.26: no respawn; the ledger is debited; v11.55: by the finback's gape, the beaks by mass; v11.73: kill feeds the stomach, or sickens you)
   if(P.b.rigs&&!P.hold){P.grab=best;P.grabT=0.6;} // the arms close on what you bite
   const held=P.hold&&P.hold.b===best;
   if(held){const h=P.hold;if(!h.bit){h.bit=true;envenom(P,best);} // the coilshell's venom on its first bite in a hold (COMBAT.md §3b)
@@ -24301,7 +24565,7 @@ function placeIn(o,g,out){o.updateMatrix();out.copy(o.matrix);for(let q=o.parent
 // the faces of some pieces, flat: 9 numbers a triangle in the body's own frame. want: which parts' pieces and meshes ('core' the core's own)
 function facesOf(b,spec,want){const A=[],pa=b.body.geometry.attributes.position.array,C=b.cut,m4=new THREE.Matrix4();
   const range=(i0,i1)=>{for(let i=C.off[i0]*9,e=Math.min(pa.length,C.off[i1]*9);i<e;i++)A.push(pa[i]);};
-  if(want('core',null))range(0,C.core);
+  if(want('core',null)){range(0,C.core);if(b.F.cups)for(const q of b.F.cups){const g=q.o.geometry.attributes.position.array;for(let i=0;i<g.length;i++)A.push(g[i]);}} // the cups slide and are meshes of their own (v11.506), and they are its trunk
   spec.parts.forEach((p,k)=>{const r=b.built[k];if(!r||!want(p.kind,p))return;range(r.P[0],r.P[1]);
     for(const n of r.nodes)n.traverse(o=>{if(!o.isMesh||(r.rig&&r.rig.mesh===o))return;const q=o.geometry.attributes.position.array,e=placeIn(o,b.g,m4);for(let i=0;i<q.length;i+=3)A.push(e[0]*q[i]+e[4]*q[i+1]+e[8]*q[i+2]+e[12],e[1]*q[i]+e[5]*q[i+1]+e[9]*q[i+2]+e[13],e[2]*q[i]+e[6]*q[i+1]+e[10]*q[i+2]+e[14]);});});
   return A;}
@@ -24476,22 +24740,29 @@ function mealOf(c){const b=c.b,key=b.body.geometry;let M=MEALS.get(key);if(M)ret
   const bones=cl==='drifters'?0:SHARE.bones,left=Math.max(0.3,1-used-bones),k0=(1-bones-left)/Math.max(1e-6,used);for(const s of S)s.w*=k0; // many legs cannot take the trunk's share
   const n=clamp(Math.round(left/SLICE),5,12);let sl=null,dir=1,A=null;
   if(core==='chain'){const q=b.rigs[0].chains[0];for(let i=0;i<q.n-1;i++)put('link',left/(q.n-1),0,q.n-1-i,null);}
-  else{A=facesOf(b,spec,k=>k==='core');const ax=core==='bell'||core==='float'?1:2;sl=slicesOf(A,ax,14);const shell=b.cover[0]==='shell'&&cl==='ringmouths';dir=shell?-1:1;
-    for(let i=1;i<=n;i++){const v=i/n*(cl==='drifters'?1:shell?0.94:0.84),f=dir>0?v:1-v;let j=0;while(j<13&&sl.vol[j+1]<f)j++;const z=sl.z0+sl.dz*(j+clamp((f-sl.vol[j])/Math.max(1e-6,sl.vol[j+1]-sl.vol[j]),0,1));put('cut',left/n,i,0,null);S[S.length-1].z=z;}} // the volume, not the length, in equal slices: the last sixth or so is the head
+  else{A=facesOf(b,spec,k=>k==='core');const ax=core==='bell'||core==='float'?1:2;sl=slicesOf(A,ax,14);const shell=b.cover[0]==='shell'&&cl==='ringmouths';dir=shell?-1:1;const all=cl==='drifters'?1:shell?0.94:0.84;let v0=0,v1=0,m=n,g=0; // m cuts from v1 of it to all (the first a step on from v1: g 0)
+    const L=b.F.cups;if(L&&L.length){const at=z=>{const f=clamp((z-sl.z0)/sl.dz,0,14),j=Math.min(13,Math.floor(f));return lerp(sl.vol[j],sl.vol[j+1],f-j);};for(let q=L.length-1;q>=0;q--){const z=L[q].z,v=at(z);put('cup',left*(v-v0),q,0,null);S[S.length-1].z=z;v0=v;}m=Math.max(3,Math.round(n*(1-v0)*0.7));v1=at(L[0].hole[0]+L[0].hole[2]*1.1+0.2*L[0].hole[1]);g=1;} // a cup at a time, the last first (v11.506), and then what stands in the collar, from ahead of its waved rim
+    for(let i=1;i<=m;i++){const v=v1+(i-g)/(m-g)*(all-v1),f=dir>0?v:1-v;let j=0;while(j<13&&sl.vol[j+1]<f)j++;const z=sl.z0+sl.dz*(j+clamp((f-sl.vol[j])/Math.max(1e-6,sl.vol[j+1]-sl.vol[j]),0,1));put('cut',left*(1-v0)/m,i,0,null);S[S.length-1].z=z;}} // the volume, not the length, in equal slices: the last sixth or so is the head
   if(bones)put('bones',bones,0,0,null);
   let a=0;for(const s of S){a+=s.w;at.push(a);}const e=at[at.length-1]||1;for(let i=0;i<at.length;i++)at[i]/=e;
   const pal=typeof spec.coat==='string'?PAL[spec.coat]:spec.coat;
   let pool=0;while(pool<31&&pool<S.length&&(S[pool].k==='node'||S[pool].k==='arm'))pool++;
-  M={steps:S,at:at,n:S.length,pool:pool,sl:sl,dir:dir,clade:cl,core:core,src:key,hard:parts.map(p=>p.kind==='shell'||p.kind==='valves'||p.kind==='mouth'&&cl==='ringmouths'),hardZ:b.cover[0]==='shell'&&cl==='ringmouths',flesh:FLESH[cl]||FLESH.slowbloods,keeps:cl!=='drifters',shell:pal&&(pal.shell||pal.plate||pal.top)||BONE};MEALS.set(key,M);return M;}
+  M={steps:S,at:at,n:S.length,pool:pool,sl:sl,dir:dir,roots:[],clade:cl,core:core,src:key,hard:parts.map(p=>p.kind==='shell'||p.kind==='valves'||p.kind==='mouth'&&cl==='ringmouths'),hardZ:b.cover[0]==='shell'&&cl==='ringmouths',flesh:FLESH[cl]||FLESH.slowbloods,keeps:cl!=='drifters',shell:pal&&(pal.shell||pal.plate||pal.top)||BONE};MEALS.set(key,M);return M;}
 // the step it is at for what is left of it, and what has gone since: returns how many went. by: who ate it (null: the water)
 function eatenTo(c){const C=c.corpse,M=C.M||(C.M=mealOf(c)),f=1-Math.max(0,c.flesh)/C.m0;let k=C.stage,cut=false;while(k<M.n&&M.at[k]<=f+1e-6){let i=k++;if(i<M.pool){i=C.next>=0?C.next:nextLimb(c,c);C.done|=1<<i;C.next=-1;}const s=M.steps[i];
     if(s.k==='node'){const o=c.b.built[s.i].nodes[s.j];o.visible=false;const i=c.parts.indexOf(o);if(i>=0)c.parts.splice(i,1);} // struck from what the near look shows again (setLOD)
     else if(s.k==='arm'){const r=c.b.rigs[s.i];for(let j=s.j;j<s.j+s.n;j++){const q=r.chains[j];q.gone=true;q.grow=M.clade==='drifters'?-1/Math.max(1,q.n-1):0;}C.skin=true;} // a stump is left of an arm (physics.js RIG_STUMP), nothing of a drifter's line
     else if(s.k==='link'){C.links=s.j;linkBone(c,s.j);C.skin=true;}
-    else{C.cut=s.k==='bones'?-1:s.i;cut=true;}}
-  const n=k-C.stage;C.stage=k;if(cut){C.rest=false;C.still=0;C.ease=0;C.down=Math.min(C.down,LIMP.tire[0]*0.8);if(M.sl){cutBody(c);hullCut(c);}}return n;}
+    else if(s.k==='cup'){cupOff(c,M,s.i);cut=true;}
+    else{if(c.b.F.cups&&c.b.F.cups.length)c.b.F.cups[0].o.visible=false;C.cut=s.k==='bones'?-1:s.i;cut=true;}}
+  const n=k-C.stage;C.stage=k;if(cut){C.rest=false;C.still=0;C.ease=0;C.down=Math.min(C.down,LIMP.tire[0]*0.8);if(M.sl){if(C.cut)cutBody(c);hullCut(c);}}return n;}
+// a cup off (v11.506): what is left of it is its torn root in the cup ahead, and that goes with the cup ahead. Its own mesh has the root's shape from then on
+function cupOff(c,M,i){const L=c.b.F.cups,q=L[i],o=q.o,was=o.geometry;if(i+1<L.length)L[i+1].o.visible=false;o.geometry=cupRoot(M,q,i);if(!SHARED_GEO.has(was))was.dispose();o.position.z=i?L[i-1].o.position.z:0;trimHits(c.b,M,q.z);}
+function cupRoot(M,q,i){if(M.roots[i])return M.roots[i];const H=q.hole,rn=mulberry(i*77+5),f=M.flesh,S=[cupRing(12,H[0],H[1],H[1]*0.965,0,cupWave(H[2],H[3]),null,0)];
+  S.push(S[0].map(v=>{const k=0.74+0.16*rn();return [v[0]*k,v[1]*k,lerp(v[2],H[0],0.5)-H[1]*(0.1+0.5*rn())];}),S[0].map(v=>[v[0]*0.3,v[1]*0.3,H[0]+H[1]*0.1])); // ragged, and its middle bitten in
+  const g=merge([part(G.skin(()=>S,{b:true,bk:0.62,tone:(u,j)=>(j?0.8:1)+0.16*rn()}),0,0,0,f)]);SHARED_GEO.add(g);return M.roots[i]=g;}
 // what is left of the trunk is what it lies on: the slices of its hull that have gone are not read (corpseStep)
-function hullCut(c){const C=c.corpse,M=C.M,H=C.H,sl=M.sl;if(C.cut<0||H.chain||sl.ax!==2)return;let z=0;for(const s of M.steps)if(s.k==='cut'&&s.i===C.cut)z=s.z;for(let k=0;k<H.N;k++){const off=M.dir>0?H.z[k]<z:H.z[k]>z;if(off&&!M.hardZ)C.gone|=1<<k;}if(C.gone===(1<<H.N)-1)C.gone&=M.dir>0?~(1<<(H.N-1)):~1;}
+function hullCut(c){const C=c.corpse,M=C.M,H=C.H,sl=M.sl;if(C.cut<0||H.chain||sl.ax!==2)return;const z=M.steps[C.stage-1].z;for(let k=0;k<H.N;k++){const off=M.dir>0?H.z[k]<z:H.z[k]>z;if(off&&!M.hardZ)C.gone|=1<<k;}if(C.gone===(1<<H.N)-1)C.gone&=M.dir>0?~(1<<(H.N-1)):~1;}
 // which of the fins and limbs still on it is the next to go: the nearest to the mouth that is at it (the numbers say how many have gone, not which)
 function nextLimb(o,c){const C=c.corpse,M=C.M,W=c.g.matrix.elements;let b=-1,bd=1e9;if(o!==c)mouthOf(o,BP);for(let i=0;i<M.pool;i++){if(C.done>>i&1)continue;if(o===c)return i;const s=M.steps[i];let d=1e8+i;
     if(s.p)d=len3(W[0]*s.p[0]+W[4]*s.p[1]+W[8]*s.p[2]+W[12]-BP.x,W[1]*s.p[0]+W[5]*s.p[1]+W[9]*s.p[2]+W[13]-BP.y,W[2]*s.p[0]+W[6]*s.p[1]+W[10]*s.p[2]+W[14]-BP.z);
@@ -24535,10 +24806,11 @@ function cutBody(c){const C=c.corpse,M=C.M,b=c.b,sl=M.sl,s=cutSlot(c);if(!s)retu
   // the pieces that ride the trunk (eyes, spines, plates): each stays or goes whole with the trunk under its middle; what is hard stays
   const P=specOf(c).parts;for(let k=0;k<P.length;k++){const r=b.built[k];if(!r)continue;for(let q=r.P[0];q<r.P[1];q++){const i0=cu.off[q],i1=cu.off[q+1];if(i1<=i0)continue;
       if(!M.hard[k]){let z=0;for(let i=i0*9+ax;i<i1*9;i+=3)z+=pa[i];z/=(i1-i0)*3;if(dir*(z-zc)<am*0.5||(last&&P[k].kind!=='eyes'))continue;if(last&&!back)continue;}for(let i=i0;i<i1;i++)putFace(i);}}
-  if(back)cutBones(c,M,zc,last);else if(M.clade==='ringmouths'&&dir>0){ // the pen in a soft one's back: a thin blade of horn, bare where the mantle is gone
+  if(back)cutBones(c,M,zc,last);else if(M.clade==='ringmouths'&&dir>0&&!b.F.cups){ // the pen in a soft one's back: a thin blade of horn, bare where the mantle is gone (one of cups has none)
     const n=5;for(let i=0;i<n;i++){const z0=sl.z0+(zc-sl.z0+am)*i/n+0.02,z1=sl.z0+(zc-sl.z0+am)*(i+1)/n+0.02,w=h=>Math.max(0.012,sliceAt(sl.a,sl,h)*0.16),y=h=>sliceAt(sl.cb,sl,h)+sliceAt(sl.b,sl,h)*0.45;for(const sd of [1,-1])for(const t2 of [0,1]){cbTri(-w(z0),y(z0),z0,w(z0),y(z0),z0,w(z1),y(z1),z1,PEN,1,0.9,1,0,sd,0);cbTri(-w(z0),y(z0),z0,w(z1),y(z1),z1,-w(z1),y(z1),z1,PEN,1,1,0.9,0,sd,0);if(t2===0)break;}}}
   s.n=CB.n;s.geo.setDrawRange(0,s.n);for(const a of [s.pos,s.nor,s.col,s.pat])a.needsUpdate=true;if(!M.src.boundingSphere)M.src.computeBoundingSphere();s.geo.boundingSphere=M.src.boundingSphere;b.body.geometry=s.geo;
-  if(ax===2&&b.hit!==undefined)for(const h of b.hit){if(dir>0){h.a[2]=Math.max(h.a[2],zc);h.b[2]=Math.max(h.b[2],zc);}else{h.a[2]=Math.min(h.a[2],zc);h.b[2]=Math.min(h.b[2],zc);}}} // what is gone is not pushed against
+  trimHits(b,M,zc);}
+function trimHits(b,M,zc){if(M.sl.ax===2&&b.hit!==undefined)for(const h of b.hit){if(M.dir>0){h.a[2]=Math.max(h.a[2],zc);h.b[2]=Math.max(h.b[2],zc);}else{h.a[2]=Math.min(h.a[2],zc);h.b[2]=Math.min(h.b[2],zc);}}} // what is gone is not pushed against
 function sliceAt(A,sl,z){const f=sl.dz>0?clamp((z-sl.z0)/sl.dz-0.5,0,sl.N-1):0,i=Math.min(sl.N-2,Math.floor(f));return A[i]+(A[i+1]-A[i])*(f-i);}
 // a slowblood's backbone and ribs, where the trunk is off them: a bar down its middle to the root of the tail, and a pair of ribs to each step of its chest
 function cutBones(c,M,zc,last){const sl=M.sl,L=sl.z1-sl.z0,y=z=>sliceAt(sl.cb,sl,z)+sliceAt(sl.b,sl,z)*0.3,n=7,z0=sl.z0+L*0.02,ze=zc+L*0.06;if(ze<=z0)return;const r=Math.max(0.012,Math.max(...sl.b)*0.1);
@@ -24557,11 +24829,11 @@ function siteAt(o,c,out){const C=c.corpse,M=C.M||(C.M=mealOf(c)),sl=M.sl;c.g.upd
   if(s.k==='arm'){const q=c.b.rigs[s.i].chains[s.j],k=Math.min(q.n,2)*3;if(C.seat)return out.set(q.pts[k],q.pts[k+1],q.pts[k+2]);}
   if(s.k==='link'){const q=c.b.rigs[0].chains[0],k=Math.min(q.n,s.j)*3;if(C.seat)return out.set(q.pts[k],q.pts[k+1],q.pts[k+2]);}
   if(!sl)return out.copy(c.pos);
-  let z=M.dir>0?sl.z0:sl.z1;for(let i=C.stage;i>=0;i--)if(M.steps[Math.min(i,M.n-1)].k==='cut'&&i<C.stage){z=M.steps[i].z;break;}
+  let z=M.dir>0?sl.z0:sl.z1;for(let i=C.stage;i>=0;i--)if(M.steps[Math.min(i,M.n-1)].z!==undefined&&i<C.stage){z=M.steps[i].z;break;}
   return skinAt(o,c,z+M.dir*sl.dz*0.6,out);}
 // the skin of the trunk on o's side of it: at z along it, or (null) the nearest to where o stands on what is left of it, its ends taken as round, so the way in to it is straight from any side
 function skinAt(o,c,z,out){const C=c.corpse,sl=C.M.sl,e=c.g.matrix.elements,S2=C.s*C.s,dx=o.pos.x-c.pos.x,dy=o.pos.y-c.pos.y,dz=o.pos.z-c.pos.z,ax=sl.ax;let k=0.8,h=0;BL[0]=(e[0]*dx+e[1]*dy+e[2]*dz)/S2;BL[1]=(e[4]*dx+e[5]*dy+e[6]*dz)/S2;BL[2]=(e[8]*dx+e[9]*dy+e[10]*dz)/S2;
-  if(z===null){let a=sl.z0,b=sl.z1;for(let i=0;i<C.stage;i++){const q=C.M.steps[i];if(q.k==='cut'){if(C.M.dir>0)a=Math.max(a,q.z);else b=Math.min(b,q.z);}}const m=(a+b)/2,r=Math.min((b-a)*0.4,(sliceAt(sl.a,sl,m)+sliceAt(sl.b,sl,m))*0.4);z=clamp(BL[ax],a+r,b-r);h=BL[ax]-z;k=0.95;}
+  if(z===null){let a=sl.z0,b=sl.z1;for(let i=0;i<C.stage;i++){const q=C.M.steps[i];if(q.z!==undefined){if(C.M.dir>0)a=Math.max(a,q.z);else b=Math.min(b,q.z);}}const m=(a+b)/2,r=Math.min((b-a)*0.4,(sliceAt(sl.a,sl,m)+sliceAt(sl.b,sl,m))*0.4);z=clamp(BL[ax],a+r,b-r);h=BL[ax]-z;k=0.95;}
   const a=sliceAt(sl.a,sl,z),b=sliceAt(sl.b,sl,z),ca=sliceAt(sl.ca,sl,z),cb=sliceAt(sl.cb,sl,z),u=BL[sl.u]-ca,w=BL[sl.w]-cb,l=k/(k<0.9?len3(u,w,0)||1:len3(u/a,w/b,h/((a+b)/2))||1);
   BL[sl.u]=ca;BL[sl.w]=cb;BL[ax]=z;localToWorld(c,BL,BN);BL[sl.u]=ca+u*l*(k<0.9?a:1);BL[sl.w]=cb+w*l*(k<0.9?b:1);BL[ax]=z+h*l;return localToWorld(c,BL,out);}
 const BL=[0,0,0],BN=V3(); // BN: the middle of the trunk under the last such place, or of the body: what walks stands off along the line from there out through its skin, so never inside it
@@ -24644,7 +24916,7 @@ function gulpShow(c,by){if(!c.g.visible||c.kind==='lab'||c.pos.distanceTo(player
   if(q.lay){const u=by.g.quaternion;_q.set(-u.x,-u.y,-u.z,u.w);BS.copy(c.g.position).sub(mouthOf(by,BP)).applyQuaternion(_q);q.ox=BS.x;q.oy=BS.y;q.oz=BS.z;_q.multiply(a);q.qx=_q.x;q.qy=_q.y;q.qz=_q.z;q.qw=_q.w;const g=gapeOf(by)||(by.def?by.def.size:1)*0.06;q.n=clamp(Math.ceil(c.def.size/(g*3)),2,4);q.T=0.35+q.n*0.35;fxScraps(c,c.pos,3);if(c.sub>0.5)bloodBurst(c.pos,2,q.cl,0.3);} // where it lies to the mouth, and to who has it
   else if(q.by){const r=headR(c)||c.def.size*0.12,g=gapeOf(by)||(by.def?by.def.size:1)*0.06;if(r>g*0.75){q.n=clamp(Math.ceil(r/g*2),2,5);q.T=0.45+q.n*0.5;}fxScraps(c,c.pos,3);if(q.n>1&&c.sub>0.5)bloodBurst(c.pos,2,q.cl,0.3);}} // wider than the mouth: held at it and taken in so many bites
 function gulpFrame(dt){if(!gulpLive)return;gulpLive=0;for(const q of GULPS){if(!q.on)continue;q.age+=dt;const m=q.m;
-    if(q.by){const o=q.by;if(o.gone||!o.g||q.age>=q.T){q.on=0;q.by=null;m.visible=false;continue;}gulpLive++;mouthOf(o,BP);const k=q.age/q.T;if(o.st&&o!==player)o.st.strike=Math.max(o.st.strike||0,1-smooth(0.6,0.85,k));const u=smooth(0,q.n>1?0.3:0.5,k);let v=smooth(0.42,1,k),z=1-0.5*v;if(q.n>1){const f=clamp((q.age-0.35)/(q.T-0.35),0,0.999),b=Math.floor(f*q.n);v=(b+smooth(0.55,1,f*q.n-b))/q.n*0.8;z=1-0.75*b/q.n;
+    if(q.by){const o=q.by;if(o.gone||!o.g||q.age>=q.T){q.on=0;q.by=null;m.visible=false;continue;}gulpLive++;mouthOf(o,BP);const k=q.age/q.T;if(o.st&&o!==player){o.st.strike=Math.max(o.st.strike||0,1-smooth(0.6,0.85,k));o.st.fed=2;}/* fed: its mouth is open for what goes in, and it strikes at nothing (creatures_spec.js, the catchers) */const u=smooth(0,q.n>1?0.3:0.5,k);let v=smooth(0.42,1,k),z=1-0.5*v;if(q.n>1){const f=clamp((q.age-0.35)/(q.T-0.35),0,0.999),b=Math.floor(f*q.n);v=(b+smooth(0.55,1,f*q.n-b))/q.n*0.8;z=1-0.75*b/q.n;
           if(b>q.k){q.k=b;const w=gapeOf(o)||0.1;FX_BODY[0]=q.cr;FX_BODY[1]=q.cg;FX_BODY[2]=q.cb;bloodBurst(m.position,2,q.cl,0.3);bitDrop(m.position.x,m.position.y,m.position.z,Math.min(w*0.5,0.3),FLESH[q.cl]||FLESH.slowbloods,0.4);bitDrop(m.position.x,m.position.y,m.position.z,Math.min(w*0.4,0.2),FX_BODY,0.4);if(o.st)o.st.strike=Math.max(o.st.strike||0,0.8);}}
         if(q.lay){const w=1-0.9*v,a=o.g.quaternion;BS.set(q.ox*w,q.oy*w,q.oz*w).applyQuaternion(a);m.position.copy(BP).add(BS);_q.set(q.qx,q.qy,q.qz,q.qw);m.quaternion.copy(a).multiply(_q);m.scale.setScalar(q.s*z);continue;}
         const h=q.len*0.42*(1-2.1*v);
@@ -24690,6 +24962,7 @@ const GRAZ={see:90,far:105, // m from the player within which it begins, and pas
   rest:[5,10], // s it goes about between one spell of feeding and the next, and
   spell:[8,14], // the meals in a spell
   rate:9,cap:1.5, // how fast its head goes down and comes up (/s, rad/s for a 2 m body; slower for a longer)
+  near:0.2,late:2, // m from its food within which its mouth shuts on it, and s it is waited for with the mouth open (v11.506: to v11.497 it bit on its beat, and as much as 0.6 m short)
   tug:0.34, // m it jerks back with the leaves in its mouth
   dip:0.75, // rad: as far down as it goes
   out:5}; // m: at low water, a home no deeper under the tide than this has wet sand near enough to walk out to
@@ -24714,7 +24987,7 @@ class Meal{constructor(c){this.st=0;this.f=-9; // st: 0 none, 1 going to it, 2 a
   this.s=(Math.floor(c.t0*1e5)^0x5bd1e995)>>>0; // its own draws: none are taken from the sim's (srnd), so what is near the player and what is not does not shift the rest
   this.x=0;this.y=0;this.z=0;this.top=0; // the place on the ground, and how high over it the mouth goes
   this.P=null;this.b=null;this.k=0;this.rec=-1; // the plant: its pool, its block, which of the block; its record in CROPS
-  this.ph=0;this.n=0;this.beat=1;this.t=0;this.left=0;this.wait=0;this.d0=0; // through the bite; bites to go; its beat (× the kind's); a clock; meals left in the spell; s till it looks again; the distance it had to go
+  this.ph=0;this.late=0;this.n=0;this.beat=1;this.t=0;this.left=0;this.wait=0;this.d0=0; // through the bite; s it has waited for its mouth to be there; bites to go; its beat (× the kind's); a clock; meals left in the spell; s till it looks again; the distance it had to go
   this.hx=0;this.hz=1;this.done=0; // the way a furrow goes, and how much of it is behind
   this.part=0; // how far its bulk has left off pushing the weeds aside (feedPart)
   this.r=0;this.g=0;this.bl=0;this.sub=0;this.tone=new Float64Array(6); // the ground's colour there; how much of it is rock; as sand and as rock
@@ -24778,16 +25051,17 @@ function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const 
   G.t+=dt;
   if(G.st===2){const T=K.t*G.beat,p0=G.ph;G.ph+=dt/T;
     if(walk){const s=smooth(0,0.8,G.t)*(0.75+0.25*Math.sin(G.ph*TAU)),sp=K.sp*G.beat*s,ex=p.x+G.hx*6,ez=p.z+G.hz*6;BP.set(ex,p.y,ez);v.x+=(G.hx*sp-v.x)*Math.min(1,2.5*dt);v.z+=(G.hz*sp-v.z)*Math.min(1,2.5*dt);settle();G.face.copy(BP);c.face=G.face;G.done+=sp*dt;
-      mealDip(c,want,sl,dt);c.st.strike=Math.max(c.st.strike,0.35+0.25*Math.sin(G.ph*TAU));if(G.ph>=1)G.ph-=1;c.shakeYaw=K.shake*Math.sin(G.ph*TAU);
+      mealDip(c,want,sl,dt);c.st.strike=Math.max(c.st.strike,0.35+0.25*Math.sin(G.ph*TAU));if(G.ph>=1)G.ph-=1;c.shakeYaw=K.shake*Math.sin(G.ph*TAU)*smooth(0,0.8,G.t); /* v11.506: come into, not begun part of the way over */
       if(K.w>1)mealSweeps(c,G,K,p0,R);else mealWalks(c,G,K,p0,R);
       if(G.done>K.on||Math.abs(groundAt(p.x+G.hx*(R+0.6),p.z+G.hz*(R+0.6))-groundAt(p.x,p.z))>GRAZ.steep*(R+0.6)||(G.t>2&&(frameNo+c.par)%16===0&&mealBlocked(c,G,K))){G.st=3;G.t=0;c.shakeYaw=0;}
       return true;}
     // standing at it: kept at arm's length from the place, its face to it
+    if(p0<0.35&&G.ph>=0.35&&G.late<GRAZ.late){const q=c.g.quaternion,fx=2*(q.x*q.z+q.w*q.y),fz=1-2*(q.x*q.x+q.y*q.y),l=R/(Math.sqrt(fx*fx+fz*fz)||1);if(hyp2(p.x+fx*l-G.x,p.z+fz*l-G.z)>GRAZ.near){G.ph=p0;G.late+=dt;}} // its mouth is not there yet
     const dx=G.x-p.x,dz=G.z-p.z,far=Math.sqrt(dx*dx+dz*dz)||1,tg=K.eats==='crop'?smooth(0.43,0.5,G.ph)*(1-smooth(0.66,0.94,G.ph)):0,e=clamp((far-R-GRAZ.tug*tg)*(tg>0?5:1.4),tg>0?-0.9:-0.24,0.3),kv=Math.min(1,(tg>0?11:4)*dt);v.x+=(dx/far*e-v.x)*kv; /* tg: it has hold of it and pulls back */v.z+=(dz/far*e-v.z)*kv;settle();G.face.set(G.x,G.y,G.z);c.face=G.face;if(far>R+1.6){mealEnd(c);return false;} // pushed off it
     const ph=G.ph,dn=smooth(0,0.3,ph)*(1-smooth(0.5,0.72,ph)),up=smooth(0.5,0.7,ph)*(1-smooth(0.76,0.94,ph));mealDip(c,want+0.05*dn-K.lift*up,sl,dt);
     c.st.strike=Math.max(c.st.strike,ph<0.36?smooth(0.02,0.24,ph):ph<0.46?1-smooth(0.36,0.46,ph):0.08);
     c.shakeYaw=ph>0.42&&ph<0.8?K.shake*Math.sin((ph-0.42)/0.38*TAU*(K.eats==='crop'?1.5:1))*smooth(0.42,0.5,ph)*(1-smooth(0.72,0.8,ph)):0;
-    if(p0<0.42&&ph>=0.42){G.n--;mealBite(c,G,K);}
+    if(p0<0.42&&ph>=0.42){G.late=0;G.n--;mealBite(c,G,K);}
     if(ph>=1){G.ph=0;if(K.eats==='crop'&&!G.P){const q=0.34/far;G.x+=dx*q;G.z+=dz*q;G.y=groundAt(G.x,G.z);} /* no weed here: it scrapes the green off the ground, on and on, a track as wide as its mouth */ else if(K.on>0&&K.sp>0){const q=T*K.sp*(0.6+gzRnd(G)*0.8),a=(gzRnd(G)-0.5)*1.2;G.x+=(dx*Math.cos(a)-dz*Math.sin(a))/far*q;G.z+=(dz*Math.cos(a)+dx*Math.sin(a))/far*q;G.y=groundAt(G.x,G.z);} // it creeps on over the rock
       if(G.n<=0){G.st=3;G.t=0;c.shakeYaw=0;}}
     return true;}
@@ -25681,7 +25955,7 @@ function playerRebody(C){const P=player,pos=P.pos.clone(),vel=P.vel.clone(),cam=
 // the player's body from a record (v11.68): its spec when it has one that compiles, else (a version 1 record, or a spec that no longer compiles) the preset its clade id names
 function specOk(sp){if(!sp||typeof sp!=='object'||!sp.core||!sp.clade||!Array.isArray(sp.parts))return null;try{const b=compile(sp);b.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});statsOf(sp);return sp;}catch(e){console.warn('save: the player spec does not compile ('+e.message+'); the preset instead');return null;}}
 function cladeOfRec(rec){const sp=specOk(rec.spec);if(sp)return playerClade(sp);return CLADES.find(c=>c.id===rec.clade)||CLADES[0];}
-function injuriesLoad(rec){const P=player;P.armsLost=Math.max(0,+rec.arms||0);P.regrow=Array.isArray(rec.regrow)&&rec.regrow.length?rec.regrow.map(v=>+v||0):null;P.blood=clamp(+rec.blood||0,0,1);P.eaten=clamp(+rec.eaten||0,0,1);P.wounds=Array.isArray(rec.wounds)?rec.wounds.filter(w=>w&&Array.isArray(w.at)&&w.at.length===3&&+w.q>0).map(w=>({ci:w.ci|0,at:w.at.map(v=>+v||0),q:+w.q,tau:Math.max(1,+w.tau||6),by:null,tT:0})):null;if(P.wounds&&!P.wounds.length)P.wounds=null;P.bleed=P.wounds?P.wounds.reduce((s,w)=>s+w.q,0):0;const rig=armsOf(P);if(rig){const n=Math.min(P.armsLost,Math.max(0,rig.chains.length-AUTOTOMY.keep));P.armsLost=n;rig.chains.forEach((c,i)=>{c.gone=i<n;c.grow=0;});}else P.armsLost=0;if(P.armsLost)armsLive(P);for(const pi of (Array.isArray(rec.lost)?rec.lost:[]))losePart(P,pi|0,null,null,true);} // the saved injuries back on the body (v11.56)
+function injuriesLoad(rec){const P=player;P.armsLost=Math.max(0,+rec.arms||0);P.regrow=Array.isArray(rec.regrow)&&rec.regrow.length?rec.regrow.map(v=>+v||0):null;P.blood=clamp(+rec.blood||0,0,1);P.eaten=clamp(+rec.eaten||0,0,1);P.wounds=Array.isArray(rec.wounds)?rec.wounds.filter(w=>w&&Array.isArray(w.at)&&w.at.length===3&&+w.q>0).map(w=>({ci:w.ci|0,at:w.at.map(v=>+v||0),q:+w.q,tau:Math.max(1,+w.tau||6),by:null,tT:0})):null;if(P.wounds&&!P.wounds.length)P.wounds=null;P.bleed=P.wounds?P.wounds.reduce((s,w)=>s+w.q,0):0;const rig=armsOf(P);if(rig){const n=Math.min(P.armsLost,Math.max(0,rig.chains.length-armsKept(rig)));P.armsLost=n;rig.chains.forEach((c,i)=>{c.gone=i<n;c.grow=0;});}else P.armsLost=0;if(P.armsLost)armsLive(P);for(const pi of (Array.isArray(rec.lost)?rec.lost:[]))losePart(P,pi|0,null,null,true);} // the saved injuries back on the body (v11.56)
 // the slot's animal is dead (v11.55, COMBAT.md §9). Since v11.69 (LINEAGE §4.5): the death is written to the life and the slot, and you continue
 // as the nearest living child of this life (line.js lineNext: an unhatched clutch counts, and the world runs on to its hatch). None, and the
 // save is over (the person, 20 Sep 2026: "There is no grace"): the slot is written ended, the menu says so, and continue refuses it.
