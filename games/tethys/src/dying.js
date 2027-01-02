@@ -1,7 +1,7 @@
 // dying.js — the player's death, as it is seen (v11.NNN; the person, 2 Jan 2027: "Allow player to actually be visually gulped down when eaten"; "Fix player
 // camera during death, where you are visibly still alive after and the fish swims off after biting you")
 //
-// To v11.507 a death was the screen going black over an animal still swimming: its stroke, its eyes and the mouse's hand on the camera went on, what had killed it lost interest in
+// To v11.511 a death was the screen going black over an animal still swimming: its stroke, its eyes and the mouse's hand on the camera went on, what had killed it lost interest in
 // what was no longer prey (playerGone) and left, and the menu came 2.8 s later. Now what is dead is an animal like any other that dies. At the death a creature of the player's own
 // build (line.js lineKind) takes its place, in the pose, at the speed and with the limbs it had (dyeBody), and is killed by the world's own rule (creatures_ai.js kill): a body
 // limp from that step (eating.js corpseMake), that bleeds, turns over and sinks, is fed on by what killed it and by what smells it, and rots where it comes to lie. Nothing here
@@ -30,7 +30,7 @@ function dyeing(){return DYE.on&&player.dead;}
 function dyeNode(a,b){b.position.copy(a.position);b.quaternion.copy(a.quaternion);b.scale.copy(a.scale);b.visible=a.visible;const n=Math.min(a.children.length,b.children.length);for(let i=0;i<n;i++)dyeNode(a.children[i],b.children[i]);}
 function dyePose(P,c){const A=P.b,B=c.b,v=P.g.visible;P.g.visible=true;dyeNode(P.g,c.g);P.g.visible=v;c.g.position.copy(c.pos);
   if(A.rigs&&B.rigs)for(let i=0;i<Math.min(A.rigs.length,B.rigs.length);i++){const ra=A.rigs[i],rb=B.rigs[i];for(let k=0;k<Math.min(ra.chains.length,rb.chains.length);k++){const p=ra.chains[k],q=rb.chains[k];
-      for(const j in p){const v=p[j];if(ArrayBuffer.isView(v)){if(q[j]&&q[j].length===v.length)q[j].set(v);}else if(typeof v==='number'||typeof v==='boolean')q[j]=v;}}}
+      for(const j in p){const v=p[j];if(v instanceof Float32Array||v instanceof Float64Array){if(q[j]&&q[j].length===v.length)q[j].set(v);}else if(typeof v==='number'||typeof v==='boolean')q[j]=v;}}}
   c.armsLost=P.armsLost||0;c.rigV=P.rigV?P.rigV.slice():undefined;}
 // the death: by is what did it, if anything did, and is still there to eat; act how ('swallowed' a hold that ended in the mouth). True if there is a body to see
 function dyeBegin(by,act){const P=player,D=DYE;D.on=false;D.c=null;D.t0=t;D.h0=clockH;D.pt=playT;if(!P.g||!P.b||!P.clade||mode!=='play')return false;const ch=chunkAt(P.pos.x,P.pos.z);if(!ch)return false;
@@ -55,7 +55,7 @@ function dyeDraw(h){const D=DYE,c=D.c,by=D.by,T=DYING.turn,G=D.n*DYING.gulp;D.ph
   if(c.b.rigs){const w=D.gp*0.4,bx=BP.x,by0=BP.y,bz=BP.z,mx=BM.x,my=BM.y,mz=BM.z;for(const r of c.b.rigs){if(!r.mesh.visible)continue;for(const q of r.chains){const P=q.pts;for(let i=0;i<=q.n*3;i+=3){const x=P[i]-bx,y=P[i+1]-by0,z=P[i+2]-bz,l=x*mx+y*my+z*mz;if(l>=D.lp)continue; // what of a limb is past the lips lies along the throat, not through its side
           const rx=x-mx*l,ry=y-my*l,rz=z-mz*l,d=len3(rx,ry,rz);if(d<=w)continue;const k=w/d;P[i]=bx+mx*l+rx*k;P[i+1]=by0+my*l+ry*k;P[i+2]=bz+mz*l+rz*k;}}}}
   c.g.updateMatrix();if(c.b.rigs)for(const r of c.b.rigs)if(r.mesh.visible)rigSkin(r,c.g.matrix.elements);player.pos.copy(c.pos);
-  if(!D.shut&&D.phT>=T+G-DYING.dark){D.shut=true;fadeEl.style.transition='opacity '+DYING.dark+'s';fadeEl.style.opacity=1;}
+  if(!D.shut&&D.phT>=T+G-DYING.dark){D.shut=true;fadeEl.style.transition='opacity '+DYING.dark+'s';fadeEl.style.opacity='1';}
   if(last){c.g.visible=false;removeCreature(c);D.ph=2;D.phT=0;dyeSoon(DYING.after);BW.set(0,0,1).applyQuaternion(e);D.to.copy(by.pos).addScaledVector(BW,DYING.on);D.to.y=Math.max(by.pos.y,groundAt(D.to.x,D.to.z)+by.def.size);if(D.to.y>-by.def.size)D.to.y=Math.min(by.pos.y,-by.def.size);thump(0.8,58,24,null,0.5,0.22);}} // heard from inside
 // eaten where it was held, it would lie in the head of what eats it: the jaws and the arms that have it turn it, the end that is next to them and the rest of it out in the water before them, and keep what is next at the lips
 function dyeOffer(h){const D=DYE,c=D.c,by=D.by;if(!by||by.gone||!by.g||!c.corpse||by.state!=='feed'||by.eatB!==c||c.flesh<=0.01)return;if(!D.half)dyeLong(c);
@@ -66,17 +66,17 @@ function dyeOffer(h){const D=DYE,c=D.c,by=D.by;if(!by||by.gone||!by.g||!c.corpse
 function dyeDrop(){const D=DYE,c=D.c;D.ph=0;D.by=null;D.whole=false;c.dead=true;c.flesh=bioMass(c.def);c.deadT=0;carcasses.push(c);}
 // each step of the sim while it is seen (step.js)
 function dyeStep(h){const D=DYE,P=player;if(!dyeing())return;const c=D.c,by=D.by;D.age+=h;P.vel.set(0,0,0);P.spd=0;P.fovKickT=Math.max(0,(P.fovKickT||0)-h);P.hurtT=Math.max(0,P.hurtT-h);P.jetT=0;P.pulse=0;
-  if(D.gh){if(D.age<=h+1e-6){fadeEl.style.transition='opacity '+DYING.eyes[0]+'s';fadeEl.style.opacity=1;}else if(D.age>=DYING.eyes[0]+0.05){D.gh=false;D.cut=D.fresh=true;if(c&&!c.gone)ghostBody(c.g,false);if(!D.shut&&!D.falling){fadeEl.style.transition='opacity '+DYING.eyes[1]+'s';fadeEl.style.opacity=0;}}}
+  if(D.gh){if(D.age<=h+1e-6){fadeEl.style.transition='opacity '+DYING.eyes[0]+'s';fadeEl.style.opacity='1';}else if(D.age>=DYING.eyes[0]+0.05){D.gh=false;D.cut=D.fresh=true;if(c&&!c.gone)ghostBody(c.g,false);if(!D.shut&&!D.falling){fadeEl.style.transition='opacity '+DYING.eyes[1]+'s';fadeEl.style.opacity='0';}}}
   if(D.ph===1)dyeDraw(h);
   else if(D.ph===2){D.phT+=h;if(by&&!by.gone){P.pos.copy(by.pos);
       if(by.alive&&(by.state==='wander'||by.state==='rest')&&by.def.role==='hunter'&&!by.def.floor&&!by.def.legs){by.state='wander';by.wander.copy(D.to);by.wanderT=Math.max(by.wanderT,1);} // on its way, the way it was going: not round on the one that looks, nor down to sleep where it is
       if(!D.work&&D.phT>DYING.hold+DYING.light*0.6){D.work=true;by.snapT=0.3;by.st.strike=Math.max(by.st.strike||0,0.45);by.st.fed=2;thump(0.35,70,34,by.pos,0.6,0.16);}} // its throat works, once
-    if(!D.out&&D.phT>DYING.hold){D.out=true;D.fresh=true;fadeEl.style.transition='opacity '+DYING.light+'s';fadeEl.style.opacity=0;}}
+    if(!D.out&&D.phT>DYING.hold){D.out=true;D.fresh=true;fadeEl.style.transition='opacity '+DYING.light+'s';fadeEl.style.opacity='0';}}
   else if(c&&!c.gone){dyeOffer(h);P.pos.copy(c.pos);if(c.flesh<=0.01&&!D.out){D.out=true;dyeSoon(DYING.eaten);}if(D.bl>0){const k=D.bl/DYING.bleed;D.bl-=h;D.cn-=h;if(D.cn<=0){D.cn=0.1+0.35*(1-k);if(c.sub>0.3)bloodBurst(c.pos,k>0.6?2:1,cladeOf(c),0.7);}}}
   P.sub=c?c.sub:1;P.wet=P.sub>0.5;
-  if(D.age>1.4&&!D.falling&&!D.hint){D.hint=true;hintEl.textContent=isTouch?'tap to go on':'space to go on';hintEl.style.opacity=1;}
+  if(D.age>1.4&&!D.falling&&!D.hint){D.hint=true;hintEl.textContent=isTouch?'tap to go on':'space to go on';hintEl.style.opacity='1';}
   if(!D.falling&&D.age>=D.T-DYING.fade)dyeDark(DYING.fade);}
-function dyeDark(s){DYE.falling=true;fadeEl.style.transition='opacity '+s+'s';fadeEl.style.opacity=1;hintEl.style.opacity=0;}
+function dyeDark(s){DYE.falling=true;fadeEl.style.transition='opacity '+s+'s';fadeEl.style.opacity='1';hintEl.style.opacity='0';}
 function dyeKey(){const D=DYE;if(!dyeing()||D.age<DYING.key||D.T-D.age<DYING.cut+0.05)return false;D.falling=false;dyeSoon(DYING.cut);dyeDark(DYING.cut);return true;}
 // it is over s from now, if it was to be later
 function dyeSoon(s){const D=DYE;if(D.falling||D.T-D.age<=s)return;D.T=D.age+s;if(D.go)setTimeout(D.go,s*1000);}
@@ -84,7 +84,7 @@ function dyeSoon(s){const D=DYE;if(D.falling||D.T-D.age<=s)return;D.T=D.age+s;if
 function dyeWait(then){const D=DYE,id=++D.id;const go=()=>{if(D.id!==id)return;if(dyeing()&&D.age>0&&D.age<D.T-0.01){setTimeout(go,Math.max(30,(D.T-D.age)*1000));return;}D.id++;D.go=null;dyeEnd();then();};D.go=go;setTimeout(go,(D.on?DYING.all:2.8)*1000);}
 // the page is going, or is put out of sight (save.js), with a death still to be seen: what follows it follows now, and is stored. To v11.511 a tab closed within those 2.8 s left the slot as it was before the death; they are 7.6 s now
 function dyeLeave(gone){const D=DYE;if(!D.go||!player.dead||!curSave||mode!=='play')return;D.age=D.T;D.left=!!gone;try{D.go();}finally{D.left=false;}}
-function dyeEnd(){const D=DYE,P=player;if(!D.on)return;D.on=false;if(D.gh&&D.c&&!D.c.gone)ghostBody(D.c.g,false);D.gh=false;if(D.ph===1&&D.c&&!D.c.gone)removeCreature(D.c);if(P.g){P.g.visible=true;if(P.fp)ghostBody(P.g,true);}fadeEl.style.transition='';hintEl.style.opacity=0;D.hint=false;D.c=null;D.by=null;}
+function dyeEnd(){const D=DYE,P=player;if(!D.on)return;D.on=false;if(D.gh&&D.c&&!D.c.gone)ghostBody(D.c.g,false);D.gh=false;if(D.ph===1&&D.c&&!D.c.gone)removeCreature(D.c);if(P.g){P.g.visible=true;if(P.fp)ghostBody(P.g,true);}fadeEl.style.transition='';hintEl.style.opacity='0';D.hint=false;D.c=null;D.by=null;}
 // ---------- the camera ----------
 // once a frame (player.js camFrame): from where it was, round and back, or in to the mouth
 const DYE_F=V3(),DYE_L=V3();

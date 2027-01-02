@@ -1,6 +1,6 @@
 // jet.js — the jet (v11.NNN; the person, 2 Jan 2027: "Jet propulsion could feel better")
 //
-// To v11.507 a jet was a clock: while the sprint was held a push came every half second, each like the last, spread over 0.18 s on top of a steady swim at the full pace, and the
+// To v11.511 a jet was a clock: while the sprint was held a push came every half second, each like the last, spread over 0.18 s on top of a steady swim at the full pace, and the
 // body was drawn by a second clock of its own (player.pulse, falling at 2 a second). So the first squeeze was no stronger than the tenth, the speed hummed between 6.6 and 9.2 m/s
 // under a lid it was always pressed against, there was no glide to speak of, and nothing was seen to leave. Now there is one thing, the mantle, and how full it is (m, 1 to
 // JET.lo) is both: what goes out of it in a step is the push, and the cups stand where it says (creatures_spec.js). A squid that is frightened throws the whole of a full mantle
@@ -9,12 +9,12 @@
 //   the fill      JET.fill a second. The first throw waits for JET.at[0] of a mantle, so that the key is never late; the rest for JET.at[1]
 //   the glide     between throws the body only slows, by JET.glide a second of what it goes at; across its length the water holds it, JET.side × as hard as it did, so it turns as it did, and JET.carve of what it goes sideways at is
 //                 turned along it by its fins: it comes out of a turn with most of its speed
-//                 With the key let go it glides on, down to what its fins would keep or, with nothing asked of it, by JET.still a second down to JET.slow; s ends it (jetGlides). To v11.507 a tap was
+//                 With the key let go it glides on, down to what its fins would keep or, with nothing asked of it, by JET.still a second down to JET.slow; s ends it (jetGlides). To v11.511 a tap was
 //                 over in a tenth of a second: 3.2 m/s and 1.9 m of way for an arrow at rest, where it is 9.5 and 5.6
 //   the lid       JET.top of its pace, which a throw reaches from a swim
 //   the push      JET.push × the pace a jet held kept before (its swim and 0.4 of the old squeeze, derive's jetImp), m/s for a whole mantle
 // A tap is one whole throw, if the mantle is JET.full or more (else half of one: tapping is no faster than holding), kept JET.ask s if it is not ready for it. What each throws goes back as water (JETW): the drift in it is carried off (physics.js FLOW) and the
-// silt under it. Every jetter in a chase has the same mantle (jetPace), its pace the same over a stroke. Off in the effects list (`new jet`), the jet of v11.507.
+// silt under it. Every jetter in a chase has the same mantle (jetPace), its pace the same over a stroke. Off in the effects list (`new jet`), the jet of v11.511.
 const JET={lo:0.1,sq:0.2,cut:0.5,fill:0.9,rest:1,side:1.25,carve:0.4,rev:0.95,at:[0.4,0.55],full:0.75,ask:0.3,push:1.6,glide:0.8,still:2.2,slow:1.2,top:1.75,share:0.6, // share: how much of the push goes with what slows an animal (blood, arms on it, the debt): as the swim under the old jet did
   out:0.6, // the cups are all out at this much of a mantle: the rest of it is in the girth
   lag:0.02, // s from a cup's closing to the next one's, head to tail
